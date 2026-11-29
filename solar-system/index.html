@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=f7a368b7"></script>
-<script src="../shared/clock.js?v=f7a368b7"></script>
-<script src="../shared/fold.js?v=f7a368b7"></script>
-<script src="baked/manifest.js?v=f7a368b7"></script>
-<script src="../shared/perf.js?v=f7a368b7"></script>
-<script src="../shared/galaxy-volume.js?v=f7a368b7"></script>
+<script src="../shared/frame.js?v=b87a7d34"></script>
+<script src="../shared/clock.js?v=b87a7d34"></script>
+<script src="../shared/fold.js?v=b87a7d34"></script>
+<script src="baked/manifest.js?v=b87a7d34"></script>
+<script src="../shared/perf.js?v=b87a7d34"></script>
+<script src="../shared/galaxy-volume.js?v=b87a7d34"></script>
 <script>
 (() => {
 'use strict';
@@ -3841,7 +3841,11 @@ for (const ev of ['visibilitychange', 'focus', 'blur', 'pageshow', 'pointerenter
 setInterval(() => { if (!document.hidden) bumpIdle(); }, 1500);
 { const M = THREE.DefaultLoadingManager, prev = M.onLoad; M.onLoad = function () { bumpIdle(); if (prev) prev.apply(this, arguments); }; M.onProgress = bumpIdle; }
 const camNom = new THREE.Vector3(), _v1 = new THREE.Vector3(), _qn = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _qp = new THREE.Quaternion();
+// ?prof=1: time each stage of the frame (__ss.PROF.last = the stages of the slowest recent frame)
+const SPROF = /[?&]prof=1/.test(location.search) ? { acc: {}, t: 0, cur: {}, worst: [] } : null;
+const spf = SPROF ? k => { const n = performance.now(); if (k) SPROF.cur[k] = (SPROF.cur[k] || 0) + n - SPROF.t; SPROF.t = n; } : () => {};
 function frame(t) {
+  if (SPROF) { const tot = Object.values(SPROF.cur).reduce((a, b) => a + b, 0); if (tot > 40) SPROF.worst.push([Math.round(performance.now()), Math.round(tot), Object.fromEntries(Object.entries(SPROF.cur).filter(([, v]) => v > 4).map(([k, v]) => [k, Math.round(v)]))]); SPROF.cur = {}; spf(); }
   if (paused) { SSQ.g.last = 0; return; }
   if (LITE && t - (frame.lr || 0) < 30) { requestAnimationFrame(frame); return; }   // phones: 30 frames a second, cooler and steadier
   frame.lr = t;
@@ -3861,15 +3865,16 @@ function frame(t) {
     _qn.copy(Q_ID).slerp(Q_GAL, deep.t);
     if (!fly) { _dq.copy(_qn).multiply(_qp.copy(scene.quaternion).invert()); camera.position.sub(controls.target).applyQuaternion(_dq).add(controls.target); }
     scene.quaternion.copy(_qn); skyRoot.quaternion.copy(scene.quaternion); }
-  updateWorld(); updateFields();
+  spf('pre'); updateWorld(); spf('world'); updateFields(); spf('fields');
   if (!SKY.on) ECL.update();   // the Earth's shadow on the Moon, seen from anywhere (from the ground skyPaint does it)
   if (SKY.on) skyCamera();
   else { if (fly) stepFly(t);
     if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (k >= 1) HX.tw = null; }
     controls.autoRotate = !!TOURSPIN && !fly && !HX.tw; controls.autoRotateSpeed = TOURSPIN;
     controls.update(); keepOutside(); }
+  spf('fly');
   const camD = camera.position.distanceTo(controls.target), pxs = innerHeight / 2 / Math.tan(camera.fov * DEG / 2), p = new THREE.Vector3();
-  updateHelix(camD);
+  updateHelix(camD); spf('helix');
   if (!(frame.n = (frame.n || 0) + 1) || frame.n % 10 === 0) {   // the Faint rings chip only shows near a giant planet, where there are faint rings to see
     const near = GIANTS.some(g => g.planet.getWorldPosition(p).distanceTo(camera.position) < 400 * g.cf.R);
     if (near !== frame.faintNear) { frame.faintNear = near; const b = document.querySelector('#legend .tg[data-k="faint"]'); if (b) b.style.display = near ? '' : 'none'; } }
@@ -3886,7 +3891,7 @@ function frame(t) {
     if (fg !== lastFG) { const b = fg.cf.shadowBox; Object.assign(dirL.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 100, far: 5200 }); dirL.shadow.camera.updateProjectionMatrix(); }
     relOf(fg, p); dirL.target.position.copy(p); dirL.position.copy(p).addScaledVector(fg.sunDir, 3000); dirL.intensity = 2.1; ptL.intensity = 0;
   } else { dirL.intensity = 0; ptL.intensity = 2.1; }
-  lastFG = fg;
+  lastFG = fg; spf('light');
 
   // the Sun's glare shrinks with distance
   relOf(SUN, p); const dAU = p.distanceTo(camera.position) / AUS;
@@ -3919,7 +3924,7 @@ function frame(t) {
   camera.fov = deep.fov; camera.far = camD > 1e7 ? 1e15 : 2e8; camera.near = Math.min(0.0005, Math.max(1e-9, camD * 0.02)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (SKY.on) skyPaint(); else if (WX.on) { WX.on = false; WX.cv.style.display = 'none'; }
 
-  plumeTick(); faintTick();
+  spf('planets'); plumeTick(); faintTick(); spf('plume/faint');
   { // the Sun's surface moves: while it's big enough on screen to see that, keep drawing
     const sp = relOf(SUN).sub(camera.position), d = sp.length(), px = SUN.R / Math.max(d, 1e-9) * innerHeight / (2 * Math.tan(camera.fov * DEG / 2));
     SUN.anim.uSpin.value = (simMs / 86400000 / 25.38 % 1) * TAU; SUN.anim.uPix.value = 1 / Math.max(px, 1e-3);
@@ -3941,30 +3946,30 @@ function frame(t) {
   relOf(SUN, p); skyCam.position.copy(camera.position).sub(p).divideScalar(LY);
   bandRoot.quaternion.copy(skyRoot.quaternion); bandCam.quaternion.copy(camera.quaternion); bandCam.aspect = camera.aspect; bandCam.updateProjectionMatrix();
   starMat.uniforms.uMix.value = sstep(ls, Math.log(1.2), Math.log(5)); milky.userData.glow.material.opacity = 0.38 * (1 - 0.55 * deep.p); milky.userData.pts.material.opacity = 0.9 * (1 - 0.55 * deep.p);
-  updateMWV();
+  spf('r-pre'); updateMWV(); spf('mwv');
   { const a = opts.milky && !MWV.ready && !SKYPHOTO.mesh.visible ? 0.09 * Math.max(deep.p, 0.6 * deep.t) : 0; haze.visible = a > 0.002;
     if (haze.visible) {   // brighter toward the galactic centre: its direction on screen (device pixels, y up)
       skyCam.updateMatrixWorld(); const g = GC_DIR.clone().multiplyScalar(GC_LY).applyQuaternion(skyRoot.quaternion).project(skyCam);
       let dx = g.x * innerWidth, dy = g.y * innerHeight; if (g.z > 1) { dx = -dx; dy = -dy; } const L = Math.hypot(dx, dy) || 1;
       haze.material.uniforms.uDir.value.set(dx / L, dy / L); renderer.getDrawingBufferSize(haze.material.uniforms.uRes.value);
       haze.material.uniforms.uA.value = a; } }
-  renderer.render(bandScene, bandCam);
-  renderer.render(skyScene, skyCam);
+  spf('haze'); renderer.render(bandScene, bandCam); spf('r-band');
+  renderer.render(skyScene, skyCam); spf('r-sky');
   renderer.clearDepth();
-  updateProbes(camD);
-  cullTiny(); renderer.render(scene, camera);
-  updateLabels(); updateMarks(camD); updateGC(); updateNear(); updateSites();
+  updateProbes(camD); spf('probes');
+  cullTiny(); spf('cull'); renderer.render(scene, camera); spf('r-scene');
+  updateLabels(); spf('labels'); updateMarks(camD); updateGC(); updateNear(); updateSites(); spf('marks');
   if (SNAP.id !== null) snapNow();   // the camera button (same task as the render, so the picture is still there to copy)
   }
   camera.position.copy(camNom); camera.fov = 40; camera.updateProjectionMatrix();
-  if (t - (frame.lt || 0) > 250) {
+  spf('idle'); if (t - (frame.lt || 0) > 250) {
     frame.lt = t;
     document.getElementById('date').textContent = new Date(simMs).toLocaleString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     document.getElementById('spd').textContent = speedLabel(Math.pow(10, logTarget));
     updateScale(camD); skyBtnShow(camD); introFollow(camD); playBtn.classList.toggle('invite', !playing || !playTouched);
     if (selected && !selected.in && document.getElementById('info').style.display === 'block' && !(infoFold && infoFold.folded()) && (selected.isSun || selected.kind !== 'moon')) select(selected); // keep live distances fresh
   }
-  if (EMBED) { // tell the page that joins the maps where we are: pixels per light-year, and the direction of view in the galaxy map's terms
+  spf('ui'); if (EMBED) { // tell the page that joins the maps where we are: pixels per light-year, and the direction of view in the galaxy map's terms
     const msg = { src: 'uas-ss', s: innerHeight * LY / (2 * camD * TAN20), yaw: controls.getAzimuthalAngle() - MW_AZ, tilt: controls.getPolarAngle(), q: deep.q, span: spanLy };
     const key = msg.s.toPrecision(7) + '|' + msg.yaw.toFixed(5) + '|' + msg.tilt.toFixed(5);
     if (key !== lastPost) { lastPost = key; parent.postMessage(msg, '*'); }
@@ -4084,7 +4089,7 @@ function init() {
   canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { precompile(); MWV.key = ''; IDLE.dirty++; }, 0));
   requestAnimationFrame(frame);
   setTimeout(earthHiRes, 400);
-  if (/[?&]debug=1/.test(location.search)) window.__ss = { renderer, IDLE, RELIEF, reliefLoad, photoQ, MOONPHOTO, skyLaunch, skyOn: typeof skyOn === "function" ? skyOn : null, SKY, ECL, SSQ, MWV, moonGeo, moonAt, helioDwarf, MOONS, PLANETS, gmst, skyLon, SKY_LAT, T_of, helio, CK: UAS_CLOCK, camera, controls, deep, flyTo, goFar, enterFrom, byKey, preset, STARPOS, ZODIAC, scene, SUN, EARTH, relOf, galToScene, MW_AZ, Q_GAL, MW_Y, MW_Z, LY, AUS, screenOfGal(x, y, z) { const c = camera.clone(), fk = Math.tan(deep.fov * DEG / 2) / TAN20; if (deep.p > 0) c.position.sub(controls.target).multiplyScalar(1 / fk).add(controls.target); c.fov = deep.fov; c.far = 1e15; c.updateProjectionMatrix(); c.updateMatrixWorld(); const v = galToScene(x, y, z).multiplyScalar(LY).applyQuaternion(scene.quaternion).add(relOf(SUN)).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, get focus() { return focus; }, get simMs() { return simMs; } };
+  if (/[?&]debug=1/.test(location.search)) window.__ss = { SPROF, renderer, IDLE, RELIEF, reliefLoad, photoQ, MOONPHOTO, skyLaunch, skyOn: typeof skyOn === "function" ? skyOn : null, SKY, ECL, SSQ, MWV, moonGeo, moonAt, helioDwarf, MOONS, PLANETS, gmst, skyLon, SKY_LAT, T_of, helio, CK: UAS_CLOCK, camera, controls, deep, flyTo, goFar, enterFrom, byKey, preset, STARPOS, ZODIAC, scene, SUN, EARTH, relOf, galToScene, MW_AZ, Q_GAL, MW_Y, MW_Z, LY, AUS, screenOfGal(x, y, z) { const c = camera.clone(), fk = Math.tan(deep.fov * DEG / 2) / TAN20; if (deep.p > 0) c.position.sub(controls.target).multiplyScalar(1 / fk).add(controls.target); c.fov = deep.fov; c.far = 1e15; c.updateProjectionMatrix(); c.updateMatrixWorld(); const v = galToScene(x, y, z).multiplyScalar(LY).applyQuaternion(scene.quaternion).add(relOf(SUN)).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, get focus() { return focus; }, get simMs() { return simMs; } };
   if (EMBED) { parent.postMessage({ src: 'uas-ss', ready: true }, '*'); document.querySelectorAll('a.homelink').forEach(a => a.target = '_top'); document.querySelector('a.homelink').addEventListener('click', e => { try { if (top.UAS_WELCOME) { e.preventDefault(); top.UAS_WELCOME(); } } catch (_) {} });   /* on the home page: just bring the welcome sign back */ document.body.classList.add('embed'); }
   // lift the black loading screen once the opening view has actually been drawn, Milky Way included (or after 2.5 s at most)
   const t0 = performance.now(), lift = () => { if (!LITE && !MWV.ready && performance.now() - t0 < 2500) return setTimeout(lift, 100);
@@ -4094,7 +4099,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f7a368b7" data-place="info" defer></script>
+<script src="../music/music.js?v=b87a7d34" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
