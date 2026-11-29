@@ -187,7 +187,9 @@ const toSS = m => post(ssEl, { to: 'uas-ss', ...m }), toMW = m => post(mwEl, { t
 
 function show() {   // which map is on top and takes the mouse
   const ss = st.driver === 'ss';
-  ssEl.style.visibility = ss ? 'visible' : 'hidden'; ssEl.style.pointerEvents = ss ? 'auto' : 'none'; if (!ss) ssEl.style.opacity = 0;
+  // desktop: just transparent — hiding it (visibility) made the browser rebuild its picture layers, a ~200 ms stall at every hand-over;
+  // phones still hide it, so its graphics memory can be given back
+  ssEl.style.visibility = ss || !LAZY_MW ? 'visible' : 'hidden'; ssEl.style.pointerEvents = ss ? 'auto' : 'none'; if (!ss) ssEl.style.opacity = 0;
 }
 function runPending() { const p = st.pending; if (!p || p.map !== st.driver) return; st.pending = null; (p.map === 'ss' ? toSS : toMW)(p.cmd); }
 function toMap() { st.driver = 'mw'; show(); toSS({ cmd: 'pause' }); toMW({ cmd: 'release' }); runPending();
@@ -389,7 +391,7 @@ tDone.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a)
 addEventListener('keydown', e => { if (e.key === 'Escape' && TOUR.on) tourStop(); });
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'ef1dbaa1';
+const UAS_V = 'abee8f5c';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -399,9 +401,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=ef1dbaa1"></script>
+<script src="../shared/fold.js?v=abee8f5c"></script>
 <script>UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=ef1dbaa1" data-place="ladder" defer></script>
+<script src="../music/music.js?v=abee8f5c" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
