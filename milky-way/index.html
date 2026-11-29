@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=44ffcf77"></script>
-<script src="../shared/clock.js?v=44ffcf77"></script>
-<script src="../shared/fold.js?v=44ffcf77"></script>
-<script src="../shared/perf.js?v=44ffcf77"></script>
-<script src="../shared/galaxy-volume.js?v=44ffcf77"></script>
+<script src="../shared/frame.js?v=1702dce6"></script>
+<script src="../shared/clock.js?v=1702dce6"></script>
+<script src="../shared/fold.js?v=1702dce6"></script>
+<script src="../shared/perf.js?v=1702dce6"></script>
+<script src="../shared/galaxy-volume.js?v=1702dce6"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3887,9 +3887,11 @@ if (EMBED) {
     if (m.cmd === 'walk') { document.body.classList.toggle('walk', !!m.on); draw(); return; }
     if (m.cmd === 'ssready') ssReady = true;
     else if (m.cmd === 'warm') { if (LITE || following || anim) return;   // the hand-over view, drawn once while hidden (first-draw costs paid now)
-      const keep = { ...view }, tok = WARM.tok = (WARM.tok || 0) + 1; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = Math.min(Wd, Ht) / 5;
-      if (m.yaw !== undefined && m.yaw !== null) { view.yaw = m.yaw; view.tilt = m.tilt; } draw();
-      setTimeout(() => { if (WARM.tok === tok && !following && !anim) { Object.assign(view, keep); draw(); } }, 900); }
+      // three views: the hand-over (photo only), the nearest stars, and far enough out that the volume is ray-marched
+      const keep = { ...view }, tok = WARM.tok = (WARM.tok || 0) + 1; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z;
+      if (m.yaw !== undefined && m.yaw !== null) { view.yaw = m.yaw; view.tilt = m.tilt; }
+      [5, 60, 2500].forEach((sp, i) => setTimeout(() => { if (WARM.tok === tok && !following && !anim) { view.s = Math.min(Wd, Ht) / sp; draw(); } }, 350 * i));
+      setTimeout(() => { if (WARM.tok === tok && !following && !anim) { Object.assign(view, keep); draw(); } }, 1400); }
     else if (m.cmd === 'follow') { WARM.tok = 0; following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
     else if (m.cmd === 'release') { following = false; render.sp = 0; draw(); }
     else if (m.cmd === 'dive') diveToSun();
@@ -3979,7 +3981,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=44ffcf77" data-place="info" defer></script>
+<script src="../music/music.js?v=1702dce6" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
