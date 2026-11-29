@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=af7d48e8"></script>
-<script src="../shared/clock.js?v=af7d48e8"></script>
-<script src="../shared/fold.js?v=af7d48e8"></script>
-<script src="../shared/perf.js?v=af7d48e8"></script>
-<script src="../shared/galaxy-volume.js?v=af7d48e8"></script>
+<script src="../shared/frame.js?v=83a2d6cf"></script>
+<script src="../shared/clock.js?v=83a2d6cf"></script>
+<script src="../shared/fold.js?v=83a2d6cf"></script>
+<script src="../shared/perf.js?v=83a2d6cf"></script>
+<script src="../shared/galaxy-volume.js?v=83a2d6cf"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1440,8 +1440,19 @@ function gxInit() {
     im.onload = () => { if (GX.gl !== gl) return; const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-      gl.activeTexture(gl.TEXTURE0); GX.sky = true; GX.key = ''; draw(); };
+      gl.activeTexture(gl.TEXTURE0); GX.sky = true; GX.key = ''; gxWarm(); draw(); };
     im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6000 ? 'https://upload.wikimedia.org/wikipedia/commons/6/60/ESO_-_Milky_Way.jpg' : 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/3840px-ESO_-_Milky_Way.jpg'; }   // the same file as the Solar System's, so it comes from the cache
+}
+// the first draw with a new shader or texture is slow (the driver compiles the shader and copies the 6000-px photo to the GPU only
+// then): ~130 ms that used to land on the very frame the Solar System handed over. Do it while the map is still out of sight:
+// one draw into a single pixel, read back so the work really finishes now
+function gxWarm() {
+  if (LITE || GX.failed) return;
+  (window.requestIdleCallback || setTimeout)(() => { try {
+    if (!GX.gl) gxInit(); const gl = GX.gl; if (!gl) return;
+    gl.viewport(0, 0, 1, 1); gl.uniform1f(GX.u.uSkyMix, GX.sky ? 1 : 0); gl.uniform1f(GX.u.uSkyGain, 0.6); gl.uniform2f(GX.u.uRes, 1, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); GX.key = '';
+  } catch (e) {} }, { timeout: 4000 });
 }
 // the Milky Way as a volume, seen from wherever the camera is: the band of light from inside, the disc from outside
 // phones (LITE) never build the 3D volume — it's the heaviest thing here, and loading it mid-hand-over crashed them: near the Sun
@@ -3879,6 +3890,7 @@ if (EMBED) {
   { let lw = 0; const user = e => { if (e.type === 'wheel') { const n = performance.now(); if (n - lw < 300) return; lw = n; } parent.postMessage({ src: 'uas-mw', user: 1 }, '*'); };   // a hand on the map ends the guided journey
     for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, user, { capture: true, passive: true }); }
   parent.postMessage({ src: 'uas-mw', ready: true }, '*');
+  setTimeout(gxWarm, 1500);   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
 }
 if (/[?&]debug=1/.test(location.search)) window.__mw = { NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
 
@@ -3956,7 +3968,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=af7d48e8" data-place="info" defer></script>
+<script src="../music/music.js?v=83a2d6cf" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
