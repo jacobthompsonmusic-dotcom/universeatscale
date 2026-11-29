@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=b87a7d34"></script>
-<script src="../shared/clock.js?v=b87a7d34"></script>
-<script src="../shared/fold.js?v=b87a7d34"></script>
-<script src="baked/manifest.js?v=b87a7d34"></script>
-<script src="../shared/perf.js?v=b87a7d34"></script>
-<script src="../shared/galaxy-volume.js?v=b87a7d34"></script>
+<script src="../shared/frame.js?v=f1ac7a78"></script>
+<script src="../shared/clock.js?v=f1ac7a78"></script>
+<script src="../shared/fold.js?v=f1ac7a78"></script>
+<script src="baked/manifest.js?v=f1ac7a78"></script>
+<script src="../shared/perf.js?v=f1ac7a78"></script>
+<script src="../shared/galaxy-volume.js?v=f1ac7a78"></script>
 <script>
 (() => {
 'use strict';
@@ -3849,7 +3849,7 @@ function frame(t) {
   if (paused) { SSQ.g.last = 0; return; }
   if (LITE && t - (frame.lr || 0) < 30) { requestAnimationFrame(frame); return; }   // phones: 30 frames a second, cooler and steadier
   frame.lr = t;
-  SSQ.g.frame(t);
+  spf('start'); SSQ.g.frame(t); spf('gov');
   const dt = lastT ? Math.min(t - lastT, 100) : 0; lastT = t;
   if (SKY.on && logTarget > SKY_MAXLOG) { logTarget = SKY_MAXLOG; speedIn.value = Math.round(logTarget / MAXLOG * 1000); }   // from the ground, a month a second at most: faster, the sky just flickers
   logCur += (logTarget - logCur) * Math.min(1, dt / 220);
@@ -3864,7 +3864,7 @@ function frame(t) {
     // the camera turns along with everything, so whatever you're looking at — the band of the Milky Way included — stays where it is on screen
     _qn.copy(Q_ID).slerp(Q_GAL, deep.t);
     if (!fly) { _dq.copy(_qn).multiply(_qp.copy(scene.quaternion).invert()); camera.position.sub(controls.target).applyQuaternion(_dq).add(controls.target); }
-    scene.quaternion.copy(_qn); skyRoot.quaternion.copy(scene.quaternion); }
+    spf('far0'); scene.quaternion.copy(_qn); skyRoot.quaternion.copy(scene.quaternion); }
   spf('pre'); updateWorld(); spf('world'); updateFields(); spf('fields');
   if (!SKY.on) ECL.update();   // the Earth's shadow on the Moon, seen from anywhere (from the ground skyPaint does it)
   if (SKY.on) skyCamera();
@@ -4067,6 +4067,19 @@ function faintTick() {
     g.faint.traverse(m => { if (!m.material) return; if (m.userData.op0 === undefined) m.userData.op0 = m.material.opacity; m.material.opacity = m.userData.op0 * f; m.visible = f > 0.01; });
   }
 }
+// send every loaded picture to the graphics card ahead of time, a few at a time while nothing's happening, so the first close
+// look at Earth (or any world) doesn't stall ~250 ms uploading its maps mid-flight
+const texWarm = { seen: new Set() };
+function warmTextures() {
+  if (FREED || paused || fly || performance.now() - lastInput < 1200) return;
+  const list = []; const add = t => { if (t && t.isTexture && !texWarm.seen.has(t) && t.image && (t.image.width || t.image.videoWidth) > 1 && (t.image.complete !== false)) list.push(t); };
+  for (const sc of [scene, skyScene]) sc.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) { for (const k of ['map', 'normalMap', 'emissiveMap', 'specularMap', 'bumpMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'aoMap']) add(m[k]);
+      if (m.uniforms) for (const k in m.uniforms) add(m.uniforms[k] && m.uniforms[k].value); } });
+  const t0 = performance.now();
+  for (const t of list) { gpuUp(t); texWarm.seen.add(t); if (performance.now() - t0 > 30) break; }   // at most ~30 ms of uploading per go
+}
+if (!LITE) setInterval(warmTextures, 700);
 function precompile() {
   const hid = []; for (const sc of [scene, skyScene, MWV.scene]) sc.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });
   try { renderer.compile(scene, camera); renderer.compile(skyScene, skyCam); if (!LITE) renderer.compile(MWV.scene, skyCam); } catch (e) {}
@@ -4099,7 +4112,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=b87a7d34" data-place="info" defer></script>
+<script src="../music/music.js?v=f1ac7a78" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
