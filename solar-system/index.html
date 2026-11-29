@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=134641cd"></script>
-<script src="../shared/clock.js?v=134641cd"></script>
-<script src="../shared/fold.js?v=134641cd"></script>
-<script src="baked/manifest.js?v=134641cd"></script>
-<script src="../shared/perf.js?v=134641cd"></script>
-<script src="../shared/galaxy-volume.js?v=134641cd"></script>
+<script src="../shared/frame.js?v=af7d48e8"></script>
+<script src="../shared/clock.js?v=af7d48e8"></script>
+<script src="../shared/fold.js?v=af7d48e8"></script>
+<script src="baked/manifest.js?v=af7d48e8"></script>
+<script src="../shared/perf.js?v=af7d48e8"></script>
+<script src="../shared/galaxy-volume.js?v=af7d48e8"></script>
 <script>
 (() => {
 'use strict';
@@ -2478,7 +2478,7 @@ const ASTRO = { sun: '\u2609', mercury: '\u263F', venus: '\u2640', earth: '\u{1F
 // the joined page's own buttons over this map (the Scale list, the camera and the soundtrack note), measured where they really are
 const hostRects = (() => { let at = -1e9, out = [];
   return () => { const now = performance.now(); if (now - at < 250) return out; at = now; out = [];
-    try { if (parent !== window) for (const e of parent.document.querySelectorAll('#ladder, #snapbtn, .uas-mu-btn')) { const r = e.getBoundingClientRect();
+    try { if (parent !== window) for (const e of parent.document.querySelectorAll('#ladder, #snapbtn, #walkbtn, #tourbtn, #helpbtn, #toolsx, #toolstab, .uas-mu-btn')) { const r = e.getBoundingClientRect();
       if (r.width && !e.hidden) out.push({ left: r.left - 8, right: r.right + 8, top: r.top - 6, bottom: r.bottom + 6 }); } } catch (e) {}
     return out; }; })();
 function select(o) {
@@ -4088,7 +4088,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=134641cd" data-place="info" defer></script>
+<script src="../music/music.js?v=af7d48e8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
