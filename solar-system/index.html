@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=f1ac7a78"></script>
-<script src="../shared/clock.js?v=f1ac7a78"></script>
-<script src="../shared/fold.js?v=f1ac7a78"></script>
-<script src="baked/manifest.js?v=f1ac7a78"></script>
-<script src="../shared/perf.js?v=f1ac7a78"></script>
-<script src="../shared/galaxy-volume.js?v=f1ac7a78"></script>
+<script src="../shared/frame.js?v=ef1dbaa1"></script>
+<script src="../shared/clock.js?v=ef1dbaa1"></script>
+<script src="../shared/fold.js?v=ef1dbaa1"></script>
+<script src="baked/manifest.js?v=ef1dbaa1"></script>
+<script src="../shared/perf.js?v=ef1dbaa1"></script>
+<script src="../shared/galaxy-volume.js?v=ef1dbaa1"></script>
 <script>
 (() => {
 'use strict';
@@ -2600,14 +2600,12 @@ const MOONPHOTO = {
   Oberon: { fill: 1, u: CM + '1/1d/Oberon_map_JPL_USGS.jpg', A: 0.31, lon0: 0 },
 };
 const MOON_K = 0.9;   // map average (linear) = 0.9 × albedo (gain kept within 0.2–2.2), so Callisto (0.22) shows a third as bright as Europa (0.67); our Moon's own map is left as it is
-function moonPrep(t, P, m) {   // returns the texture to use, after toning; sets the brightness
-  const img = t.image, full = P.desat || P.fill, c = document.createElement('canvas'), w = full ? img.width : 64, h = full ? img.height : 32; c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); const im = g.getImageData(0, 0, w, h), d = im.data, lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the unseen parts filled, colour toned down (pure: also runs in a worker)
+  const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
   let s = 0, n = 0, sr = 0, sg = 0, sb = 0; const step = Math.max(1, Math.floor(w * h / 4096));
   for (let i = 0; i < w * h; i += step) { const o = 4 * i; if (d[o] + d[o + 1] + d[o + 2] < 30) continue;   // black = never photographed
     s += (lin(d[o]) + lin(d[o + 1]) + lin(d[o + 2])) / 3; sr += d[o]; sg += d[o + 1]; sb += d[o + 2]; n++; }
-  m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * P.A / (s / n))) : 1);
-  if (!full) return t;
+  const meanLin = s / n; if (!full) return meanLin;
   if (P.fill) {   // the part no spacecraft saw lit: plain, fading from the (smoothed) colour at the edge of what was seen into the average
     const M = [sr / n, sg / n, sb / n], blk = (x, y) => { const o = 4 * (y * w + x); return d[o] + d[o + 1] + d[o + 2] < 30; }, fade = Math.round(h / 8), pad = Math.max(2, Math.round(h / 300));
     const top = new Int32Array(w), bot = new Int32Array(w), eT = new Float32Array(w * 3), eB = new Float32Array(w * 3);
@@ -2625,8 +2623,24 @@ function moonPrep(t, P, m) {   // returns the texture to use, after toning; sets
     }
   }
   if (P.desat) for (let i = 0; i < w * h; i++) { const o = 4 * i, y = 0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]; d[o] += (y - d[o]) * P.desat; d[o + 1] += (y - d[o + 1]) * P.desat; d[o + 2] += (y - d[o + 2]) * P.desat; }
+  return meanLin;
+}
+function moonPrep(t, P, m) {   // returns the texture to use, after toning; sets the brightness
+  const img = t.image, full = P.desat || P.fill, c = document.createElement('canvas'), w = full ? img.width : 64, h = full ? img.height : 32; c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); const im = g.getImageData(0, 0, w, h);
+  const meanLin = moonPix(im.data, w, h, P, full); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * P.A / meanLin)) : 1);
+  if (!full) return t;
   g.putImageData(im, 0, 0); const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t.dispose(); return ct;
 }
+// the same, off the main thread: the photo is decoded and worked on in a worker, so nothing on screen waits for it (~60–90 ms each)
+const MOONW = (() => { try { if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return null;
+  const src = moonPix.toString() + `
+onmessage = e => { const { id, bmp, w, h, P } = e.data; const c = new OffscreenCanvas(w, h), g = c.getContext('2d'); g.drawImage(bmp, 0, 0, w, h); bmp.close();
+  const im = g.getImageData(0, 0, w, h), mean = moonPix(im.data, w, h, P, true); postMessage({ id, mean, im }, [im.data.buffer]); };`;
+  const wk = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))), wait = new Map(); let id = 0;
+  wk.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); if (f) f(e.data); };
+  return (img, P) => createImageBitmap(img).then(bmp => new Promise(ok => { const k = ++id; wait.set(k, ok); wk.postMessage({ id: k, bmp, w: img.width, h: img.height, P: { desat: P.desat, fill: P.fill } }, [bmp]); }));
+} catch (e) { return null; } })();
 // the photo maps arrive one by one in the background; preparing and uploading each one takes 50–100 ms, so wait for a quiet
 // moment: not mid-flight or mid-zoom, and not while the galaxy map has the screen (both maps share one thread)
 let lastInput = 0;
@@ -2638,8 +2652,14 @@ const photoQ = [];
 function photoLoad(item) {
   if (item.state) return; item.state = 1;
   const P = item.P || PHOTO[item.b.key], m = item.mesh.material;
-  new THREE.TextureLoader().setCrossOrigin('anonymous').load(P.u, t => whenQuiet(() => {
-    if (item.P) { t = moonPrep(t, P, m); P.off = 0.25 - P.lon0 / 360; P.tint = null; }
+  new THREE.TextureLoader().setCrossOrigin('anonymous').load(P.u, t0 => {
+    if (item.P && (P.desat || P.fill) && MOONW) {   // the big moon maps: worked on in the worker, then just the upload waits for a quiet moment
+      MOONW(t0.image, P).then(r => { const c = document.createElement('canvas'); c.width = r.im.width; c.height = r.im.height; c.getContext('2d').putImageData(r.im, 0, 0);
+        const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t0.dispose(); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * P.A / r.mean)) : 1);
+        whenQuiet(() => done(ct, true)); }, () => whenQuiet(() => done(t0)));
+    } else whenQuiet(() => done(t0)); }, undefined, () => { item.state = 3; photoNext(); });
+  function done(t, prepped) {
+    if (item.P) { if (!prepped) t = moonPrep(t, P, m); P.off = 0.25 - P.lon0 / 360; P.tint = null; }
     t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.wrapS = THREE.RepeatWrapping; t.offset.x = P.off;
     item.state = 2; item.tex = t;
     if (item.b.see && item.b.origMap !== undefined) { item.b.origMap = t; item.b.origColor = P.tint; }   // Venus/Titan-style "see the surface" keeps its own map until turned off
@@ -2648,7 +2668,7 @@ function photoLoad(item) {
     if (item.b.key === 'jupiter' && !LITE) junoPoles(item.mesh.material);
     if (RELIEF[item.b.key]) reliefLoad(item.b.key, m);
     bumpIdle(); photoNext();
-  }), undefined, () => { item.state = 3; photoNext(); });
+  }
 }
 // Juno over Jupiter's poles. Cassini (2000) saw the poles only obliquely through haze; Juno's polar orbit looks straight down on them.
 // Two JunoCam composites are laid over the Cassini map near each pole, blending in across a few degrees:
@@ -4112,7 +4132,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f1ac7a78" data-place="info" defer></script>
+<script src="../music/music.js?v=ef1dbaa1" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=f1ac7a78"></script>
-<script src="../shared/clock.js?v=f1ac7a78"></script>
-<script src="../shared/fold.js?v=f1ac7a78"></script>
-<script src="../shared/perf.js?v=f1ac7a78"></script>
-<script src="../shared/galaxy-volume.js?v=f1ac7a78"></script>
+<script src="../shared/frame.js?v=ef1dbaa1"></script>
+<script src="../shared/clock.js?v=ef1dbaa1"></script>
+<script src="../shared/fold.js?v=ef1dbaa1"></script>
+<script src="../shared/perf.js?v=ef1dbaa1"></script>
+<script src="../shared/galaxy-volume.js?v=ef1dbaa1"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1326,6 +1326,7 @@ function render(t) {
   if (LITE && t - (render.lr || 0) < 30) { raf = requestAnimationFrame(render); return; }   // phones: 30 frames a second is plenty, and keeps them cool
   render.lr = t;
   raf = 0; pf(); if (PROF) PROF.n++;
+  if (NEBN.more) { NEBN.more = false; NEBN.n = 0; draw(); } else NEBN.n = 0;   // photos still waiting for their first showing: another frame
   MWQ.g.frame(t);
   if (TOUR.spin && !anim && !following) { const dt = TOUR.lt ? Math.min(t - TOUR.lt, 100) : 0; view.yaw += TOUR.spin * dt / 1000; TOUR.lt = t; raf = raf || requestAnimationFrame(render); } else TOUR.lt = 0;
   if (anim) {
@@ -2157,9 +2158,13 @@ Object.assign(NEB, {
     c: 'NASA, ESA, CSA & STScI (Webb)', l: 'public domain', f: "Webb's First Deep Field.jpg" },   // 2.27′ wide
 });
 for (const g of GALAXIES) { const e = NEB[g.name]; if (e && e.fill) e.w = g.diam / e.fill; }   // galaxy pictures: width from the galaxy's measured width
-const NEBI = {};
+const NEBI = {}, NEBN = { n: 0, more: false };
 function nebImg(name) {
-  const e = NEB[name]; if (NEBI[name]) return NEBI[name].ready ? NEBI[name].cv : null;
+  const e = NEB[name];
+  if (NEBI[name]) { const st = NEBI[name]; if (!st.ready) return null;
+    // a photo's first appearance copies it to the graphics card (tens of ms for the big ones): at most one new one a frame,
+    // so a view that brings a dozen galaxies into sight (the Local Group) spreads that over a few frames instead of stalling
+    if (!st.shown) { if (NEBN.n >= 1) { NEBN.more = true; return null; } NEBN.n++; st.shown = true; } return st.cv; }
   const st = NEBI[name] = { ready: false, cv: null }, im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
   im.onload = () => { const W = Math.min(e.max || 960, im.width), H = Math.round(W * im.height / im.width), c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
@@ -3908,7 +3913,8 @@ if (EMBED) {
   { let lw = 0; const user = e => { if (e.type === 'wheel') { const n = performance.now(); if (n - lw < 300) return; lw = n; } parent.postMessage({ src: 'uas-mw', user: 1 }, '*'); };   // a hand on the map ends the guided journey
     for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, user, { capture: true, passive: true }); }
   parent.postMessage({ src: 'uas-mw', ready: true }, '*');
-  setTimeout(gxWarm, 1500);   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
+  setTimeout(gxWarm, 1500);
+  (window.requestIdleCallback || setTimeout)(() => { try { if (!WEB.pts) webBuild(); if (!LANI.lines) laniBuild(); } catch (e) {} }, { timeout: 6000 });   // the cosmic web and Laniakea's streams: built now (~70 ms), not on the way out to them   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
 }
 if (/[?&]debug=1/.test(location.search)) window.__mw = { GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
 
@@ -3986,7 +3992,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=f1ac7a78" data-place="info" defer></script>
+<script src="../music/music.js?v=ef1dbaa1" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
