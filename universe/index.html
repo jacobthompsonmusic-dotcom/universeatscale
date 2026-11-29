@@ -79,10 +79,19 @@
   #snapbox .hold { display: none; }
   @media (pointer: coarse) { #snapbox .hold { display: inline; } }
   /* the guided journey: Earth to the edge in five minutes */
-  #tourbtn { position: fixed; z-index: 30; box-sizing: border-box; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255,207,110,0.4); border-radius: 999px;
+  #tourbtn { position: fixed; z-index: 30; box-sizing: border-box; min-width: 34px; padding: 0 9px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,207,110,0.4); border-radius: 999px;
     background: rgba(12,13,20,0.72); color: #ffcf6e; cursor: pointer; font: italic 15px/1 "IM Fell English", Georgia, serif; white-space: nowrap; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   #tourbtn[hidden] { display: none; } #tourbtn:hover, #tourbtn:focus-visible { border-color: rgba(255,207,110,0.8); background: rgba(40,32,16,0.8); outline: none; }
-  #tourbtn svg { width: 11px; height: 11px; display: block; }
+  #tourbtn svg { width: 15px; height: 15px; display: block; }
+  /* the row of tools (journey, how-to, spacewalk, camera, soundtrack) folds away to a small "Tools" tab */
+  #toolsx, #toolstab { position: fixed; z-index: 30; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 999px; cursor: pointer;
+    background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); color: #8d93a8; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #toolsx { min-width: 22px; padding: 0 6px; font: 15px/1 Georgia, serif; } #toolstab { padding: 0 12px; gap: 5px; font: italic 14px/1 "IM Fell English", Georgia, serif; white-space: nowrap; }
+  #toolsx[hidden], #toolstab[hidden] { display: none; }
+  #toolsx:hover, #toolsx:focus-visible, #toolstab:hover, #toolstab:focus-visible { color: #ffcf6e; border-color: rgba(255,207,110,0.55); outline: none; }
+  body.toolsfold #tourbtn, body.toolsfold #helpbtn, body.toolsfold #walkbtn, body.toolsfold #snapbtn, body.toolsfold #toolsx { display: none !important; }
+  body.toolsfold .uas-mu-btn { visibility: hidden !important; }
+  body:not(.toolsfold) #toolstab, body.walk #toolstab, body.walk #toolsx, body.intro #toolstab, body.intro #toolsx { display: none !important; }
   body.walk #tourbtn, body.intro #tourbtn { display: none !important; }
   #tourfade { position: fixed; inset: 0; z-index: 34; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
   #tourcap { position: fixed; z-index: 35; left: 50%; bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px)); transform: translateX(-50%); width: min(640px, calc(100vw - 40px)); text-align: center; pointer-events: none;
@@ -122,7 +131,9 @@
 <button id="walkbtn" type="button" title="Spacewalk: hide every panel and button — just you and the universe. Tap again to bring them back." aria-label="Spacewalk: hide the panels" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="11" r="7.2"/><path d="M7.6 9.6c0-1.9 2-3.1 4.4-3.1s4.4 1.2 4.4 3.1c0 1.7-2 2.6-4.4 2.6S7.6 11.3 7.6 9.6z"/><path d="M6.4 16.4 5 20.5h14l-1.4-4.1"/></svg></button>
 <button id="helpbtn" type="button" title="How to explore" aria-label="How to explore" hidden>?</button>
 <button id="snapbtn" type="button" title="Take a picture of this view, without the menus or names" aria-label="Take a picture" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.2l1.6-2.4h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg></button>
-<button id="tourbtn" type="button" title="A five-minute guided journey from Earth to the edge of the observable universe" aria-label="Take the five-minute journey" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Journey</button>
+<button id="toolsx" type="button" title="Put the tools away" aria-label="Put the tools away" hidden>×</button>
+<button id="toolstab" type="button" title="Journey, how to explore, spacewalk, camera and soundtrack" aria-expanded="false" hidden>Tools ▾</button>
+<button id="tourbtn" type="button" title="A five-minute guided journey from Earth to the edge of the observable universe" aria-label="Take the five-minute journey" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.6 2.4c1.6-.9 3.3-1 4-.3.7.7.6 2.4-.3 4L9.5 10l-3.5-3.5z M6 6.5 3.6 6.8 2 8.4l2.6.6 M9.5 10l-.3 2.4L7.6 14 7 11.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10.6" cy="5.4" r="1.1" fill="currentColor"/><path d="M4.6 11.4 2.2 13.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
 <div id="tourfade" aria-hidden="true"></div>
 <div id="tourcap" aria-live="polite"><h2></h2><p></p></div>
 <div id="tourbar" aria-hidden="true"><i></i></div>
@@ -266,6 +277,9 @@ snapSave.onclick = async e => {   // phones: the share sheet (Save Image); elsew
 snapBox.addEventListener('click', e => { if (e.target === snapBox || e.target.classList.contains('x')) snapBox.hidden = true; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !snapBox.hidden) snapBox.hidden = true; });
 // sits just left of the soundtrack note, wherever that note has moved to
+const toolsX = document.getElementById('toolsx'), toolsTab = document.getElementById('toolstab');
+const toolsFold = on => { document.body.classList.toggle('toolsfold', on); toolsTab.setAttribute('aria-expanded', !on); };
+toolsX.onclick = () => toolsFold(true); toolsTab.onclick = () => toolsFold(false);
 const walkBtn = document.getElementById('walkbtn'), helpBtn = document.getElementById('helpbtn'), tourBtn = document.getElementById('tourbtn');
 helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-to card, any time (it lives on the home page)
 (function follow() { const mu = document.querySelector('.uas-mu-btn'); if (mu && !document.body.classList.contains('walk')) { const r = mu.getBoundingClientRect();
@@ -273,7 +287,9 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
     walkBtn.style.right = (innerWidth - r.left + 8 + snapBtn.offsetWidth + 8) + 'px'; walkBtn.hidden = false;
     let hasHelp = false; try { hasHelp = !!top.UAS_HOWTO; } catch (e) {}
     if (hasHelp) { helpBtn.style.top = r.top + 'px'; helpBtn.style.height = r.height + 'px'; helpBtn.style.right = (innerWidth - r.left + 8 + snapBtn.offsetWidth + 8 + walkBtn.offsetWidth + 8) + 'px'; helpBtn.hidden = false; }
-    tourBtn.style.top = r.top + 'px'; tourBtn.style.height = r.height + 'px'; tourBtn.style.right = (innerWidth - r.left + 8 + snapBtn.offsetWidth + 8 + walkBtn.offsetWidth + 8 + (hasHelp ? helpBtn.offsetWidth + 8 : 0)) + 'px'; tourBtn.hidden = false; } }
+    tourBtn.style.top = r.top + 'px'; tourBtn.style.height = r.height + 'px'; tourBtn.style.right = (innerWidth - r.left + 8 + snapBtn.offsetWidth + 8 + walkBtn.offsetWidth + 8 + (hasHelp ? helpBtn.offsetWidth + 8 : 0)) + 'px'; tourBtn.hidden = false;
+    toolsX.style.top = toolsTab.style.top = r.top + 'px'; toolsX.style.height = toolsTab.style.height = r.height + 'px';
+    toolsX.style.right = (parseFloat(tourBtn.style.right) + tourBtn.offsetWidth + 6) + 'px'; toolsTab.style.right = (innerWidth - r.right) + 'px'; toolsX.hidden = toolsTab.hidden = false; } }
   setTimeout(follow, 300); })();
 // spacewalk: every panel, list and button goes away (in both maps and up here) but this one, which brings them back
 function walk(on) { document.body.classList.toggle('walk', on); walkBtn.setAttribute('aria-pressed', on); walkBtn.setAttribute('aria-label', on ? 'Bring the panels back' : 'Spacewalk: hide the panels');
@@ -367,7 +383,7 @@ tDone.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a)
 addEventListener('keydown', e => { if (e.key === 'Escape' && TOUR.on) tourStop(); });
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'b563ffed';
+const UAS_V = '134641cd';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -377,9 +393,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=b563ffed"></script>
+<script src="../shared/fold.js?v=134641cd"></script>
 <script>UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=b563ffed" data-place="ladder" defer></script>
+<script src="../music/music.js?v=134641cd" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
