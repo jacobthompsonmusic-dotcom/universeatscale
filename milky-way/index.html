@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=9f1e230d"></script>
-<script src="../shared/clock.js?v=9f1e230d"></script>
-<script src="../shared/fold.js?v=9f1e230d"></script>
-<script src="../shared/perf.js?v=9f1e230d"></script>
-<script src="../shared/galaxy-volume.js?v=9f1e230d"></script>
+<script src="../shared/frame.js?v=a2542aff"></script>
+<script src="../shared/clock.js?v=a2542aff"></script>
+<script src="../shared/fold.js?v=a2542aff"></script>
+<script src="../shared/perf.js?v=a2542aff"></script>
+<script src="../shared/galaxy-volume.js?v=a2542aff"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1450,8 +1450,15 @@ function gxWarm() {
   if (LITE || GX.failed) return;
   (window.requestIdleCallback || setTimeout)(() => { try {
     if (!GX.gl) gxInit(); const gl = GX.gl; if (!gl) return;
-    gl.viewport(0, 0, 1, 1); gl.uniform1f(GX.u.uSkyMix, GX.sky ? 1 : 0); gl.uniform1f(GX.u.uSkyGain, 0.6); gl.uniform2f(GX.u.uRes, 1, 1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); GX.key = '';
+    // at the size it will really be drawn (a new canvas size reallocates its buffers), then copied once onto a scrap 2D canvas
+    // through the same blur, which is the other first-time cost
+    const q = Math.min(1, 1100 / Math.max(Wd, Ht)) * Math.min(dpr, 1.25), w = Math.max(2, Math.round(Wd * q)), h = Math.max(2, Math.round(Ht * q));
+    if (GX.cv.width !== w || GX.cv.height !== h) { GX.cv.width = w; GX.cv.height = h; }
+    gl.viewport(0, 0, w, h); gl.uniform1f(GX.u.uSkyMix, GX.sky ? 1 : 0); gl.uniform1f(GX.u.uSkyGain, 0.6); gl.uniform2f(GX.u.uRes, w, h);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    const sc = document.createElement('canvas'); sc.width = Math.min(Wd, 512); sc.height = Math.min(Ht, 512); const sg = sc.getContext('2d');
+    sg.globalCompositeOperation = 'lighter'; sg.filter = 'blur(1.2px)'; sg.drawImage(GX.cv, 0, 0, sc.width, sc.height); sg.filter = 'none'; sg.getImageData(0, 0, 1, 1);
+    GX.key = '';
   } catch (e) {} }, { timeout: 4000 });
 }
 // the Milky Way as a volume, seen from wherever the camera is: the band of light from inside, the disc from outside
@@ -3968,7 +3975,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=9f1e230d" data-place="info" defer></script>
+<script src="../music/music.js?v=a2542aff" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
