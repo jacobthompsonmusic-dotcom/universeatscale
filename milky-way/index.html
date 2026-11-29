@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=077a1711"></script>
-<script src="../shared/clock.js?v=077a1711"></script>
-<script src="../shared/fold.js?v=077a1711"></script>
-<script src="../shared/perf.js?v=077a1711"></script>
-<script src="../shared/galaxy-volume.js?v=077a1711"></script>
+<script src="../shared/frame.js?v=44ffcf77"></script>
+<script src="../shared/clock.js?v=44ffcf77"></script>
+<script src="../shared/fold.js?v=44ffcf77"></script>
+<script src="../shared/perf.js?v=44ffcf77"></script>
+<script src="../shared/galaxy-volume.js?v=44ffcf77"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3886,7 +3886,11 @@ if (EMBED) {
     if (m.cmd === 'snap') { SNAP.id = m.id; draw(); return; }
     if (m.cmd === 'walk') { document.body.classList.toggle('walk', !!m.on); draw(); return; }
     if (m.cmd === 'ssready') ssReady = true;
-    else if (m.cmd === 'follow') { following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
+    else if (m.cmd === 'warm') { if (LITE || following || anim) return;   // the hand-over view, drawn once while hidden (first-draw costs paid now)
+      const keep = { ...view }, tok = WARM.tok = (WARM.tok || 0) + 1; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = Math.min(Wd, Ht) / 5;
+      if (m.yaw !== undefined && m.yaw !== null) { view.yaw = m.yaw; view.tilt = m.tilt; } draw();
+      setTimeout(() => { if (WARM.tok === tok && !following && !anim) { Object.assign(view, keep); draw(); } }, 900); }
+    else if (m.cmd === 'follow') { WARM.tok = 0; following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
     else if (m.cmd === 'release') { following = false; render.sp = 0; draw(); }
     else if (m.cmd === 'dive') diveToSun();
     else if (m.cmd === 'go') { following = false; select(null);
@@ -3934,7 +3938,7 @@ function searchHere(q, n) {
   const extra = q.length < 2 ? [] : FIELD_IDX.filter(i => fname[i].toLowerCase().includes(q)).slice(0, 40).map(fieldObj);
   return [...main, ...extra].sort((x, y) => score(x) - score(y) || x.pr - y.pr).slice(0, n);
 }
-const TOUR = { spin: 0, lt: 0 };
+const TOUR = { spin: 0, lt: 0 }, WARM = {};
 const TOUR_AT = { milkyway: () => [0, 4000, 0, 118000], lg: () => { const m = gpos('Andromeda'); return [m.x * 0.5, m.y * 0.5, m.z * 0.5, 3.6e6]; },
   lan: () => { const r = REGIONS[1]; return [r.x * 0.5, r.y * 0.5, r.z * 0.5, 7e8]; }, obs: () => [0, 0, 0, 1.0e11], gc: () => [GCO.x, GCO.y, GCO.z, 26000] };
 function findHere(name) { return [...OBJ, ...REGIONS, ...VOIDS].find(o => o.name === name) || (() => { const i = FIELD_IDX.find(k => fname[k] === name); return i === undefined ? null : fieldObj(i); })(); }
@@ -3975,7 +3979,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=077a1711" data-place="info" defer></script>
+<script src="../music/music.js?v=44ffcf77" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
