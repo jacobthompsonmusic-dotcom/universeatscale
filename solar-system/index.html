@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=da3a1744"></script>
-<script src="../shared/clock.js?v=da3a1744"></script>
-<script src="../shared/fold.js?v=da3a1744"></script>
-<script src="baked/manifest.js?v=da3a1744"></script>
-<script src="../shared/perf.js?v=da3a1744"></script>
-<script src="../shared/galaxy-volume.js?v=da3a1744"></script>
+<script src="../shared/frame.js?v=9d6111f4"></script>
+<script src="../shared/clock.js?v=9d6111f4"></script>
+<script src="../shared/fold.js?v=9d6111f4"></script>
+<script src="baked/manifest.js?v=9d6111f4"></script>
+<script src="../shared/perf.js?v=9d6111f4"></script>
+<script src="../shared/galaxy-volume.js?v=9d6111f4"></script>
 <script>
 (() => {
 'use strict';
@@ -2246,6 +2246,17 @@ function backlitDir(o, D) { // night side, with the Sun peeking just past the li
   const lift = Y.clone().addScaledVector(sd, -Y.dot(sd)).normalize(), off = side.multiplyScalar(0.94).addScaledVector(lift, 0.3).normalize();
   return sd.clone().negate().multiplyScalar(Math.cos(th)).addScaledVector(off, Math.sin(th)).normalize();
 }
+// The journey's last shot: the planet's night side with the Sun just hidden behind its limb (the air glows round the edge), turned
+// towards the nearest stretch of the Milky Way's band, so the planet is framed against it. How much of the band shows depends on the
+// date: it lines up best in December and June, when the Sun sits close to the galactic plane.
+function backlitMW(o, D) {
+  const s = o.sunDir.clone().normalize(), n = GZs.clone().normalize();
+  let mw = s.clone().addScaledVector(n, -s.dot(n)); if (mw.lengthSq() < 1e-8) mw.set(1, 0, 0); mw.normalize();
+  const a = Math.acos(THREE.MathUtils.clamp(s.dot(mw), -1, 1)), angR = Math.asin(Math.min(1, radiusOf(o) / D));
+  const th = a < 25 * DEG ? Math.min(a, 0.8 * angR) : Math.min(30 * DEG, a - 20 * DEG);   // how far the view turns from the Sun towards the band
+  const ax = new THREE.Vector3().crossVectors(s, mw); if (ax.lengthSq() < 1e-8) ax.copy(n); ax.normalize();
+  return s.applyAxisAngle(ax, th).negate();   // the camera sits opposite where it looks
+}
 function flyTo(o, dist, dir, dur) {
   if (SKY.on) { if (!SKY.launch) skyLaunch(o); return; }   // standing on Earth: lift off first, then fly
   setFocus(o);
@@ -3986,7 +3997,12 @@ if (EMBED) addEventListener('message', e => {
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; }
   else if (m.cmd === 'tour') { wake(); if (SKY.on) skyOff(true); if (m.spin !== undefined) TOURSPIN = m.spin;   // the guided journey
-    if (m.name) { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) { flyTo(o, m.distR ? radiusOf(o) * m.distR : undefined, undefined, m.dur); select(o); } } }
+    if (m.name) { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) {
+      const D = m.distR ? radiusOf(o) * m.distR : undefined; let dir;
+      // keep: fly straight on towards it and stop on the near side, so the view carries on from the last one instead of swinging round
+      if (m.keep) dir = camera.position.clone().sub(o.mesh.getWorldPosition(new THREE.Vector3())).normalize();
+      if (m.backlit) dir = backlitMW(o, D || defaultDist(o));
+      flyTo(o, D, dir, m.dur); select(o); } } }
   else if (m.cmd === 'opt') { if (opts[m.k] !== m.on) document.querySelector(`.tg[data-k="${m.k}"]`).click(); }
 });
 
@@ -4072,7 +4088,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=da3a1744" data-place="info" defer></script>
+<script src="../music/music.js?v=9d6111f4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
