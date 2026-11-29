@@ -53,11 +53,14 @@
   body { font: 400 16px/1.6 var(--body); }
   #uni { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #020205; z-index: 0; }
 
-  /* the sign sits over the live view (the Solar System with the Milky Way's bright heart behind it), dimmed just enough to read;
+  /* the sign sits over a field of stars (#bgstars), the live view loading out of sight beneath;
      below the first screen (credits, tip) it turns solid */
   #welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain;
     background: linear-gradient(to bottom, rgba(5,6,11,0.28) 0, rgba(5,6,11,0.16) 70vh, rgba(5,6,11,0.85) 100vh, var(--sky) 115vh) local;
     transition: opacity .75s ease, transform .9s cubic-bezier(.3, 0, .2, 1); }
+  /* behind the sign: just a field of stars (the map loads underneath, out of sight, and shows as you enter) */
+  #bgstars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; background: #020205; pointer-events: none; transition: opacity .75s ease; }
+  #bgstars.leaving { opacity: 0; } #bgstars[hidden] { display: none; }
   #welcome.leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
   #welcome[hidden] { display: none; }
   #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -95,10 +98,6 @@
   #howto-go:hover, #howto-go:focus-visible { background: #f6c886; outline: none; }
   .linkish { display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer; font: 500 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
   .linkish:hover, .linkish:focus-visible { color: var(--amber); outline: none; }
-  #journey { display: flex; align-items: center; gap: 9px; margin: 18px auto 0; background: rgba(8,9,14,0.45); border: 1px solid rgba(240,181,106,0.55); border-radius: 999px; padding: 10px 22px; cursor: pointer;
-    font: 400 clamp(16px, 1.9vw, 19px)/1 var(--display); color: var(--amber); }
-  #journey svg { width: 11px; height: 11px; }
-  #journey:hover, #journey:focus-visible { background: rgba(240,181,106,0.14); border-color: var(--amber); outline: none; }
   #enter:focus-visible { box-shadow: 0 0 0 2px var(--sky), 0 0 0 3px rgba(240, 181, 106, 0.7); }
   @keyframes breathe { 50% { opacity: 1; } }
   #status { margin: 18px 0 0; font: 400 12.5px/1.4 var(--mono); letter-spacing: 0.06em; color: var(--dim); min-height: 1.4em; }
@@ -147,7 +146,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=6204f255" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=b563ffed" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -167,13 +166,13 @@
   </div>
 </div>
 
+<canvas id="bgstars" aria-hidden="true"></canvas>
 <div id="welcome">
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero">
       <h1>Universe <em>at&nbsp;Scale</em></h1>
       <button id="enter" type="button">Enter the universe</button>
-      <button id="journey" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Take the five-minute journey</button>
       <p id="status" aria-live="polite">Loading the Solar System…</p>
       <button class="linkish" id="howto-open" type="button">How to explore</button>
       <a class="cue" href="#credits">Credits ↓</a>
@@ -263,6 +262,15 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   drawSky(); addEventListener('resize', drawSky);   // drawn once, no animation: the map loading underneath gets the whole thread
 
   const uni = document.getElementById('uni'), wel = document.getElementById('welcome'), status = document.getElementById('status');
+  // the landing page's sky: stars in their real range of colours (cool red dwarfs to hot blue giants), a few bright ones with a soft glow
+  const bg = document.getElementById('bgstars');
+  (() => { const g = bg.getContext('2d'); let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const COL = [[255,190,130],[255,214,170],[255,236,214],[255,248,240],[226,234,255],[200,216,255]];
+    function draw() { const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; bg.width = W * d; bg.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed = 11;
+      const n = Math.round(W * H / 1500); for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, m = Math.pow(r(), 3.4), k = COL[Math.floor(r() * COL.length)];
+        if (m > 0.55) { const gr = g.createRadialGradient(x, y, 0, x, y, 3 + 7 * m); gr.addColorStop(0, `rgba(${k[0]},${k[1]},${k[2]},${(0.35 * m).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 10, y - 10, 20, 20); }
+        g.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${(0.2 + 0.75 * m).toFixed(3)})`; g.beginPath(); g.arc(x, y, 0.4 + 1.1 * m, 0, 6.2832); g.fill(); } }
+    draw(); addEventListener('resize', draw); })();
   let ready = false, inside = false;
   addEventListener('message', e => {
     if (e.source !== uni.contentWindow || !e.data || e.data.src !== 'uas-uni' || !e.data.ready || ready) return;
@@ -277,12 +285,11 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     if (inside) return; inside = true; intro(false);
     uni.inert = false;
     try { window.gtag && gtag('event', 'enter_universe', { ready }); } catch (e) {}
-    const done = () => { wel.hidden = true; wel.classList.remove('leaving'); try { uni.focus(); } catch (e) {}
+    const done = () => { wel.hidden = true; wel.classList.remove('leaving'); bg.hidden = true; bg.classList.remove('leaving'); try { uni.focus(); } catch (e) {}
       let seen = false; try { seen = localStorage.getItem('uas-howto') === '1'; } catch (e) {}
-      if (!seen && !enter.journey) showHowto();
-      if (enter.journey) { enter.journey = false; let n = 0; const go = () => { try { const w = uni.contentWindow; if (w.UAS_JOURNEY) { w.UAS_JOURNEY(); return; } } catch (e) {} if (++n < 100) setTimeout(go, 200); }; go(); }   // first time in (this browser remembers): how to get around; the ? button brings it back
+      if (!seen) showHowto();   // first time in (this browser remembers): how to get around; the ? button brings it back
       try { const w = uni.contentWindow; w.UAS_MUSIC_ARRIVE ? w.UAS_MUSIC_ARRIVE() : w.addEventListener('load', () => w.UAS_MUSIC_ARRIVE && w.UAS_MUSIC_ARRIVE()); } catch (e) {} };   // the soundtrack note pulses as the map comes into view
-    if (animate) { wel.classList.add('leaving'); setTimeout(done, 800); } else done();
+    if (animate) { wel.classList.add('leaving'); bg.classList.add('leaving'); setTimeout(done, 800); } else done();
     if (location.hash !== '#universe') history.pushState(null, '', '#universe');   // Back brings the sign back; a reload goes straight in
   }
   const howto = document.getElementById('howto');
@@ -295,17 +302,12 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   document.getElementById('howto-open').onclick = () => { try { localStorage.removeItem('uas-howto'); } catch (e) {} document.getElementById('enter').click(); };
   function leave() {
     if (!inside) return; inside = false;
-    uni.inert = true; wel.hidden = false; wel.scrollTop = 0; intro(true);
+    uni.inert = true; wel.hidden = false; bg.hidden = false; wel.scrollTop = 0; intro(true);
   }
   addEventListener('keydown', e => { if (!inside && e.key === 'Enter' && document.activeElement === document.body) enter(true); });
   document.getElementById('enter').onclick = () => {
     try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the click itself starts the soundtrack (browsers need a click for sound)
     enter(true);
-  };
-  document.getElementById('journey').onclick = () => {   // the guided tour: Earth to the edge in five minutes, to the soundtrack
-    try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}
-    try { window.gtag && gtag('event', 'journey_from_sign'); } catch (e) {}
-    enter.journey = true; enter(true);
   };
   addEventListener('popstate', () => { location.hash === '#universe' ? enter(false) : leave(); });
   window.UAS_WELCOME = () => { if (inside) history.pushState(null, '', location.pathname + location.search); leave(); };   // the maps' "← Universe at Scale" link

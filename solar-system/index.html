@@ -53,7 +53,7 @@
   .switch { display:flex; gap:4px; padding:3px; margin:0 0 6px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid var(--line); }
   .switch button { flex:1; padding:6px 0; border:0; border-radius:7px; background:none; color:var(--muted); font:italic 14.5px "IM Fell English", Georgia, serif; cursor:pointer; min-width:0; }
   .switch button.on { background:rgba(255,255,255,0.1); color:var(--text); }
-  #top.collapsed { padding:8px; } #top.collapsed h1, #top.collapsed p, #top.collapsed .homelink { display:none; }
+  #top.collapsed { padding:8px; } #top.collapsed .homelink { margin:2px 0 8px 4px; } #top.collapsed h1, #top.collapsed p { display:none; }   /* the ← Universe at Scale link stays */
   #top.collapsed .switch { margin-bottom:6px; }
   #results { margin-top:6px; max-height:240px; overflow-y:auto; display:none; }
   #results button { display:flex; width:100%; gap:8px; align-items:center; padding:6px 8px; border:0; background:none; color:var(--text); font:inherit; text-align:left; border-radius:7px; cursor:pointer; }
@@ -243,7 +243,7 @@
 <div id="loading">Placing the planets…</div>
 
 <div id="top" class="panel">
-  <a class="homelink" href="../index.html">← Universe at Scale</a> <a class="homelink" href="../credits/" target="_blank" rel="noopener">· Credits</a>
+  <a class="homelink" href="../index.html">← Universe at Scale</a>
   <div class="switch" role="tablist">
     <button data-go="sun" class="on">All</button>
     <button data-go="mercury">Mercury</button>
@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=6204f255"></script>
-<script src="../shared/clock.js?v=6204f255"></script>
-<script src="../shared/fold.js?v=6204f255"></script>
-<script src="baked/manifest.js?v=6204f255"></script>
-<script src="../shared/perf.js?v=6204f255"></script>
-<script src="../shared/galaxy-volume.js?v=6204f255"></script>
+<script src="../shared/frame.js?v=b563ffed"></script>
+<script src="../shared/clock.js?v=b563ffed"></script>
+<script src="../shared/fold.js?v=b563ffed"></script>
+<script src="baked/manifest.js?v=b563ffed"></script>
+<script src="../shared/perf.js?v=b563ffed"></script>
+<script src="../shared/galaxy-volume.js?v=b563ffed"></script>
 <script>
 (() => {
 'use strict';
@@ -4088,7 +4088,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=6204f255" data-place="info" defer></script>
+<script src="../music/music.js?v=b563ffed" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
