@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=a1939437"></script>
-<script src="../shared/clock.js?v=a1939437"></script>
-<script src="../shared/fold.js?v=a1939437"></script>
-<script src="../shared/perf.js?v=a1939437"></script>
-<script src="../shared/galaxy-volume.js?v=a1939437"></script>
+<script src="../shared/frame.js?v=68acfcaa"></script>
+<script src="../shared/clock.js?v=68acfcaa"></script>
+<script src="../shared/fold.js?v=68acfcaa"></script>
+<script src="../shared/perf.js?v=68acfcaa"></script>
+<script src="../shared/galaxy-volume.js?v=68acfcaa"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1212,7 +1212,7 @@ const CSHIFT = { x: 0, y: 0 };
 function cardShift() {
   const t = freeShift(Wd, Ht, false); let moving = false;
   for (const k of ['x', 'y']) { const d = t[k] - CSHIFT[k]; if (Math.abs(d) < 0.5) CSHIFT[k] = t[k]; else { CSHIFT[k] += d * 0.14; moving = true; } }
-  CXS = Wd / 2 - CSHIFT.x; CYS = CYS + CSHIFT.y; return moving;
+  CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
 const opts = { arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
@@ -1303,7 +1303,7 @@ MWQ.g = window.UAS_PERF.governor('mw2', 4, [0, 1, 3][window.UAS_PERF.tier],   //
   window.UAS_PERF.tier > 0 ? { slow: 45, fast: 36 } : null);   // phones run at a capped 30 fps
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, MWQ.dpr[MWQ.level || 0]);
-  Wd = innerWidth; Ht = innerHeight; CXS = Wd / 2 - CSHIFT.x; CYS = CYS + CSHIFT.y;
+  Wd = innerWidth; Ht = innerHeight; CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y;
   cv.width = Wd * dpr; cv.height = Ht * dpr;
   sky = document.createElement('canvas'); sky.width = cv.width; sky.height = cv.height;
   const sg = sky.getContext('2d'), r = mulberry32(7);
@@ -4016,7 +4016,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=a1939437" data-place="info" defer></script>
+<script src="../music/music.js?v=68acfcaa" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
