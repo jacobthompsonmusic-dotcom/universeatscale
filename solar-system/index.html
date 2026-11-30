@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=7ff26d0b"></script>
-<script src="../shared/clock.js?v=7ff26d0b"></script>
-<script src="../shared/fold.js?v=7ff26d0b"></script>
-<script src="baked/manifest.js?v=7ff26d0b"></script>
-<script src="../shared/perf.js?v=7ff26d0b"></script>
-<script src="../shared/galaxy-volume.js?v=7ff26d0b"></script>
+<script src="../shared/frame.js?v=76893cef"></script>
+<script src="../shared/clock.js?v=76893cef"></script>
+<script src="../shared/fold.js?v=76893cef"></script>
+<script src="baked/manifest.js?v=76893cef"></script>
+<script src="../shared/perf.js?v=76893cef"></script>
+<script src="../shared/galaxy-volume.js?v=76893cef"></script>
 <script>
 (() => {
 'use strict';
@@ -2645,8 +2645,8 @@ onmessage = e => { const { id, bmp, w, h, P } = e.data; const c = new OffscreenC
 // moment: not mid-flight or mid-zoom, and not while the galaxy map has the screen (both maps share one thread)
 let lastInput = 0;
 for (const ev of ['wheel', 'pointerdown', 'pointermove', 'touchmove', 'keydown']) addEventListener(ev, e => { if (ev !== 'pointermove' || e.buttons) lastInput = performance.now(); }, { capture: true, passive: true });
-function whenQuiet(fn) { const ok = () => !fly && !paused && !document.hidden && performance.now() - lastInput > 1200;
-  if (ok()) fn(); else (function wait() { setTimeout(() => ok() ? fn() : wait(), 400); })(); }
+function whenQuiet(fn) { const ok = () => !fly && !document.hidden && performance.now() - lastInput > 1200;   // (also while the galaxy map has the screen, as long as it's standing still: the joined page sends 'busy' while it moves)
+  const t0 = performance.now(); if (ok()) fn(); else (function wait() { setTimeout(() => ok() || (performance.now() - t0 > 20000 && !fly) ? fn() : wait(), 400); })(); }   // (after 20 s of waiting it goes ahead anyway, between flights)
 const gpuUp = t => { try { if (renderer.initTexture) renderer.initTexture(t); } catch (e) {} };   // upload a texture ahead of its first use
 const photoQ = [];
 function photoLoad(item) {
@@ -2679,7 +2679,7 @@ function photoLoad(item) {
 function junoPoles(mat) {
   const ld = new THREE.TextureLoader().setCrossOrigin('anonymous'), U = { uJN: { value: null }, uJS: { value: null } };
   const N = new Image(); N.crossOrigin = 'anonymous';
-  N.onload = () => {   // paint out the annotations: yellow numbers and arrows, the red pole mark, and the title strip
+  N.onload = () => whenQuiet(N.go); N.go = () => {   // (prepared in a quiet moment) paint out the annotations: yellow numbers and arrows, the red pole mark, and the title strip
     const c = document.createElement('canvas'); c.width = N.width; c.height = N.height; const g = c.getContext('2d'); g.drawImage(N, 0, 0);
     const im = g.getImageData(0, 0, c.width, c.height), d = im.data, W = c.width, H = c.height, mask = new Uint8Array(W * H);
     for (let i = 0, o = 0; i < W * H; i++, o += 4) { const r = d[o], gg = d[o + 1], b = d[o + 2]; if ((r > 80 && gg > 70 && Math.abs(r - gg) < 80 && (r + gg) / 2 - b > 45 && b < 0.62 * gg) || (r > 150 && gg < 90 && b < 90 && r - gg > 70)) mask[i] = 1; }   // yellow labels (and their dim, antialiased edges), the red pole mark
@@ -2766,7 +2766,7 @@ const RELIEF_WORKER = `onmessage = e => {
 function reliefLoad(key, mat) {
   const P = RELIEF[key]; if (!P || P.state) return; P.state = 1;
   const img = new Image(); img.crossOrigin = 'anonymous';
-  img.onload = () => {
+  img.onload = () => whenQuiet(img.go); img.go = () => {   // (in a quiet moment)
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data;
     const wk = new Worker(URL.createObjectURL(new Blob([RELIEF_WORKER], { type: 'text/javascript' })));
@@ -3918,6 +3918,8 @@ function frame(t) {
     if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (k >= 1) HX.tw = null; }
     controls.autoRotate = !!TOURSPIN && !fly && !HX.tw; controls.autoRotateSpeed = TOURSPIN;
     controls.update(); keepOutside(); }
+  { const p = camera.position, q = camera.quaternion, k = p.x + 3 * p.y + 7 * p.z + 11 * q.x + 13 * q.y + 17 * q.z;   // the camera moved (an entry from the galaxy map, a glide, a drag): background work waits
+    if (k !== frame.camK) { frame.camK = k; lastInput = performance.now(); } }
   spf('fly');
   const camD = camera.position.distanceTo(controls.target), pxs = innerHeight / 2 / Math.tan(camera.fov * DEG / 2), p = new THREE.Vector3();
   updateHelix(camD); spf('helix');
@@ -4053,6 +4055,7 @@ if (EMBED) addEventListener('message', e => {
   else if (m.cmd === 'resume') wake();
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; }
+  else if (m.cmd === 'busy') { lastInput = performance.now(); }   // the galaxy map is moving (or someone's using the page): background work waits
   else if (m.cmd === 'tour') { wake(); if (SKY.on) skyOff(true); if (m.spin !== undefined) TOURSPIN = m.spin;   // the guided journey
     if (m.name) { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) {
       const D = m.distR ? radiusOf(o) * m.distR : undefined; let dir;
@@ -4117,7 +4120,7 @@ function faintTick() {
 // look at Earth (or any world) doesn't stall ~250 ms uploading its maps mid-flight
 const texWarm = { seen: new Set() };
 function warmTextures() {
-  if (FREED || paused || fly || performance.now() - lastInput < 1200) return;
+  if (FREED || fly || performance.now() - lastInput < 1200) return;
   const list = []; const add = t => { if (t && t.isTexture && !texWarm.seen.has(t) && t.image && (t.image.width || t.image.videoWidth) > 1 && (t.image.complete !== false)) list.push(t); };
   for (const sc of [scene, skyScene]) sc.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of ms) { for (const k of ['map', 'normalMap', 'emissiveMap', 'specularMap', 'bumpMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'aoMap']) add(m[k]);
@@ -4158,7 +4161,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=7ff26d0b" data-place="info" defer></script>
+<script src="../music/music.js?v=76893cef" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

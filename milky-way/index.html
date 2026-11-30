@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=7ff26d0b"></script>
-<script src="../shared/clock.js?v=7ff26d0b"></script>
-<script src="../shared/fold.js?v=7ff26d0b"></script>
-<script src="../shared/perf.js?v=7ff26d0b"></script>
-<script src="../shared/galaxy-volume.js?v=7ff26d0b"></script>
+<script src="../shared/frame.js?v=76893cef"></script>
+<script src="../shared/clock.js?v=76893cef"></script>
+<script src="../shared/fold.js?v=76893cef"></script>
+<script src="../shared/perf.js?v=76893cef"></script>
+<script src="../shared/galaxy-volume.js?v=76893cef"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1346,6 +1346,7 @@ function render(t) {
   render.lr = t;
   raf = 0; pf(); if (PROF) PROF.n++;
   if (cardShift()) raf = raf || requestAnimationFrame(render);
+  if (EMBED && (anim || following || TOUR.spin) && t - (render.mv || 0) > 300) { render.mv = t; parent.postMessage({ src: 'uas-mw', moving: 1 }, '*'); }   // the Solar System holds its background work while this moves
   if (NEBN.more) { NEBN.more = false; NEBN.n = 0; draw(); } else NEBN.n = 0;   // photos still waiting for their first showing: another frame
   MWQ.g.frame(t);
   if (TOUR.spin && !anim && !following) { const dt = TOUR.lt ? Math.min(t - TOUR.lt, 100) : 0; view.yaw += TOUR.spin * dt / 1000; TOUR.lt = t; raf = raf || requestAnimationFrame(render); } else TOUR.lt = 0;
@@ -4016,7 +4017,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=7ff26d0b" data-place="info" defer></script>
+<script src="../music/music.js?v=76893cef" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
