@@ -365,12 +365,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=f31e2ac0"></script>
-<script src="../shared/clock.js?v=f31e2ac0"></script>
-<script src="../shared/fold.js?v=f31e2ac0"></script>
-<script src="baked/manifest.js?v=f31e2ac0"></script>
-<script src="../shared/perf.js?v=f31e2ac0"></script>
-<script src="../shared/galaxy-volume.js?v=f31e2ac0"></script>
+<script src="../shared/frame.js?v=86f69701"></script>
+<script src="../shared/clock.js?v=86f69701"></script>
+<script src="../shared/fold.js?v=86f69701"></script>
+<script src="baked/manifest.js?v=86f69701"></script>
+<script src="../shared/perf.js?v=86f69701"></script>
+<script src="../shared/galaxy-volume.js?v=86f69701"></script>
 <script>
 (() => {
 'use strict';
@@ -1049,6 +1049,12 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
+// a soft shoulder on the lit surfaces: untouched up to 0.86, then rolling off toward white instead of clipping flat (only the built-in
+// materials — planets, moons, spacecraft — run it; the shader-drawn sky, glows and stars don't)
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; vec3 k = vec3(0.86); return mix(color, k + 0.14 * (1.0 - exp(-(color - k) / 0.14)), step(k, color)); }');
+renderer.toneMapping = THREE.CustomToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
 const scene = new THREE.Scene(), skyScene = new THREE.Scene();
@@ -2664,7 +2670,7 @@ const MOONPHOTO = {
   Umbriel: { fill: 1, u: CM + '4/42/Umbriel_map_JPL_USGS.jpg', A: 0.26, lon0: 0 },
   Oberon: { fill: 1, u: CM + '1/1d/Oberon_map_JPL_USGS.jpg', A: 0.31, lon0: 0 },
 };
-const MOON_K = 0.9;   // map average (linear) = 0.9 × albedo (gain kept within 0.2–2.2), so Callisto (0.22) shows a third as bright as Europa (0.67); our Moon's own map is left as it is
+const MOON_K = 0.6;   // map average (linear) = 0.9 × albedo (gain kept within 0.2–2.2), so Callisto (0.22) shows a third as bright as Europa (0.67); our Moon's own map is left as it is
 function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the unseen parts filled, colour toned down (pure: also runs in a worker)
   const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
   let s = 0, n = 0, sr = 0, sg = 0, sb = 0; const step = Math.max(1, Math.floor(w * h / 4096));
@@ -3078,7 +3084,37 @@ function updateSites() {
     if (on !== (s.el.style.display !== 'none')) s.el.style.display = on ? 'block' : 'none';
   }
 }
+// Brightness by measured albedo for the painted bodies (the photo maps do this themselves with MOON_K): lit square-on, a surface shows
+// about 1.3 × its albedo, so dark Himalia stays charcoal and icy Hydra bright but never burnt out. Geometric albedos: JPL SSD
+// planetary satellite physical parameters; Pluto's small moons Weaver 2016; Haumea Ortiz 2017; Makemake Ortiz 2012; Eris Sicardy 2011.
+const ALB = { Metis: 0.061, Adrastea: 0.1, Amalthea: 0.09, Thebe: 0.047, Themisto: 0.04, Leda: 0.04, Himalia: 0.057, Lysithea: 0.036, Elara: 0.046,
+  Carpo: 0.04, Ananke: 0.038, Carme: 0.035, Pasiphae: 0.044, Sinope: 0.042, Pan: 0.5, Daphnis: 0.5, Atlas: 0.4, Prometheus: 0.48, Pandora: 0.49,
+  Epimetheus: 0.73, Janus: 0.71, Methone: 0.5, Pallene: 0.5, Telesto: 1, Calypso: 1, Helene: 1, Polydeuces: 0.5, Hyperion: 0.3, Phoebe: 0.081,
+  Puck: 0.104, Mab: 0.1, Miranda: 0.32, Ariel: 0.53, Nereid: 0.155, Proteus: 0.096, Larissa: 0.09, Galatea: 0.08, Despina: 0.09, Thalassa: 0.09, Naiad: 0.07,
+  Hippocamp: 0.09, Sycorax: 0.065, Styx: 0.65, Nix: 0.56, Kerberos: 0.56, Hydra: 0.83, Namaka: 0.7, 'Hiʻiaka': 0.7, MK2: 0.04, Dysnomia: 0.04,
+  haumea: 0.51, makemake: 0.77, eris: 0.96 };
+const ALB_GROUP = { jupiter: 0.045, saturn: 0.06, uranus: 0.05, neptune: 0.05 };   // the little irregular moons with no measurement of their own
+function albedoOf(o) {
+  if (ALB[o.name] !== undefined) return ALB[o.name]; if (o.key && ALB[o.key] !== undefined) return ALB[o.key];
+  if (o.kind === 'moon' && o.parent.sys && o.group !== o.parent.sys.bigGroup) return o.parent.key === 'saturn' && ['ring', 'trojan', 'coorbital'].includes(o.group) ? 0.5 : o.parent.key === 'uranus' && o.group === 'inner' ? 0.07 : o.parent.key === 'neptune' && o.group === 'inner' ? 0.08 : ALB_GROUP[o.parent.key];
+}
+const _albC = document.createElement('canvas'); _albC.width = 32; _albC.height = 16;
+function meanLinOf(img) { try { const g = _albC.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 32, 16); g.drawImage(img, 0, 0, 32, 16); const d = g.getImageData(0, 0, 32, 16).data; let s = 0;
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) { const v = d[i + c] / 255; s += v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return s / (d.length / 4 * 3); } catch (e) { return 0; } }
+function calibrateAlbedo() {
+  const ph = new Set(Object.keys(MOONPHOTO)), dw = PLANETS.filter(b => b.kind === 'dwarf'); let left = 0;
+  for (const o of [...MOONS, ...dw]) { const m = o.mesh && o.mesh.material; if (!m || ph.has(o.name) || (o.kind === 'dwarf' && PHOTO[o.key])) continue;
+    if (o.haze) { if (!o.albDone) { o.albDone = true; const c = m.color, mean = (c.r + c.g + c.b) / 3; c.multiplyScalar(MOON_K * 0.22 / mean); } continue; }   // Titan's orange haze (geometric albedo 0.22)
+    if (!m.map || SURF[o.name]) continue;
+    const A = albedoOf(o); if (A === undefined) continue; const img = m.map.image; if (!img || !(img.width > 1) || (img.complete === false)) { left++; continue; }
+    if (m.map.userData.albCal === img) continue; m.map.userData.albCal = img;
+    const mean = meanLinOf(img); if (!(mean > 0.002)) continue;
+    m.color.setScalar(Math.max(0.03, Math.min(1.6, MOON_K * Math.min(A, 1) / mean))); IDLE.dirty = (IDLE.dirty || 0) + 1; }
+  return left;
+}
+let albT = 0; addEventListener('load', () => setTimeout(() => calibrateAlbedo(), 300));
 function updateLabels() {
+  if (albT < 40 && (performance.now() > albT * 1500)) { albT++; if (!calibrateAlbedo()) albT = 99; }   // (the baked maps arrive in the background: recheck for a minute)
   const W = innerWidth, H = innerHeight, boxes = [], pxs = H / 2 / Math.tan(camera.fov * DEG / 2);
   const fg = giantOf(focus), occ = fg ? relOf(fg) : null, p = new THREE.Vector3();
   for (const o of LIST) { // pass 1: where is everything on screen?
@@ -4333,7 +4369,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f31e2ac0" data-place="info" defer></script>
+<script src="../music/music.js?v=86f69701" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
