@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=b962feb9"></script>
-<script src="../shared/clock.js?v=b962feb9"></script>
-<script src="../shared/fold.js?v=b962feb9"></script>
-<script src="../shared/perf.js?v=b962feb9"></script>
-<script src="../shared/galaxy-volume.js?v=b962feb9"></script>
+<script src="../shared/frame.js?v=65ad2630"></script>
+<script src="../shared/clock.js?v=65ad2630"></script>
+<script src="../shared/fold.js?v=65ad2630"></script>
+<script src="../shared/perf.js?v=65ad2630"></script>
+<script src="../shared/galaxy-volume.js?v=65ad2630"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2834,19 +2834,22 @@ vec2 cells(vec3 p, float t) { vec3 i = floor(p), f = fract(p); float d1 = 9.0, d
   return vec2(sqrt(d1), sqrt(d2)); }
 void main() {
   vec2 p = (gl_FragCoord.xy - uC) / uR; float ca = cos(uAng), sa = sin(uAng); p = vec2(ca * p.x + sa * p.y, -sa * p.x + ca * p.y); p.y /= uQ;
-  float r = length(p), edge = clamp((1.0 - r) * uR * uQ + 0.5, 0.0, 1.0); if (edge <= 0.0) discard;
+  float r = length(p), edge = clamp((1.0 - r) * uR * uQ + 0.5, 0.0, 1.0);
+  float atm = uSoft * 0.5 * exp(-max(r - 1.0, 0.0) * 16.0);   // a supergiant's extended, dusty outer atmosphere: the edge melts into a glow
+  if (edge <= 0.0) { if (atm < 0.004) discard; gl_FragColor = vec4(uCol * vec3(1.0, 0.72, 0.5) * atm, atm); return; }
   vec3 n = vec3(p, sqrt(max(0.0, 1.0 - r * r))); float mu = n.z;
   float cs = cos(uSpin), sn = sin(uSpin); vec3 q = vec3(cs * n.x + sn * n.z, n.y, -sn * n.x + cs * n.z);
   vec3 base = mix(uCol, uHot, 0.55 * mu);
   if (uPV > 0.0) base = mix(uEqC, uPoleC, uPV * pow(abs(n.y), 1.5)) * mix(0.85, 1.0, mu);   // gravity darkening: hot, bright poles on a fast spinner
   vec3 col = base * vec3(pow(mu, 0.3 * uLimb), pow(mu, 0.42 * uLimb), pow(mu, 0.58 * uLimb));
   float gv = uGran * (1.0 - smoothstep(0.25, 0.7, uCell / uR / max(mu, 0.15) * 2.2));   // granules fade out where they'd be under a few pixels
-  if (gv > 0.0) { vec2 c = cells(q * uCell + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
-    if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 2.3 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.75 * (1.0 - smoothstep(0.0, 0.8, c.x)) + 0.35 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // a supergiant: a few huge, soft-edged plumes
+  if (gv > 0.0) { vec2 c = cells(q * uCell * mix(1.0, 0.55, uSoft) + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
+    if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 1.5 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.9 * (1.0 - smoothstep(0.0, 0.85, c.x)) + 0.15 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // only a handful of huge patches   // a supergiant: a few huge, soft-edged plumes
     col *= 1.0 + gv * mix(0.42, 0.7, uSoft) * (g - 0.5); }
   if (uSpot > 0.0 && h3(floor(q * 3.2 + uSeed * 31.0) + 0.5).x < 0.12 + 0.45 * uSpot * uSpot) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, c.x);   // only some patches carry spots
     float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, c.x) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, c.x) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
-  gl_FragColor = vec4(col * edge, edge); }`;
+  col *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.9, r), uSoft);   // the photosphere's edge fades into that atmosphere
+  gl_FragColor = vec4(col * edge + uCol * vec3(1.0, 0.72, 0.5) * atm * (1.0 - edge), max(edge, atm)); }`;
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   try {
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
@@ -2863,10 +2866,13 @@ void main() {
   };
   // draw one disc into the map's 2D canvas (only the part on screen is rendered), at up to 1.5 device pixels per CSS pixel
   S.draw = (ctx, x, y, rs, rgb, A, t, seed, ob, T, R) => {
-    const k = Math.min(1.5, devicePixelRatio || 1), x0 = Math.max(0, Math.floor(x - rs - 2)), y0 = Math.max(0, Math.floor(y - rs - 2)),
-      x1 = Math.min(Wd, Math.ceil(x + rs + 2)), y1 = Math.min(Ht, Math.ceil(y + rs + 2)), w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return true;
+    const P = S.phys(T, R), pad = rs * 0.25 * P.soft + 2;
+    const k = Math.min(1.5, devicePixelRatio || 1), x0 = Math.max(0, Math.floor(x - rs - pad)), y0 = Math.max(0, Math.floor(y - rs - pad)),
+      x1 = Math.min(Wd, Math.ceil(x + rs + pad)), y1 = Math.min(Ht, Math.ceil(y + rs + pad)), w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return true;
     const W = Math.ceil(Wd * k), H = Math.ceil(Ht * k); if (S.cv.width !== W || S.cv.height !== H) { S.cv.width = W; S.cv.height = H; }
-    const pw = Math.ceil(w * k), ph = Math.ceil(h * k), P = S.phys(T, R), hot = rgb.map(c => (c + (255 - c) * 0.4) / 255), u = S.u;
+    const warm = sstep(T, 4800, 3400), eye = FRM.starRGB(T);   // cool stars look orange to the eye: less washed toward white
+    rgb = rgb.map((c, j) => c + (eye[j] - c) * warm);
+    const pw = Math.ceil(w * k), ph = Math.ceil(h * k), hot = rgb.map(c => (c + (255 - c) * (0.4 - 0.28 * warm)) / 255), u = S.u;
     gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.uC, (x - x0) * k, (y1 - y) * k); gl.uniform1f(u.uR, rs * k);
     gl.uniform3f(u.uCol, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255); gl.uniform3f(u.uHot, hot[0], hot[1], hot[2]);
@@ -4231,7 +4237,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=b962feb9" data-place="info" defer></script>
+<script src="../music/music.js?v=65ad2630" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
