@@ -146,7 +146,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=3b5c9295" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=53c58790" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -309,6 +309,10 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the click itself starts the soundtrack (browsers need a click for sound)
     enter(true);
   };
+  addEventListener('keydown', e => {   // once you're in, the space bar starts and stops the clock
+    const t = e.target; if (!(e.code === 'Space' || e.key === ' ') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !wel.hidden) return;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName))) return;
+    try { const w = uni.contentWindow; if (w.UAS_PLAYTOGGLE) { e.preventDefault(); w.UAS_PLAYTOGGLE(); } } catch (x) {} });
   addEventListener('popstate', () => { location.hash === '#universe' ? enter(false) : leave(); });
   window.UAS_WELCOME = () => { if (inside) history.pushState(null, '', location.pathname + location.search); leave(); };   // the maps' "← Universe at Scale" link
   if (location.hash === '#universe') enter(false);
