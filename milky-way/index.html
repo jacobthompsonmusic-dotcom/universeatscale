@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=b0763c5a"></script>
-<script src="../shared/clock.js?v=b0763c5a"></script>
-<script src="../shared/fold.js?v=b0763c5a"></script>
-<script src="../shared/perf.js?v=b0763c5a"></script>
-<script src="../shared/galaxy-volume.js?v=b0763c5a"></script>
+<script src="../shared/frame.js?v=a7837d59"></script>
+<script src="../shared/clock.js?v=a7837d59"></script>
+<script src="../shared/fold.js?v=a7837d59"></script>
+<script src="../shared/perf.js?v=a7837d59"></script>
+<script src="../shared/galaxy-volume.js?v=a7837d59"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1194,17 +1194,25 @@ function drawVoids() {
 
 // ---------- view: orthographic camera with yaw (spin about the galactic pole) and tilt (0 = overhead, 90° = edge-on) ----------
 const cv = document.getElementById('map'), ctx = cv.getContext('2d');
-let Wd = 0, Ht = 0, dpr = 1, CXS = 0;   // CXS: the view's centre on screen (moved left while an info card covers the middle)
+let Wd = 0, Ht = 0, dpr = 1, CXS = 0, CYS = 0;   // CXS: the view's centre on screen (moved left while an info card covers the middle)
 // when the info card covers the middle of the screen (narrow windows, iPads upright), the view's centre slides to the middle of
 // the uncovered part, so whatever you picked sits beside the card rather than under it; it slides back when the card closes
-const CSHIFT = { cur: 0 };
-{ const el = document.getElementById('info'); if (el) new MutationObserver(() => draw()).observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }
+function freeShift(W, H, sky) {   // where the view's centre should move ({x: px left, y: px down}) so a picked object isn't under the info card
+  const el = document.getElementById('info'); if (!el || W <= 760 || sky) return { x: 0, y: 0 };
+  const r = el.getBoundingClientRect(); if (!(r.width > 200 && r.height > 80) || getComputedStyle(el).display === 'none') return { x: 0, y: 0 };
+  const cx = W / 2, cy = H / 2; if (r.left > cx + 80 || r.bottom < cy - 80) return { x: 0, y: 0 };   // the middle is clear already
+  const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect(), tOn = t && t.width > 200 && t.height > 120;
+  // beside the card (left of it, right of the search/planets panel if that runs down far) or below it, whichever leaves more room
+  const aL = tOn && t.bottom > H * 0.45 ? t.right : 0, aW = r.left - aL, bT = r.bottom, bH = H - 70 - bT;
+  if (aW >= Math.min(W, bH) * 0.75 && aW > 260) return { x: Math.max(0, cx - (aL + r.left) / 2), y: 0 };
+  if (bH > 240) return { x: 0, y: Math.max(0, (bT + H - 70) / 2 - cy) };
+  return { x: 0, y: 0 };
+}
+const CSHIFT = { x: 0, y: 0 };
 function cardShift() {
-  let tgt = 0; const el = document.getElementById('info');
-  if (el && innerWidth > 760 && !document.body.classList.contains('sky')) { const r = el.getBoundingClientRect();
-    if (r.width > 200 && r.height > 80 && getComputedStyle(el).display !== 'none' && r.left < Wd / 2 + 80 && r.left > 160) tgt = Wd / 2 - r.left / 2; }
-  const d = tgt - CSHIFT.cur; CSHIFT.cur = Math.abs(d) < 0.5 ? tgt : CSHIFT.cur + d * 0.14; CXS = Wd / 2 - CSHIFT.cur;
-  return CSHIFT.cur !== tgt;   // still sliding
+  const t = freeShift(Wd, Ht, false); let moving = false;
+  for (const k of ['x', 'y']) { const d = t[k] - CSHIFT[k]; if (Math.abs(d) < 0.5) CSHIFT[k] = t[k]; else { CSHIFT[k] += d * 0.14; moving = true; } }
+  CXS = Wd / 2 - CSHIFT.x; CYS = CYS + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
 const opts = { arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
@@ -1266,18 +1274,18 @@ const VO = [0, 0, 0];   // a small, exact offset of the camera from view.x/y/z (
 function proj(x, y, z) {
   const dx = x - view.x - VO[0], dy = y - view.y - VO[1], dz = z - view.z - VO[2];
   const ry = dx * SY + dy * CY, sx = dx * CY - dy * SY, sy = ry * CT - dz * ST, sz = ry * ST + dz * CT;
-  if (PD === Infinity) return [CXS + sx * view.s, Ht / 2 + sy * view.s, sz, 1];
+  if (PD === Infinity) return [CXS + sx * view.s, CYS + sy * view.s, sz, 1];
   const den = PD - sz; if (den < PD * 0.01) return [NaN, NaN, sz, 0];
-  const f = PD / den; return [CXS + sx * view.s * f, Ht / 2 + sy * view.s * f, sz, f];
+  const f = PD / den; return [CXS + sx * view.s * f, CYS + sy * view.s * f, sz, f];
 }
 // the flat projection, for directions to things that may be behind the camera
 function projFlat(x, y, z) {
   const dx = x - view.x, dy = y - view.y, dz = z - view.z, ry = dx * SY + dy * CY;
-  return [CXS + (dx * CY - dy * SY) * view.s, Ht / 2 + (ry * CT - dz * ST) * view.s];
+  return [CXS + (dx * CY - dy * SY) * view.s, CYS + (ry * CT - dz * ST) * view.s];
 }
 // world point on the plane through the view centre, perpendicular to the line of sight
 function unproj(X, Y) {
-  const u = (X - CXS) / view.s, v = (Y - Ht / 2) / view.s;
+  const u = (X - CXS) / view.s, v = (Y - CYS) / view.s;
   return { x: view.x + CY * u + SY * CT * v, y: view.y - SY * u + CY * CT * v, z: view.z - ST * v };
 }
 // where the line of sight under (X, Y) meets the horizontal plane at height zp
@@ -1295,7 +1303,7 @@ MWQ.g = window.UAS_PERF.governor('mw2', 4, [0, 1, 3][window.UAS_PERF.tier],   //
   window.UAS_PERF.tier > 0 ? { slow: 45, fast: 36 } : null);   // phones run at a capped 30 fps
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, MWQ.dpr[MWQ.level || 0]);
-  Wd = innerWidth; Ht = innerHeight; CXS = Wd / 2 - CSHIFT.cur;
+  Wd = innerWidth; Ht = innerHeight; CXS = Wd / 2 - CSHIFT.x; CYS = CYS + CSHIFT.y;
   cv.width = Wd * dpr; cv.height = Ht * dpr;
   sky = document.createElement('canvas'); sky.width = cv.width; sky.height = cv.height;
   const sg = sky.getContext('2d'), r = mulberry32(7);
@@ -1483,7 +1491,7 @@ function drawGalaxy3D() {
   if (viewSpan() < 2e5 && Math.hypot(view.x - GCO.x, view.y - GCO.y, view.z - GCO.z) > 3e7) return true;   // zoomed in somewhere far beyond the Local Group: nothing of ours to draw
   if (!GX.gl) { gxInit(); if (!GX.gl) return false; }
   // the volume only changes when the view does: keep the last picture while just the stars and gas on top move
-  const key = [view.x, view.y, view.z, view.s, view.yaw, view.tilt, Wd, Ht, PT, dpr, GX.sky, CXS].join();
+  const key = [view.x, view.y, view.z, view.s, view.yaw, view.tilt, Wd, Ht, PT, dpr, GX.sky, CXS, CYS].join();
   if (key !== GX.key) {
     const now = performance.now(), ft = now - GX.last; GX.last = now;   // too slow? draw it a little coarser
     const settle = GX.settle; GX.settle = false;   // the one full-quality redraw after moving: don't let it adjust quality or schedule another
@@ -1500,7 +1508,7 @@ function drawGalaxy3D() {
     gl.uniform3f(U.uRight, CY, -SY, 0); gl.uniform3f(U.uUp, -SY * CT, -CY * CT, ST); gl.uniform3f(U.uFwd, -F[0], -F[1], -F[2]);
     // inside the bulge the light piles up and would clip to a flat white disc: lower the exposure there so its shape still shows
     const dGx = Math.hypot(view.x - GCO.x, view.y - GCO.y, view.z - GCO.z), expo = 1.2 * (0.28 + 0.72 * sstep(Math.log(Math.max(dGx, Ht / view.s * 0.5, 1)), Math.log(3000), Math.log(60000)));
-    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, 0); gl.uniform1f(U.uExpo, expo); gl.uniform1f(U.uAlpha, 1);
+    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo); gl.uniform1f(U.uAlpha, 1);
     // from inside the disc the sky between the band is near-black: a deep black point, easing back to the softer curve as you
     // pull out to see the whole galaxy (it matches the Solar System view's curve at the hand-over)
     gl.uniform1f(U.uGam, 1.2 + 0.6 * (1 - sstep(Math.log(Math.max(Ht / view.s, 1)), Math.log(3000), Math.log(40000))));
@@ -1534,7 +1542,7 @@ function drawHaze() {
   if (LITE) return;   // phones: plain dark near the Sun
   const span = viewSpan(), k = 1 - Math.max(0, Math.min(1, Math.log(span / 3000) / Math.log(20)));
   if (k <= 0) return;
-  const k2 = k * k * (3 - 2 * k), [gx, gy] = proj(GC.x, GC.y, GC.z), cx = CXS, cy = Ht / 2;
+  const k2 = k * k * (3 - 2 * k), [gx, gy] = proj(GC.x, GC.y, GC.z), cx = CXS, cy = CYS;
   if (!isFinite(gx) || !isFinite(gy)) return;
   let dx = gx - cx, dy = gy - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
   const R = Math.hypot(Wd, Ht) / 2, a = 0.09 * k2, gr = ctx.createLinearGradient(cx - dx * R, cy - dy * R, cx + dx * R, cy + dy * R);
@@ -1550,7 +1558,7 @@ function drawDisc() {
   if (aC > 0.01) {
     ctx.save();
     ctx.setTransform(dpr * s * CY, dpr * s * CT * SY, -dpr * s * SY, dpr * s * CT * CY,
-      dpr * (CXS - s * (view.x * CY - view.y * SY)), dpr * (Ht / 2 - s * CT * (view.x * SY + view.y * CY) + s * ST * view.z));
+      dpr * (CXS - s * (view.x * CY - view.y * SY)), dpr * (CYS - s * CT * (view.x * SY + view.y * CY) + s * ST * view.z));
     ctx.globalAlpha = alpha * Math.min(1, aC / 0.3) * (0.2 + 0.8 * Math.sqrt(aC));
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.globalCompositeOperation = 'lighter';   // the picture is painted on black (and the phones' JPEG too): add it
@@ -2106,7 +2114,7 @@ function drawField() {
     if (LITE && !fprop[i] && (fmag[i] > 4 || (thin > 1 && i % thin)) && (fx[i] - SUNW.x) ** 2 + (fy[i] - SUNW.y) ** 2 + (fz[i] - SUNW.z) ** 2 > 400) continue;   // phones: only the stars that matter — named ones, the brightest, and every star within 20 ly
     const dx = fx[i] - view.x, dy = fy[i] - view.y, ry = dx * SY + dy * CY, dz = fz[i] - view.z;
     let f = 1; if (PD !== Infinity) { const den = PD - (ry * ST + dz * CT); if (den < PD * 0.01) continue; f = PD / den; }
-    const X = CXS + (dx * CY - dy * SY) * s * f, Y = Ht / 2 + (ry * CT - dz * ST) * s * f;
+    const X = CXS + (dx * CY - dy * SY) * s * f, Y = CYS + (ry * CT - dz * ST) * s * f;
     if (X < -10 || X > Wd + 10 || Y < -10 || Y > Ht + 10) continue;
     const fv = fmag[i] > 6.5 ? (LITE ? 0 : faint) : 1;   // phones: only stars you could see by eye
     if (fv <= 0) continue;
@@ -2114,7 +2122,7 @@ function drawField() {
     if (NSUN.big.size && NSUN.big.has(fieldCache.get(i))) { fieldPts.push(i, X, Y); continue; }   // drawn as a sun
     if (stalks && dx * dx + dy * dy + (fz[i] - view.z) ** 2 < near2) {
       let ff = 1; if (PD !== Infinity) ff = PD / Math.max(PD * 0.01, PD - (ry * ST + zf * CT));
-      const Xf = CXS + (dx * CY - dy * SY) * s * ff, Yf = Ht / 2 + (ry * CT - zf * ST) * s * ff;
+      const Xf = CXS + (dx * CY - dy * SY) * s * ff, Yf = CYS + (ry * CT - zf * ST) * s * ff;
       if (Math.abs(Yf - Y) > 2 && Math.abs(Yf - Y) < maxLen) {
         ctx.globalAlpha = sAlpha; ctx.strokeStyle = fcol[i]; ctx.lineWidth = 0.8;
         ctx.beginPath(); PEN.start(); PEN.to(X, Y); PEN.to(Xf, Yf); ctx.stroke();
@@ -2375,7 +2383,7 @@ function repivot() {
     const [sx, sy] = proj(selected.x, selected.y, selected.z || 0);
     if (sx >= 0 && sx <= Wd && sy >= 0 && sy <= Ht) P = { x: selected.x, y: selected.y, z: selected.z || 0 };
   }
-  if (!P) P = planeHit(CXS, Ht / 2, viewSpan() < 30000 ? SUNW.z : 0);
+  if (!P) P = planeHit(CXS, CYS, viewSpan() < 30000 ? SUNW.z : 0);
   if (!P) return;
   const vx = SY * ST, vy = CY * ST, vz = CT;
   const dd = (P.x - view.x) * vx + (P.y - view.y) * vy + (P.z - view.z) * vz;
@@ -2409,7 +2417,7 @@ function sunDive(X, Y, f) {
   const sNew = view.s * f, spanNew = M / sNew;
   if (spanNew <= DIVE) { handOver(Math.min(sNew, M / 3.4)); return true; }
   const k = Math.min(1, Math.log(spanNew / DIVE) / Math.log(60 / DIVE));
-  let ox = sx - CXS, oy = sy - Ht / 2; const m = Math.hypot(ox, oy), cap = 0.5 * M * k;
+  let ox = sx - CXS, oy = sy - CYS; const m = Math.hypot(ox, oy), cap = 0.5 * M * k;
   if (m > cap) { ox *= cap / m; oy *= cap / m; }
   const u = ox / sNew, v = oy / sNew;
   view.s = sNew; view.x = SUNW.x - (CY * u + SY * CT * v); view.y = SUNW.y - (-SY * u + CY * CT * v); view.z = SUNW.z + ST * v;
@@ -2432,7 +2440,7 @@ let wheelHover = null, lastWheel = 0;
 function steerIn(X, Y, f, viaWheel) {
   if (viaWheel) { const now = performance.now(); if (now - lastWheel > 280) wheelHover = pick(X, Y); lastWheel = now; if (wheelHover && wheelHover !== selected) return false; }
   const o = selected; if (o.type === 'region' && (!o.d || o.cmb)) return false;
-  if ((o.type === 'sun' && sunDive(CXS, Ht / 2, f)) || (o === GCO && gcSteer(CXS, Ht / 2, f))) return true;   // their own approaches (hand-over; down to the black hole)
+  if ((o.type === 'sun' && sunDive(CXS, CYS, f)) || (o === GCO && gcSteer(CXS, CYS, f))) return true;   // their own approaches (hand-over; down to the black hole)
   setupView();
   const T = { x: o.x, y: o.y, z: o.z || 0 }, k = Math.pow(f, -1.6);   // the gap closes faster than the zoom, so the object slides to the middle
   view.x = T.x + (view.x - T.x) * k; view.y = T.y + (view.y - T.y) * k; view.z = T.z + (view.z - T.z) * k;
@@ -2444,7 +2452,7 @@ function zoomAt(X, Y, f) {
   setupView();
   const p = unproj(X, Y);
   view.s = clampS(view.s * f);
-  const u = (X - CXS) / view.s, v = (Y - Ht / 2) / view.s;
+  const u = (X - CXS) / view.s, v = (Y - CYS) / view.s;
   view.x = p.x - (CY * u + SY * CT * v); view.y = p.y - (-SY * u + CY * CT * v); view.z = p.z + ST * v;
   repivot();
   anim = null; draw();
@@ -2943,9 +2951,9 @@ function acenPanel(show, r) {
 function projO(b, o) {
   const dx = (b.x - view.x) + o[0] - VO[0], dy = (b.y - view.y) + o[1] - VO[1], dz = (b.z - view.z) + o[2] - VO[2];
   const ry = dx * SY + dy * CY, sx = dx * CY - dy * SY, sy = ry * CT - dz * ST, sz = ry * ST + dz * CT;
-  if (PD === Infinity) return [CXS + sx * view.s, Ht / 2 + sy * view.s, sz, 1];
+  if (PD === Infinity) return [CXS + sx * view.s, CYS + sy * view.s, sz, 1];
   const den = PD - sz; if (den < PD * 0.01) return [NaN, NaN, sz, 0];
-  const f = PD / den; return [CXS + sx * view.s * f, Ht / 2 + sy * view.s * f, sz, f];
+  const f = PD / den; return [CXS + sx * view.s * f, CYS + sy * view.s * f, sz, f];
 }
 var QSO = (() => {
   const LD = 1 / 365.25, KM_LY = 1 / FRM.LY_KM;
@@ -3587,7 +3595,7 @@ function gcSteer(X, Y, f) {
   const M = Math.min(Wd, Ht);
   if (sx < 0 || sx > Wd || sy < 0 || sy > Ht || (Math.hypot(sx - X, sy - Y) > 150 && selected !== GC)) return false;
   const sNew = Math.min(M / 4e-6, view.s * f), spanNew = M / sNew, k = Math.max(0, Math.min(1, Math.log(spanNew / 4e-6) / Math.log(80 / 4e-6)));
-  let ox = sx - CXS, oy = sy - Ht / 2; const m = Math.hypot(ox, oy), cap = 0.5 * M * Math.pow(k, 1.5);
+  let ox = sx - CXS, oy = sy - CYS; const m = Math.hypot(ox, oy), cap = 0.5 * M * Math.pow(k, 1.5);
   if (m > cap) { ox *= cap / m; oy *= cap / m; }
   const u = ox / sNew, v = oy / sNew;
   view.s = sNew; view.x = GC.x - (CY * u + SY * CT * v); view.y = GC.y - (-SY * u + CY * CT * v); view.z = GC.z + ST * v;
@@ -3868,8 +3876,8 @@ function flyIn(X, Y) {
   flyTo(p.x + (view.x - p.x) / 2.5, p.y + (view.y - p.y) / 2.5, p.z + (view.z - p.z) / 2.5, sp, { dur: 900 });
 }
 
-document.getElementById('zin').onclick = () => zoomTo(CXS, Ht / 2, 2);
-document.getElementById('zout').onclick = () => zoomTo(CXS, Ht / 2, 0.5);
+document.getElementById('zin').onclick = () => zoomTo(CXS, CYS, 2);
+document.getElementById('zout').onclick = () => zoomTo(CXS, CYS, 0.5);
 document.getElementById('go3d').onclick = () => Math.abs(view.tilt) > 0.05 ? orient(0, 0) : orient(view.yaw, 62 * DEG);
 document.getElementById('spin').onclick = () => orient(view.yaw + 45 * DEG, Math.abs(view.tilt) < 0.05 ? 50 * DEG : view.tilt);
 document.getElementById('gosun').onclick = () => select(SUN, true);
@@ -3936,8 +3944,8 @@ if (/[?&]debug=1/.test(location.search)) window.__mw = { GX, gxWarm, NSUN, drawN
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
-  if (e.key === '+' || e.key === '=') zoomTo(CXS, Ht / 2, 1.6);
-  if (e.key === '-' || e.key === '_') zoomTo(CXS, Ht / 2, 1 / 1.6);
+  if (e.key === '+' || e.key === '=') zoomTo(CXS, CYS, 1.6);
+  if (e.key === '-' || e.key === '_') zoomTo(CXS, CYS, 1 / 1.6);
   if (e.key === '0') flyTo(0, 4000, 0, 118000, { orient: { yaw: 0, tilt: 0 } });
   if (e.key.startsWith('Arrow')) repivot();
   if (e.key === 'ArrowLeft') { view.yaw -= 0.08; anim = null; draw(); e.preventDefault(); }
@@ -4008,7 +4016,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=b0763c5a" data-place="info" defer></script>
+<script src="../music/music.js?v=a7837d59" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=b0763c5a"></script>
-<script src="../shared/clock.js?v=b0763c5a"></script>
-<script src="../shared/fold.js?v=b0763c5a"></script>
-<script src="baked/manifest.js?v=b0763c5a"></script>
-<script src="../shared/perf.js?v=b0763c5a"></script>
-<script src="../shared/galaxy-volume.js?v=b0763c5a"></script>
+<script src="../shared/frame.js?v=a7837d59"></script>
+<script src="../shared/clock.js?v=a7837d59"></script>
+<script src="../shared/fold.js?v=a7837d59"></script>
+<script src="baked/manifest.js?v=a7837d59"></script>
+<script src="../shared/perf.js?v=a7837d59"></script>
+<script src="../shared/galaxy-volume.js?v=a7837d59"></script>
 <script>
 (() => {
 'use strict';
@@ -1174,13 +1174,13 @@ function updateMWV() {
   u.uTanH.value = Math.tan(skyCam.fov * DEG / 2);
   // redraw when the view has changed: coarse while it's moving, finer once it settles
   const c = u.uCam.value, f = u.uFwd.value, up = u.uUp.value;
-  const key = [c.x, c.y, c.z].map(v => v.toFixed(2)).join() + [f.x, f.y, f.z, up.x, up.y, up.z].map(v => v.toFixed(4)).join() + '|' + CSH.cur.toFixed(1);
+  const key = [c.x, c.y, c.z].map(v => v.toFixed(2)).join() + [f.x, f.y, f.z, up.x, up.y, up.z].map(v => v.toFixed(4)).join() + '|' + CSH.set;
   const db = renderer.getDrawingBufferSize(_v2b), moving = key !== MWV.key;
   MWV.still = moving ? 0 : MWV.still + 1;
   const L = (typeof SSQ !== 'undefined' && SSQ.level) || 0, sc = moving ? [0.34, 0.28, 0.22, 0.18][L] : [0.62, 0.5, 0.4, 0.33][L], w = Math.max(2, Math.round(db.x * sc)), h = Math.max(2, Math.round(db.y * sc));
   if (moving || (MWV.still === 6 && MWV.rt.width !== w) || MWV.rt.width === 4) {
     if (MWV.rt.width !== w || MWV.rt.height !== h) { MWV.rt.setSize(w, h); MWV.mesh.material.uniforms.px.value.set(1 / w, 1 / h); }
-    u.uRes.value.set(w, h); u.uCtr.value.set(-CSH.cur * w / innerWidth, 0); MWV.key = key;
+    u.uRes.value.set(w, h); u.uCtr.value.set(-CSH.x * w / innerWidth, -CSH.y * h / innerHeight); MWV.key = key;
     renderer.setRenderTarget(MWV.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(MWV.scene, skyCam); renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1);
   }
 }
@@ -3792,7 +3792,7 @@ function updateScale(camD) {
 // ===================================================================
 //  loop
 // ===================================================================
-function resize() { try { CSH.set = -1; } catch (e) {} renderer.setSize(innerWidth, innerHeight, false); camera.aspect = skyCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); skyCam.updateProjectionMatrix();
+function resize() { try { CSH.set = ''; } catch (e) {} renderer.setSize(innerWidth, innerHeight, false); camera.aspect = skyCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); skyCam.updateProjectionMatrix();
   MAXD = SPAN_MAX * LY / (2 * TAN20) / Math.min(1, camera.aspect); controls.maxDistance = MAXD; starMat.uniforms.uPR.value = renderer.getPixelRatio(); }
 addEventListener('resize', resize); resize();
 // smoothness: shared/perf.js lowers the drawing's pixel density on machines that can't keep up, and raises it again with headroom
@@ -3856,14 +3856,24 @@ let lastFG = undefined, paused = false, lastPost = '', FREED = false;
 const _sunF = new THREE.Vector3(), IDLE = { k: [], n: 0, dirty: 0 }, bumpIdle = () => { IDLE.dirty++; };
 // when the info card covers the middle of the screen (narrow windows, iPads upright), the view's centre slides to the middle of the
 // uncovered part (a sideways lens shift on all three cameras), so whatever you picked sits beside the card, not under it
-const CSH = { cur: 0, set: -1 };
+function freeShift(W, H, sky) {   // where the view's centre should move ({x: px left, y: px down}) so a picked object isn't under the info card
+  const el = document.getElementById('info'); if (!el || W <= 760 || sky) return { x: 0, y: 0 };
+  const r = el.getBoundingClientRect(); if (!(r.width > 200 && r.height > 80) || getComputedStyle(el).display === 'none') return { x: 0, y: 0 };
+  const cx = W / 2, cy = H / 2; if (r.left > cx + 80 || r.bottom < cy - 80) return { x: 0, y: 0 };   // the middle is clear already
+  const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect(), tOn = t && t.width > 200 && t.height > 120;
+  // beside the card (left of it, right of the search/planets panel if that runs down far) or below it, whichever leaves more room
+  const aL = tOn && t.bottom > H * 0.45 ? t.right : 0, aW = r.left - aL, bT = r.bottom, bH = H - 70 - bT;
+  if (aW >= Math.min(W, bH) * 0.75 && aW > 260) return { x: Math.max(0, cx - (aL + r.left) / 2), y: 0 };
+  if (bH > 240) return { x: 0, y: Math.max(0, (bT + H - 70) / 2 - cy) };
+  return { x: 0, y: 0 };
+}
+const CSH = { x: 0, y: 0, set: '' };
 function cardShift() {
-  let tgt = 0; const el = document.getElementById('info'), W = innerWidth;
-  if (el && W > 760 && !SKY.on) { const r = el.getBoundingClientRect();
-    if (r.width > 200 && r.height > 80 && getComputedStyle(el).display !== 'none' && r.left < W / 2 + 80 && r.left > 160) tgt = W / 2 - r.left / 2; }
-  const d = tgt - CSH.cur; CSH.cur = Math.abs(d) < 0.5 ? tgt : CSH.cur + d * 0.14;
-  if (CSH.cur !== CSH.set) { CSH.set = CSH.cur; const H = innerHeight;
-    for (const c of [camera, skyCam, bandCam]) { if (CSH.cur) c.setViewOffset(W, H, CSH.cur, 0, W, H); else c.clearViewOffset(); }
+  const W = innerWidth, H = innerHeight, t = freeShift(W, H, SKY.on);
+  for (const k of ['x', 'y']) { const d = t[k] - CSH[k]; CSH[k] = Math.abs(d) < 0.5 ? t[k] : CSH[k] + d * 0.14; }
+  const key = CSH.x.toFixed(1) + ',' + CSH.y.toFixed(1);
+  if (key !== CSH.set) { CSH.set = key;
+    for (const c of [camera, skyCam, bandCam]) { if (CSH.x || CSH.y) c.setViewOffset(W, H, CSH.x, -CSH.y, W, H); else c.clearViewOffset(); }
     bumpIdle(); }
 }
 { const el = document.getElementById('info'); if (el) new MutationObserver(bumpIdle).observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }   // anything the user does, or that arrives, means draw again
@@ -4146,7 +4156,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=b0763c5a" data-place="info" defer></script>
+<script src="../music/music.js?v=a7837d59" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
