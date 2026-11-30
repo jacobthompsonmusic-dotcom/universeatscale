@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=abe0d295"></script>
-<script src="../shared/clock.js?v=abe0d295"></script>
-<script src="../shared/fold.js?v=abe0d295"></script>
-<script src="../shared/perf.js?v=abe0d295"></script>
-<script src="../shared/galaxy-volume.js?v=abe0d295"></script>
+<script src="../shared/frame.js?v=bbfdb0f5"></script>
+<script src="../shared/clock.js?v=bbfdb0f5"></script>
+<script src="../shared/fold.js?v=bbfdb0f5"></script>
+<script src="../shared/perf.js?v=bbfdb0f5"></script>
+<script src="../shared/galaxy-volume.js?v=bbfdb0f5"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2422,7 +2422,7 @@ function zoomAnchor(X, Y, f) {
     if (isFinite(sx) && Math.hypot(sx - CXS, sy - CYS) < 0.18 * Math.min(Wd, Ht)) return [sx, sy]; }
   if (f > 1 && ACEN && ACEN.pos.A && viewSpan() < 0.05) {   // inside Alpha Centauri: zooming in goes toward the sun nearest the cursor (A, B or Proxima), all the way down to it
     const S = ACEN.sys; if (Math.hypot(view.x - S.x, view.y - S.y, view.z - S.z) < 0.5) { setupView(); let best = null, bd = 1e9;
-      for (const k of ['A', 'B', 'P']) { const q = ACEN.pos[k]; if (!q) continue; const [sx, sy] = proj(q[0], q[1], q[2]); if (!isFinite(sx) || sx < 0 || sx > Wd || sy < 0 || sy > Ht) continue;
+      for (const k of ['A', 'B', 'P']) { const q = ACEN.pos[k]; if (!q || Math.hypot(q[0] - view.x, q[1] - view.y, q[2] - view.z) > 1.5 * viewSpan()) continue; const [sx, sy] = proj(q[0], q[1], q[2]); if (!isFinite(sx) || sx < 0 || sx > Wd || sy < 0 || sy > Ht) continue;
         const d = Math.hypot(sx - X, sy - Y); if (d < bd) { bd = d; best = [sx, sy]; } }
       if (best) return best; } }
   if (selected) {
@@ -2481,7 +2481,8 @@ function steerIn(X, Y, f, viaWheel) {
   setupView();
   let T = { x: o.x, y: o.y, z: o.z || 0 }; const k = Math.pow(f, -1.6);   // the gap closes faster than the zoom, so the object slides to the middle
   if (ACEN && o === ACEN.sys && ACEN.pos.A && viewSpan() < 0.05) {   // Alpha Centauri picked: in close, head for whichever of its suns is nearest the cursor, right down to its disc
-    let bd = 1e9; for (const kk of ['A', 'B', 'P']) { const q = ACEN.pos[kk]; if (!q) continue; const [sx, sy] = proj(q[0], q[1], q[2]); if (!isFinite(sx)) continue;
+    let bd = 1e9, sp = viewSpan(); for (const kk of ['A', 'B', 'P']) { const q = ACEN.pos[kk]; if (!q || Math.hypot(q[0] - view.x, q[1] - view.y, q[2] - view.z) > 1.5 * sp) continue;   // (only suns in this view: far-off Proxima can line up with A on screen)
+      const [sx, sy] = proj(q[0], q[1], q[2]); if (!isFinite(sx)) continue;
       const d = Math.hypot(sx - X, sy - Y); if (d < bd) { bd = d; T = { x: q[0], y: q[1], z: q[2] }; } } }
   view.x = T.x + (view.x - T.x) * k; view.y = T.y + (view.y - T.y) * k; view.z = T.z + (view.z - T.z) * k;
   view.s = clampS(view.s * f); anim = null; draw(); return true;
@@ -4078,7 +4079,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=abe0d295" data-place="info" defer></script>
+<script src="../music/music.js?v=bbfdb0f5" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
