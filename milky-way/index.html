@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=2504ca90"></script>
-<script src="../shared/clock.js?v=2504ca90"></script>
-<script src="../shared/fold.js?v=2504ca90"></script>
-<script src="../shared/perf.js?v=2504ca90"></script>
-<script src="../shared/galaxy-volume.js?v=2504ca90"></script>
+<script src="../shared/frame.js?v=2fb1982f"></script>
+<script src="../shared/clock.js?v=2fb1982f"></script>
+<script src="../shared/fold.js?v=2fb1982f"></script>
+<script src="../shared/perf.js?v=2fb1982f"></script>
+<script src="../shared/galaxy-volume.js?v=2fb1982f"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2426,6 +2426,9 @@ function sunDive(X, Y, f) {
 }
 function diveToSun() {   // fly to the Sun, then hand over to the Solar System (on its own page, open it)
   const M = Math.min(Wd, Ht); select(null);
+  // from far out (Local Group and beyond) the view's centre may be the Milky Way's heart: re-centre on the Sun first (27,000 ly is nothing
+  // at that scale), or the flight would close in on Sagittarius A* and only swing over to the Sun at the end
+  if (viewSpan() > 5e6) { anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; setupView(); }
   if (EMBED && !ssReady) return flyTo(SUNW.x, SUNW.y, SUNW.z, DIVE * 1.05, { raw: true });
   if (!EMBED) return flyTo(SUNW.x, SUNW.y, SUNW.z, DIVE * 1.05, { raw: true, done: () => (location.href = '../universe/') });
   // joined page: arrive still moving (no braking at the Sun) and hand the speed on, so the Solar System carries on at the same pace
@@ -3926,7 +3929,7 @@ if (EMBED) {
       if (m.spin !== undefined) { TOUR.spin = m.spin; TOUR.lt = 0; draw(); }
       if (m.jump) { anim = null; Object.assign(view, m.jump); draw(); return; }
       let at = m.at && TOUR_AT[m.at] ? TOUR_AT[m.at]() : null, o = null;
-      if (m.name) { o = findHere(m.name); if (!o) return; select(o); const s = m.span || (m.deep && o.qso ? 60 * o.qso.Rs : spanFor(o)); at = [o.x, o.y, o.z || 0, s]; }
+      if (m.name) { o = findHere(m.name); if (!o) return; select(o); const s = m.span || (m.deep && o.qso ? 60 * o.qso.Rs : spanFor(o) * (m.close || 1)); at = [o.x, o.y, o.z || 0, s]; }
       else if (m.at) select(null);
       if (at && m.span && !m.name) at[3] = m.span;
       if (at) flyTo(at[0], at[1], at[2], at[3], { dur: m.dur, raw: !!m.raw, orient: m.orient });
@@ -3943,6 +3946,8 @@ if (EMBED) {
     else if (m.cmd === 'follow') { WARM.tok = 0; following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
     else if (m.cmd === 'release') { following = false; render.sp = 0; draw(); }
     else if (m.cmd === 'dive') diveToSun();
+    else if (m.cmd === 'prefetch') {   // the journey's sights, readied quietly in the background: their photos, the black hole, the CMB
+      const names = (m.names || []).slice(); const next = () => { const n = names.shift(); if (!n) { try { if (!LITE && !bhGL && !bhFailed) bhInit(); } catch (e) {} return; } if (NEB[n]) nebImg(n); (window.requestIdleCallback || setTimeout)(next, { timeout: 1500 }); }; next(); }
     else if (m.cmd === 'go') { following = false; select(null);
       if (m.key === 'stars') flyTo(SUNW.x, SUNW.y, SUNW.z, 60);
       else document.getElementById({ milkyway: 'goall', lg: 'golg', lan: 'golan', obs: 'goobs' }[m.key]).onclick(); }
@@ -4030,7 +4035,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=2504ca90" data-place="info" defer></script>
+<script src="../music/music.js?v=2fb1982f" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
