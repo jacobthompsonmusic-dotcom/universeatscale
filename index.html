@@ -174,7 +174,6 @@
       <h1>Universe <em>at&nbsp;Scale</em></h1>
       <button id="enter" type="button">Enter the universe</button>
       <p id="status" aria-live="polite">Loading the Solar System…</p>
-      <button class="linkish" id="howto-open" type="button">How to explore</button>
       <a class="cue" href="#credits">Credits ↓</a>
     </div>
 
@@ -299,7 +298,6 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
   howto.addEventListener('click', e => { if (e.target === howto) hideHowto(); });
   addEventListener('keydown', e => { if (!howto.hidden && e.key === 'Escape') hideHowto(); });
-  document.getElementById('howto-open').onclick = () => { try { localStorage.removeItem('uas-howto'); } catch (e) {} document.getElementById('enter').click(); };
   function leave() {
     if (!inside) return; inside = false;
     uni.inert = true; wel.hidden = false; bg.hidden = false; wel.scrollTop = 0; intro(true);
