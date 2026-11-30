@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=f9d9f7c5"></script>
-<script src="../shared/clock.js?v=f9d9f7c5"></script>
-<script src="../shared/fold.js?v=f9d9f7c5"></script>
-<script src="../shared/perf.js?v=f9d9f7c5"></script>
-<script src="../shared/galaxy-volume.js?v=f9d9f7c5"></script>
+<script src="../shared/frame.js?v=62dac783"></script>
+<script src="../shared/clock.js?v=62dac783"></script>
+<script src="../shared/fold.js?v=62dac783"></script>
+<script src="../shared/perf.js?v=62dac783"></script>
+<script src="../shared/galaxy-volume.js?v=62dac783"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2825,7 +2825,7 @@ const STARGL = (() => {
   if (!gl) return S;
   const vs = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
   const fs = `precision highp float;
-uniform vec2 uC; uniform float uR; uniform vec3 uCol; uniform vec3 uHot; uniform float uTime, uSpin, uCell, uGran, uSpot, uSeed, uLimb, uQ, uAng, uPV; uniform vec3 uPoleC, uEqC;
+uniform vec2 uC; uniform float uR; uniform vec3 uCol; uniform vec3 uHot; uniform float uTime, uSpin, uCell, uGran, uSpot, uSeed, uLimb, uQ, uAng, uPV, uSoft; uniform vec3 uPoleC, uEqC;
 vec3 h3(vec3 p) { p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
 vec2 cells(vec3 p, float t) { vec3 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0;
   for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
@@ -2841,7 +2841,9 @@ void main() {
   if (uPV > 0.0) base = mix(uEqC, uPoleC, uPV * pow(abs(n.y), 1.5)) * mix(0.85, 1.0, mu);   // gravity darkening: hot, bright poles on a fast spinner
   vec3 col = base * vec3(pow(mu, 0.3 * uLimb), pow(mu, 0.42 * uLimb), pow(mu, 0.58 * uLimb));
   float gv = uGran * (1.0 - smoothstep(0.25, 0.7, uCell / uR / max(mu, 0.15) * 2.2));   // granules fade out where they'd be under a few pixels
-  if (gv > 0.0) { vec2 c = cells(q * uCell + uSeed * 17.0, uTime * 0.6); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x); col *= 1.0 + gv * 0.42 * (g - 0.5); }
+  if (gv > 0.0) { vec2 c = cells(q * uCell + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
+    if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 2.3 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.75 * (1.0 - smoothstep(0.0, 0.8, c.x)) + 0.35 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // a supergiant: a few huge, soft-edged plumes
+    col *= 1.0 + gv * mix(0.42, 0.7, uSoft) * (g - 0.5); }
   if (uSpot > 0.0 && h3(floor(q * 3.2 + uSeed * 31.0) + 0.5).x < 0.12 + 0.45 * uSpot * uSpot) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, c.x);   // only some patches carry spots
     float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, c.x) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, c.x) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
   gl_FragColor = vec4(col * edge, edge); }`;
@@ -2851,13 +2853,13 @@ void main() {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return S;
     gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    S.u = {}; for (const k of ['uC', 'uR', 'uCol', 'uHot', 'uTime', 'uSpin', 'uCell', 'uGran', 'uSpot', 'uSeed', 'uLimb', 'uQ', 'uAng', 'uPV', 'uPoleC', 'uEqC']) S.u[k] = gl.getUniformLocation(pr, k);
+    S.u = {}; for (const k of ['uC', 'uR', 'uCol', 'uHot', 'uTime', 'uSpin', 'uCell', 'uGran', 'uSpot', 'uSeed', 'uLimb', 'uQ', 'uAng', 'uPV', 'uPoleC', 'uEqC', 'uSoft']) S.u[k] = gl.getUniformLocation(pr, k);
     S.gl = gl; S.ok = true;
   } catch (e) { return S; }
   // the star's physics → the picture: granule count across the face from gravity and temperature, spots on the cool stars
   S.phys = (T, R) => {
     const L = R * R * Math.pow(T / 5772, 4), M = Math.max(0.08, Math.min(25, R < 3 ? Math.pow(Math.max(L, 1e-4), 1 / 3.6) : Math.pow(L, 0.28))), g = M / (R * R);
-    return { cell: Math.max(3.5, Math.min(900, 535 * g / (T / 5772))), gran: 1 - sstep(T, 6600, 8200), spot: T < 7000 ? 0.25 + 0.75 * sstep(T, 6000, 3200) : 0, limb: 0.55 + 0.9 * sstep(T, 12000, 3500) };
+    return { cell: Math.max(3.5, Math.min(900, 535 * g / (T / 5772))), gran: 1 - sstep(T, 6600, 8200), spot: T < 7000 && R < 5 ? 0.25 + 0.75 * sstep(T, 6000, 3200) : 0, soft: sstep(R, 6, 60), limb: 0.55 + 0.9 * sstep(T, 12000, 3500) };
   };
   // draw one disc into the map's 2D canvas (only the part on screen is rendered), at up to 1.5 device pixels per CSS pixel
   S.draw = (ctx, x, y, rs, rgb, A, t, seed, ob, T, R) => {
@@ -2869,7 +2871,7 @@ void main() {
     gl.uniform2f(u.uC, (x - x0) * k, (y1 - y) * k); gl.uniform1f(u.uR, rs * k);
     gl.uniform3f(u.uCol, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255); gl.uniform3f(u.uHot, hot[0], hot[1], hot[2]);
     gl.uniform1f(u.uTime, t); gl.uniform1f(u.uSpin, t * 0.004 + seed * 6.28); gl.uniform1f(u.uCell, P.cell); gl.uniform1f(u.uGran, P.gran); gl.uniform1f(u.uSpot, P.spot);
-    gl.uniform1f(u.uSeed, seed); gl.uniform1f(u.uLimb, P.limb);
+    gl.uniform1f(u.uSeed, seed); gl.uniform1f(u.uLimb, P.limb); gl.uniform1f(u.uSoft, P.soft);
     gl.uniform1f(u.uQ, ob ? ob.q : 1); gl.uniform1f(u.uAng, ob ? -ob.ang : 0); gl.uniform1f(u.uPV, ob && ob.pole ? ob.pv : 0);
     if (ob && ob.pole) { const pc = ob.pole.split(',').map(v => v / 255), ec = ob.eq.split(',').map(v => v / 255); gl.uniform3f(u.uPoleC, pc[0], pc[1], pc[2]); gl.uniform3f(u.uEqC, ec[0], ec[1], ec[2]); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -4213,7 +4215,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=f9d9f7c5" data-place="info" defer></script>
+<script src="../music/music.js?v=62dac783" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
