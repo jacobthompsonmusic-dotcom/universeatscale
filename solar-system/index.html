@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=89c24e7b"></script>
-<script src="../shared/clock.js?v=89c24e7b"></script>
-<script src="../shared/fold.js?v=89c24e7b"></script>
-<script src="baked/manifest.js?v=89c24e7b"></script>
-<script src="../shared/perf.js?v=89c24e7b"></script>
-<script src="../shared/galaxy-volume.js?v=89c24e7b"></script>
+<script src="../shared/frame.js?v=2b69613e"></script>
+<script src="../shared/clock.js?v=2b69613e"></script>
+<script src="../shared/fold.js?v=2b69613e"></script>
+<script src="baked/manifest.js?v=2b69613e"></script>
+<script src="../shared/perf.js?v=2b69613e"></script>
+<script src="../shared/galaxy-volume.js?v=2b69613e"></script>
 <script>
 (() => {
 'use strict';
@@ -3485,6 +3485,7 @@ function skyOn(hemi) {
   skyGround.visible = skyDome.visible = true; document.body.classList.add('sky'); skyPanel.hidden = false; skyWhere(); select(null);
 }
 function skyOff(keep) {
+  if (SKYMOON.list) for (const m of SKYMOON.list) m.d.visible = false;
   if (!SKY.on) return;
   if (EMBED) parent.postMessage({ src: 'uas-ss', sky: false }, '*');
   SKY.track = null;
@@ -3693,6 +3694,26 @@ function skySeason() {
     dry: d >= 250 ? r(d, 268, 298) : d <= 140 ? 1 - r(d, 100, 128) : 0,
     hz: d >= 80 && d <= 180 ? r(d, 88, 108) * (1 - r(d, 148, 172)) : 0 };
 }
+// from the ground, the moons bright enough to see in binoculars or a small telescope show as points of light, as they really do:
+// the four Galilean moons (V 4.6–5.7, as bright as the faintest naked-eye stars) and Titan (V 8.3, fainter). Their true discs are
+// only a pixel or two even in the telescope zoom; every other moon is too faint to show. (Earth's Moon is drawn as itself.)
+const _skmV = new THREE.Vector3(), SKYMOON = { list: null, V: { Io: 5.0, Europa: 5.3, Ganymede: 4.6, Callisto: 5.7, Titan: 8.3 }, wp: new THREE.Vector3() };
+function skyMoons(day) {
+  if (!SKYMOON.list) SKYMOON.list = MOONS.filter(o => SKYMOON.V[o.name] && o.mesh && o.mesh.parent).map(o => {
+    const d = marker(0xfff4e0, 3); o.mesh.parent.add(d); return { o, d, V: SKYMOON.V[o.name], host: byKey(o.name === 'Titan' ? 'saturn' : 'jupiter') }; });
+  const pxs = innerHeight / 2 / Math.tan(camera.fov * DEG / 2);
+  for (const m of SKYMOON.list) {
+    const on = SKY.on && opts.dots !== false; m.d.visible = false; if (!on) continue;
+    m.d.position.copy(m.o.mesh.position); m.o.mesh.getWorldPosition(SKYMOON.wp);
+    const discPx = m.o.mesh.geometry.parameters.radius / SKYMOON.wp.distanceTo(camera.position) * pxs;
+    const bright = Math.pow(10, -0.4 * (m.V - 4.6));   // 1 for Ganymede
+    const hp = m.host && (m.host.planet || m.host.mesh); let sep = 99;   // how far from the planet on screen: the eye can't split them from its glare until they're a few pixels apart
+    if (hp) { hp.getWorldPosition(_skmV); sep = SKYMOON.wp.clone().sub(camera.position).normalize().angleTo(_skmV.sub(camera.position).normalize()) * pxs; }
+    const a = (1 - sstep(discPx, 2, 6)) * (1 - sstep(day, 0.15, 0.5)) * Math.min(1, 0.35 + 0.65 * bright) * sstep(sep, 5, 12);
+    if (a < 0.02) continue;
+    m.d.visible = true; m.d.material.opacity = a; m.d.material.size = (1.6 + 2.2 * Math.sqrt(bright)) * Math.min(2, renderer.getPixelRatio());
+  }
+}
 function skyPaint() {
   camera.fov = SKY.fov; camera.near = 1e-5; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   bandCam.fov = SKY.fov;
@@ -3713,7 +3734,7 @@ function skyPaint() {
   const day = sstep(sAlt, -8, 6) * thin * eDim, dusk = sstep(sAlt, -16, -2) * (1 - sstep(sAlt, 2, 10)) * thin;
   skyDome.material.uniforms.tot.value = tot * sstep(sAlt, -2, 4);
   skyDome.material.uniforms.sun.value.copy(sp); gu.sun.value.copy(sp); skyDome.material.uniforms.day.value = day; skyDome.material.uniforms.dusk.value = dusk;
-  gu.day.value = day; gu.dusk.value = dusk; SKY.day = day;
+  gu.day.value = day; gu.dusk.value = dusk; SKY.day = day; skyMoons(day);
   skyRoot.visible = bandRoot.visible = day < 0.55;   // the stars and the Milky Way vanish in daylight
   SUN.glare.visible = SUN.corona.visible = SKY.lifted || !behindSkyline(relOf(SUN));   // the glare is drawn over everything: hide it once the Sun has set
   if (constel) constel.visible = opts.constel && day < 0.55 && ob < 0.9;
@@ -4178,7 +4199,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=89c24e7b" data-place="info" defer></script>
+<script src="../music/music.js?v=2b69613e" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
