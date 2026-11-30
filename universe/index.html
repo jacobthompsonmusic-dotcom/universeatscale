@@ -331,6 +331,11 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
     put(toolsX, hasHelp ? 0 : 1, 1);
     toolsTab.style.top = top0 + 'px'; toolsTab.style.height = bh + 'px'; toolsTab.style.right = R + 'px'; toolsTab.hidden = false;
     if (SKYV.on && lad) { const lr = lad.getBoundingClientRect(); if (lr.height) { toolsTab.style.top = (lr.bottom + 6) + 'px'; toolsTab.style.right = (innerWidth - lr.right) + 'px'; } } } }   // in the sky: right under the folded Scale tab
+  { // the right-hand column (Scale list and tools): the maps keep their cards and the zodiac wheel clear of it
+    let left = innerWidth; const lad = document.getElementById('ladder'), see = el => { if (!el || el.hidden) return; const r = el.getBoundingClientRect(); if (r.width && r.height && r.top < 0.7 * innerHeight) left = Math.min(left, r.left); };
+    if (!document.body.classList.contains('walk')) { see(lad); for (const el of [snapBtn, walkBtn, tourBtn, helpBtn, toolsX, toolsTab, document.querySelector('.uas-mu-btn')]) see(el); }
+    const rr = innerWidth > 760 ? Math.max(98, Math.ceil(innerWidth - left + 10)) : 0;
+    follow.n = (follow.n || 0) + 1; if (rr && (rr !== follow.rr || follow.n % 10 === 0)) { follow.rr = rr; toSS({ cmd: 'rr', px: rr }); toMW({ cmd: 'rr', px: rr }); } }
   setTimeout(follow, 300); })();
 // spacewalk: every panel, list and button goes away (in both maps and up here) but this one, which brings them back
 let walkLabels = null;   // the names, as they were before the spacewalk (it takes them away; they come back after)
@@ -491,7 +496,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'd373d883';
+const UAS_V = 'ed99e29f';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -501,9 +506,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=d373d883"></script>
+<script src="../shared/fold.js?v=ed99e29f"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=d373d883" data-place="ladder" defer></script>
+<script src="../music/music.js?v=ed99e29f" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

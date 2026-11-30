@@ -154,7 +154,7 @@
   #about:hover { color:var(--text); background:rgba(255,255,255,0.1); }
   #top.collapsed { padding:8px; } #top.collapsed .homelink { margin:2px 0 8px 4px; }
   #top.collapsed h1, #top.collapsed p { display:none; }
-  @media (min-width: 761px) { body.embed #info { right: 140px; } }
+  @media (min-width: 761px) { body.embed #info { right: var(--rr, 140px); } }
   @media (max-width: 760px) {
     #gohome { font-size: 10.5px !important; letter-spacing: 0 !important; }
     #top { width: calc(100% - 32px); }
@@ -196,11 +196,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=d373d883"></script>
-<script src="../shared/clock.js?v=d373d883"></script>
-<script src="../shared/fold.js?v=d373d883"></script>
-<script src="../shared/perf.js?v=d373d883"></script>
-<script src="../shared/galaxy-volume.js?v=d373d883"></script>
+<script src="../shared/frame.js?v=ed99e29f"></script>
+<script src="../shared/clock.js?v=ed99e29f"></script>
+<script src="../shared/fold.js?v=ed99e29f"></script>
+<script src="../shared/perf.js?v=ed99e29f"></script>
+<script src="../shared/galaxy-volume.js?v=ed99e29f"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4193,6 +4193,7 @@ if (EMBED) {
     else if (m.cmd === 'go') { following = false; select(null);
       if (m.key === 'stars') flyTo(SUNW.x, SUNW.y, SUNW.z, 60);
       else document.getElementById({ milkyway: 'goall', lg: 'golg', lan: 'golan', obs: 'goobs' }[m.key]).onclick(); }
+    else if (m.cmd === 'rr') document.body.style.setProperty('--rr', m.px + 'px');
     else if (m.cmd === 'opt') { opts[m.k] = m.on; document.querySelector(`.tg[data-k="${m.k}"]`).classList.toggle('on', m.on); draw(); }
   });
   { let lw = 0; const user = e => { if (e.type === 'wheel') { const n = performance.now(); if (n - lw < 300) return; lw = n; } parent.postMessage({ src: 'uas-mw', user: 1 }, '*'); };   // a hand on the map ends the guided journey
@@ -4302,7 +4303,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d373d883" data-place="info" defer></script>
+<script src="../music/music.js?v=ed99e29f" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
