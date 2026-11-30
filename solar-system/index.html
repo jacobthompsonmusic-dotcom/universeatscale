@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=1175656d"></script>
-<script src="../shared/clock.js?v=1175656d"></script>
-<script src="../shared/fold.js?v=1175656d"></script>
-<script src="baked/manifest.js?v=1175656d"></script>
-<script src="../shared/perf.js?v=1175656d"></script>
-<script src="../shared/galaxy-volume.js?v=1175656d"></script>
+<script src="../shared/frame.js?v=d3b0e04e"></script>
+<script src="../shared/clock.js?v=d3b0e04e"></script>
+<script src="../shared/fold.js?v=d3b0e04e"></script>
+<script src="baked/manifest.js?v=d3b0e04e"></script>
+<script src="../shared/perf.js?v=d3b0e04e"></script>
+<script src="../shared/galaxy-volume.js?v=d3b0e04e"></script>
 <script>
 (() => {
 'use strict';
@@ -3470,6 +3470,7 @@ function skyWhere() {
   skyPanel.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', !P && b.dataset.h === SKY.hemi));
 }
 function skyOn(hemi) {
+  if (EMBED && !SKY.on) parent.postMessage({ src: 'uas-ss', sky: true }, '*');   // the joined page puts its Scale list and tools away while you're on the ground
   if (topFold && !SKY.on && !topFold.folded()) { SKY.topOpen = true; topFold.set(true); }   // the planets/search panel starts put away in the sky
   skyPhotoLoad();
   fly = null; SKY.hemi = hemi; SKY.az = hemi === 's' ? 0 : 180; SKY.alt = 22; SKY.fov = 75;   // face the side of the sky the Sun, Moon and planets cross
@@ -3485,6 +3486,7 @@ function skyOn(hemi) {
 }
 function skyOff(keep) {
   if (!SKY.on) return;
+  if (EMBED) parent.postMessage({ src: 'uas-ss', sky: false }, '*');
   SKY.track = null;
   { const mm = ECL.moon().mesh.material; mm.blending = THREE.NormalBlending; mm.transparent = false; mm.depthWrite = true; mm.needsUpdate = true; } if (SKY.topOpen && topFold) { SKY.topOpen = false; topFold.set(false); } SKY.on = false; SKY.launch = null; SKY.lifted = false; camera.up.set(0, 1, 0);
   controls.enabled = true; EARTH.mesh.visible = true; EARTH.clouds.visible = !EARTH.see; if (EARTH.atm) EARTH.atm.visible = true;
@@ -4156,7 +4158,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=1175656d" data-place="info" defer></script>
+<script src="../music/music.js?v=d3b0e04e" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
