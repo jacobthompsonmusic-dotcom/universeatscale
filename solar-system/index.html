@@ -355,8 +355,10 @@
   <input id="speed" type="range" min="0" max="1000" step="1" value="418" aria-label="Speed">
   <button id="faster" class="step" aria-label="Faster" title="Faster">+</button>
   <span class="spd" id="spd"></span>
+  <button id="dprev" class="step" aria-label="A month back" title="A month back">−</button>
   <span class="date" id="date" role="button" tabindex="0" title="Pick any date from 1800 to 2050 — your birthday, say">​</span>
   <div id="datepick" hidden><label>Date <input id="dp-d" type="date" min="1800-01-01" max="2050-12-31"></label><label>Time <input id="dp-t" type="time" value="12:00"></label><label title="Latitude, longitude (west negative) — for See the sky">Place <input id="dp-p" type="text" placeholder="45, -79.4" size="11" inputmode="decimal"></label><button id="dp-here" type="button" title="Use where you are">Here</button><div id="dp-ecl"></div></div>
+  <button id="dnext" class="step" aria-label="A month on" title="A month on">+</button>
   <button id="now">Now</button>
   <button id="skybtn" title="Stand on Earth and see the sky at this moment" aria-haspopup="true">See the sky</button>
   <div id="skymenu" hidden><button data-sh="n">Northern hemisphere</button><button data-sh="s">Southern hemisphere</button></div>
@@ -365,12 +367,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=7ba78864"></script>
-<script src="../shared/clock.js?v=7ba78864"></script>
-<script src="../shared/fold.js?v=7ba78864"></script>
-<script src="baked/manifest.js?v=7ba78864"></script>
-<script src="../shared/perf.js?v=7ba78864"></script>
-<script src="../shared/galaxy-volume.js?v=7ba78864"></script>
+<script src="../shared/frame.js?v=5e8374ee"></script>
+<script src="../shared/clock.js?v=5e8374ee"></script>
+<script src="../shared/fold.js?v=5e8374ee"></script>
+<script src="baked/manifest.js?v=5e8374ee"></script>
+<script src="../shared/perf.js?v=5e8374ee"></script>
+<script src="../shared/galaxy-volume.js?v=5e8374ee"></script>
 <script>
 (() => {
 'use strict';
@@ -3936,6 +3938,9 @@ document.getElementById('sky-exit').onclick = () => skyOff(false);
     if (SKY.track && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 3) return; SKY.track = null;   // dragging lets go of the picked body
     SKY.az = (SKY.az - (e.clientX - drag[0]) * k + 360) % 360; SKY.alt = THREE.MathUtils.clamp(SKY.alt + (e.clientY - drag[1]) * k, -5, 89); drag = [e.clientX, e.clientY]; });
   addEventListener('pointerup', () => { drag = null; }); }
+// a month back or on, keeping the day and time (and the clock running or paused as it was)
+for (const [id, k] of [['dprev', -1], ['dnext', 1]]) document.getElementById(id).onclick = () => { const d = new Date(CK.now()); d.setMonth(d.getMonth() + k);
+  CK.set(Math.min(TMAX, Math.max(TMIN, d.getTime()))); simMs = CK.now(); if (typeof IDLE !== 'undefined') IDLE.dirty++; };
 document.getElementById('now').onclick = () => { CK.set(Date.now()); simMs = CK.now(); logTarget = logCur = 0; speedIn.value = 0; };
 const topPanel = document.getElementById('top'), aboutBtn = document.getElementById('about');
 // the i shows or hides the intro text; the panel's own × (fold.js) puts the whole menu — planet names, search and all — away to a tab
@@ -4369,7 +4374,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=7ba78864" data-place="info" defer></script>
+<script src="../music/music.js?v=5e8374ee" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
