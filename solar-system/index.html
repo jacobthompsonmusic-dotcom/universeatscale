@@ -357,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=8ab3fe29"></script>
-<script src="../shared/clock.js?v=8ab3fe29"></script>
-<script src="../shared/fold.js?v=8ab3fe29"></script>
-<script src="baked/manifest.js?v=8ab3fe29"></script>
-<script src="../shared/perf.js?v=8ab3fe29"></script>
-<script src="../shared/galaxy-volume.js?v=8ab3fe29"></script>
+<script src="../shared/frame.js?v=5347f602"></script>
+<script src="../shared/clock.js?v=5347f602"></script>
+<script src="../shared/fold.js?v=5347f602"></script>
+<script src="baked/manifest.js?v=5347f602"></script>
+<script src="../shared/perf.js?v=5347f602"></script>
+<script src="../shared/galaxy-volume.js?v=5347f602"></script>
 <script>
 (() => {
 'use strict';
@@ -4235,7 +4235,7 @@ function init() {
   buildFields();
   makeLabels();
   for (const g of GIANTS) g.faint.visible = opts.faint;
-  const d = openDir().multiplyScalar(1.1e7);
+  const d = openDir().multiplyScalar(7.2e7);   // [stated] opens farther out (~480 AU): the Kuiper belt, heliopause and Voyagers in view
   camera.position.copy(d); controls.target.set(0, 0, 0); controls.update();
   updateWorld();
   const h = location.hash.slice(1); if (byKey(h) && byKey(h).isPlanet) setTimeout(() => flyTo(byKey(h)), 400);
@@ -4257,7 +4257,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=8ab3fe29" data-place="info" defer></script>
+<script src="../music/music.js?v=5347f602" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
