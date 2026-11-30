@@ -201,11 +201,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=5fb636aa"></script>
-<script src="../shared/clock.js?v=5fb636aa"></script>
-<script src="../shared/fold.js?v=5fb636aa"></script>
-<script src="../shared/perf.js?v=5fb636aa"></script>
-<script src="../shared/galaxy-volume.js?v=5fb636aa"></script>
+<script src="../shared/frame.js?v=d04e4dd4"></script>
+<script src="../shared/clock.js?v=d04e4dd4"></script>
+<script src="../shared/fold.js?v=d04e4dd4"></script>
+<script src="../shared/perf.js?v=d04e4dd4"></script>
+<script src="../shared/galaxy-volume.js?v=d04e4dd4"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3952,8 +3952,9 @@ function describeStar(i) {
   return { kind, text: `${art} ${kind}${lum ? ', ' + lum : ''}. ${see}`, lum };
 }
 
+let SELT = 0;   // when the last pick happened (a double-click's second click goes to that pick, wherever the view has shifted to)
 function select(o, fly) {
-  const prevSel = selected; selected = o; draw();
+  const prevSel = selected; selected = o; if (o !== prevSel) SELT = performance.now(); draw();
   const info = document.getElementById('info');
   if (!o) { info.style.display = 'none'; return; }
   const T = TYPES[o.type];
@@ -4122,7 +4123,8 @@ let lastTap = null, tapFlyAt = 0;
 cv.addEventListener('dblclick', e => { if (performance.now() - tapFlyAt > 600) flyIn(e.clientX, e.clientY); });
 function flyIn(X, Y) {
   const e = { clientX: X, clientY: Y };
-  const o = pick(e.clientX, e.clientY, true);
+  // the first click of a double-click picks the object and its card opens, which can slide the view: fly to that pick, not to whatever is under the second click now
+  const o = selected && performance.now() - SELT < 700 ? selected : pick(e.clientX, e.clientY, true);
   if (o) { if (selected !== o) select(o); if (o.type === 'sun') diveToSun(); else if (o === GCO) flyTo(GCO.x, GCO.y, GCO.z, 1.4e-5, { raw: true }); else flyTo(o.x, o.y, o.z || 0, spanFor(o)); return; }   // the Sun: into the Solar System; Sgr A*: down to the black hole   // the Sun: all the way into the Solar System
   setupView(); const p = unproj(e.clientX, e.clientY), sp = viewSpan() / 2.5;   // empty space: a short glide in, toward the spot clicked
   flyTo(p.x + (view.x - p.x) / 2.5, p.y + (view.y - p.y) / 2.5, p.z + (view.z - p.z) / 2.5, sp, { dur: 900 });
@@ -4310,7 +4312,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=5fb636aa" data-place="info" defer></script>
+<script src="../music/music.js?v=d04e4dd4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
