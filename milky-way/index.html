@@ -201,12 +201,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=34bf8901"></script>
-<script src="../shared/frame.js?v=34bf8901"></script>
-<script src="../shared/clock.js?v=34bf8901"></script>
-<script src="../shared/fold.js?v=34bf8901"></script>
-<script src="../shared/perf.js?v=34bf8901"></script>
-<script src="../shared/galaxy-volume.js?v=34bf8901"></script>
+<script src="../shared/commons.js?v=7ca98b33"></script>
+<script src="../shared/frame.js?v=7ca98b33"></script>
+<script src="../shared/clock.js?v=7ca98b33"></script>
+<script src="../shared/fold.js?v=7ca98b33"></script>
+<script src="../shared/perf.js?v=7ca98b33"></script>
+<script src="../shared/galaxy-volume.js?v=7ca98b33"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2223,7 +2223,7 @@ Object.assign(NEB, {
 for (const g of GALAXIES) { const e = NEB[g.name]; if (e && e.fill) e.w = g.diam / e.fill; }   // galaxy pictures: width from the galaxy's measured width
 const NEBI = {}, NEBN = { n: 0, more: false };
 window.UAS_PRELOAD = () => { if (LITE) return; for (const k in NEB) if (!NEBI[k]) nebImg(k); };
-window.UAS_LOADSTATE = () => { const ks = Object.keys(NEB); return { done: ks.filter(k => NEBI[k] && NEBI[k].ready).length, total: ks.length }; };
+window.UAS_LOADSTATE = () => { const ks = Object.keys(NEB); return { done: ks.filter(k => NEBI[k] && (NEBI[k].ready || NEBI[k].failed)).length, total: ks.length }; };
 function nebImg(name) {
   const e = NEB[name];
   if (NEBI[name]) { const st = NEBI[name]; if (!st.ready) return null;
@@ -2239,6 +2239,7 @@ function nebImg(name) {
     const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48), 0, 0, ry); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(-ry * W / rx, -H, 2 * ry * W / rx + 2 * W, 3 * H);
     st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.ready = true; draw(); };
+  im.onerror = () => { st.failed = true; };   // (a picture that won't load doesn't hold up the welcome sign's count)
   im.src = e.u; return null;
 }
 // A nebula photo laid on with 'lighter' only adds light, so the stars and glow behind it show straight through and it looks like a
@@ -4322,7 +4323,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=34bf8901" data-place="info" defer></script>
+<script src="../music/music.js?v=7ca98b33" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
