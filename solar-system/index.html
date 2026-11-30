@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=2b69613e"></script>
-<script src="../shared/clock.js?v=2b69613e"></script>
-<script src="../shared/fold.js?v=2b69613e"></script>
-<script src="baked/manifest.js?v=2b69613e"></script>
-<script src="../shared/perf.js?v=2b69613e"></script>
-<script src="../shared/galaxy-volume.js?v=2b69613e"></script>
+<script src="../shared/frame.js?v=b20e6b99"></script>
+<script src="../shared/clock.js?v=b20e6b99"></script>
+<script src="../shared/fold.js?v=b20e6b99"></script>
+<script src="baked/manifest.js?v=b20e6b99"></script>
+<script src="../shared/perf.js?v=b20e6b99"></script>
+<script src="../shared/galaxy-volume.js?v=b20e6b99"></script>
 <script>
 (() => {
 'use strict';
@@ -2450,6 +2450,19 @@ function approach(o) { const P = relOf(o), L = camera.position.distanceTo(P), di
 const aimAt = () => selected && !selected.in && selected.kind !== 'site' && selected !== focus && !(fly && fly.o === selected) ? selected : null;
 document.getElementById('zin').onclick = () => { if (SKY.on) { skyZoom(0.7); return; } const a = aimAt(); if (a) approach(a); else dolly(0.6); };
 document.getElementById('zout').onclick = () => { if (SKY.on) { skyZoom(1 / 0.7); return; } dolly(1.7); };
+// + and −: a tap zooms one step; holding one down zooms smoothly for as long as it's held (and never selects the button on a phone)
+function holdZoom(btn, step) {
+  if (!btn) return; const st = btn.style; st.userSelect = st.webkitUserSelect = 'none'; st.webkitTouchCallout = 'none'; st.touchAction = 'none';
+  let t0 = 0, last = 0, raf = 0, down = false;
+  const tap = btn.onclick; btn.onclick = e => { if (btn._held) { btn._held = false; return; } if (tap) tap(e); };
+  const loop = () => { if (!down) return; const now = performance.now(); if (now - t0 > 300) { btn._held = true; step(Math.min(50, now - (last || now))); } last = now; raf = requestAnimationFrame(loop); };
+  const stop = () => { down = false; cancelAnimationFrame(raf); last = 0; };
+  btn.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); down = true; btn._held = false; t0 = performance.now(); last = 0; try { btn.setPointerCapture(e.pointerId); } catch (x) {} raf = requestAnimationFrame(loop); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdZoom(document.getElementById('zin'), dt => { if (SKY.on) skyZoom(Math.pow(0.7, dt / 450)); else dolly(Math.pow(0.6, dt / 500)); bumpIdle(); });
+holdZoom(document.getElementById('zout'), dt => { if (SKY.on) skyZoom(Math.pow(1 / 0.7, dt / 450)); else dolly(Math.pow(1.7, dt / 500)); bumpIdle(); });
 // the opening view (and ALL): the whole Solar System, with the bright heart of the Milky Way — Sagittarius, its dust lanes and star
 // clouds — rising behind it on the right. The camera looks 12° to the left of the galactic centre and 14° down onto the planets' plane.
 function openDir() {
@@ -4199,7 +4212,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=2b69613e" data-place="info" defer></script>
+<script src="../music/music.js?v=b20e6b99" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

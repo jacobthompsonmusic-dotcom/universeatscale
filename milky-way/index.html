@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=2b69613e"></script>
-<script src="../shared/clock.js?v=2b69613e"></script>
-<script src="../shared/fold.js?v=2b69613e"></script>
-<script src="../shared/perf.js?v=2b69613e"></script>
-<script src="../shared/galaxy-volume.js?v=2b69613e"></script>
+<script src="../shared/frame.js?v=b20e6b99"></script>
+<script src="../shared/clock.js?v=b20e6b99"></script>
+<script src="../shared/fold.js?v=b20e6b99"></script>
+<script src="../shared/perf.js?v=b20e6b99"></script>
+<script src="../shared/galaxy-volume.js?v=b20e6b99"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3879,6 +3879,19 @@ function flyIn(X, Y) {
 
 document.getElementById('zin').onclick = () => zoomTo(CXS, CYS, 2);
 document.getElementById('zout').onclick = () => zoomTo(CXS, CYS, 0.5);
+// + and −: a tap zooms one step; holding one down zooms smoothly for as long as it's held (and never selects the button on a phone)
+function holdZoom(btn, step) {
+  if (!btn) return; const st = btn.style; st.userSelect = st.webkitUserSelect = 'none'; st.webkitTouchCallout = 'none'; st.touchAction = 'none';
+  let t0 = 0, last = 0, raf = 0, down = false;
+  const tap = btn.onclick; btn.onclick = e => { if (btn._held) { btn._held = false; return; } if (tap) tap(e); };
+  const loop = () => { if (!down) return; const now = performance.now(); if (now - t0 > 300) { btn._held = true; step(Math.min(50, now - (last || now))); } last = now; raf = requestAnimationFrame(loop); };
+  const stop = () => { down = false; cancelAnimationFrame(raf); last = 0; };
+  btn.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); down = true; btn._held = false; t0 = performance.now(); last = 0; try { btn.setPointerCapture(e.pointerId); } catch (x) {} raf = requestAnimationFrame(loop); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdZoom(document.getElementById('zin'), dt => zoomTo(CXS, CYS, Math.pow(2, dt / 550)));
+holdZoom(document.getElementById('zout'), dt => zoomTo(CXS, CYS, Math.pow(0.5, dt / 550)));
 document.getElementById('go3d').onclick = () => Math.abs(view.tilt) > 0.05 ? orient(0, 0) : orient(view.yaw, 62 * DEG);
 document.getElementById('spin').onclick = () => orient(view.yaw + 45 * DEG, Math.abs(view.tilt) < 0.05 ? 50 * DEG : view.tilt);
 document.getElementById('gosun').onclick = () => select(SUN, true);
@@ -4017,7 +4030,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=2b69613e" data-place="info" defer></script>
+<script src="../music/music.js?v=b20e6b99" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
