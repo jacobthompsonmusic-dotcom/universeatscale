@@ -10,7 +10,8 @@ UA = 'UniverseAtScale/1.0 (https://universeatscale.com/credits/) curl/8.5.0'
 urls = set()
 for f in FILES:
     s = open(os.path.join(ROOT, f)).read()
-    for m in re.finditer(r"https://upload\.wikimedia\.org/wikipedia/commons/[^'\"\s)]+", s): urls.add(m.group(0))
+    for q in ("'", '"'):   # whole quoted URLs (names can hold brackets and escaped apostrophes)
+        for m in re.finditer(q + r"(https://upload\.wikimedia\.org/wikipedia/commons/(?:[^" + q + r"\\]|\\.)+)" + q, s): urls.add(m.group(1).replace("\\'", "'"))
     # the Solar System's helpers: CM + 'a/ab/name' and CMT('a/ab/name', width)
     for m in re.finditer(r"CM \+ (\([^)]*\)|'[^']+')", s):
         for p in re.findall(r"'([^']+)'", m.group(1)):
