@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=43979c55"></script>
-<script src="../shared/clock.js?v=43979c55"></script>
-<script src="../shared/fold.js?v=43979c55"></script>
-<script src="../shared/perf.js?v=43979c55"></script>
-<script src="../shared/galaxy-volume.js?v=43979c55"></script>
+<script src="../shared/frame.js?v=6bb09b28"></script>
+<script src="../shared/clock.js?v=6bb09b28"></script>
+<script src="../shared/fold.js?v=6bb09b28"></script>
+<script src="../shared/perf.js?v=6bb09b28"></script>
+<script src="../shared/galaxy-volume.js?v=6bb09b28"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4025,7 +4025,7 @@ cv.addEventListener('pointermove', e => {
   } else if (drag) {
     const dx = e.clientX - drag.X, dy = e.clientY - drag.Y;
     drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-    if (drag.moved > 3) {
+    if (drag.moved > 6) {
       if (drag.orbit) {
         cv.classList.add('orbiting');
         view.yaw = drag.v.yaw + dx * 0.006 * (Math.cos(drag.v.tilt) < 0 ? -1 : 1);
@@ -4062,7 +4062,7 @@ cv.addEventListener('pointermove', e => {
 });
 const endPtr = e => {
   pointers.delete(e.pointerId);
-  if (drag && drag.moved <= 3 && e.type === 'pointerup' && drag.btn !== 2) {   // a click (not a drag) picks, whichever way drags turn
+  if (drag && drag.moved <= 8 && e.type === 'pointerup' && drag.btn !== 2) {   // (a click with a little hand wobble still counts)   // a click (not a drag) picks, whichever way drags turn
     const o = pick(e.clientX, e.clientY, true); select(o || null, false);
     if (e.pointerType === 'touch') {   // a second tap within 0.35 s, close to the first: fly in
       const now = performance.now();
@@ -4251,7 +4251,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=43979c55" data-place="info" defer></script>
+<script src="../music/music.js?v=6bb09b28" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

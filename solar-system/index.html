@@ -357,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=43979c55"></script>
-<script src="../shared/clock.js?v=43979c55"></script>
-<script src="../shared/fold.js?v=43979c55"></script>
-<script src="baked/manifest.js?v=43979c55"></script>
-<script src="../shared/perf.js?v=43979c55"></script>
-<script src="../shared/galaxy-volume.js?v=43979c55"></script>
+<script src="../shared/frame.js?v=6bb09b28"></script>
+<script src="../shared/clock.js?v=6bb09b28"></script>
+<script src="../shared/fold.js?v=6bb09b28"></script>
+<script src="baked/manifest.js?v=6bb09b28"></script>
+<script src="../shared/perf.js?v=6bb09b28"></script>
+<script src="../shared/galaxy-volume.js?v=6bb09b28"></script>
 <script>
 (() => {
 'use strict';
@@ -3060,6 +3060,8 @@ function updateLabels() {
     o.occl = o.ndc.z < 1 && discs.some(b => b !== o && b.dist < o.dist && Math.hypot(o.ax - b.ax, o.ay - b.ay) < b.px * 0.98);
     if (o.occl) o.onScreen = false;
     if (o.dot && o.dot.material) o.dot.material.visible = !o.occl;
+    // clickable: anything in the frame and not hidden behind a nearer body — even where its name is left off to keep things tidy
+    o.pick = o.ndc.z < 1 && Math.abs(o.ndc.x) < 1.05 && Math.abs(o.ndc.y) < 1.05 && !o.occl && !o.belowH && !(SKY.on && !SKY.lifted && o.kind === 'moon' && o.name !== 'Moon' && !SKYMOON.V[o.name]);
   }
   const order = LIST.slice().sort((a, b) => (a === selected ? -1 : b === selected ? 1 : a.pr - b.pr));
   for (const o of order) { // pass 2: which names fit?
@@ -3093,18 +3095,18 @@ function updateLabels() {
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = null;
 function bodyUnder(X, Y, rad = 18) {
   let best = null, bd = rad;
-  for (const o of LIST) if (o.onScreen) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < bd || (d === bd && best && o.pr < best.pr)) { bd = d; best = o; } }
+  for (const o of LIST) if (o.pick) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < bd || (d === bd && best && o.pr < best.pr)) { bd = d; best = o; } }
   return best;
 }
 // a click a little way off any body still picks the nearest one (a near-tie goes to the more important body)
 function looseUnder(X, Y) {   // (labels on or off: a click anywhere near a body picks the nearest one)
   const R = matchMedia('(pointer: coarse)').matches ? 72 : 56; let a = null, da = 1e9;
-  for (const o of LIST) if (o.onScreen) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < da || (d < da + 4 && o.pr < a.pr)) { da = Math.min(d, da); a = o; } }
+  for (const o of LIST) if (o.pick) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < da || (d < da + 4 && o.pr < a.pr)) { da = Math.min(d, da); a = o; } }
   return a && da < R ? a : null;
 }
 canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; collapse(true); UAS_FOLD.foldAll(); });   // a tap on the map puts the menus away
 canvas.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;   // (a click with a little hand wobble still counts)
   const fg = giantOf(focus);
   if (fg && fg.rings) { // a ring of the planet you're visiting?
     mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
@@ -4292,7 +4294,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=43979c55" data-place="info" defer></script>
+<script src="../music/music.js?v=6bb09b28" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
