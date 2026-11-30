@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=5347f602"></script>
-<script src="../shared/clock.js?v=5347f602"></script>
-<script src="../shared/fold.js?v=5347f602"></script>
-<script src="../shared/perf.js?v=5347f602"></script>
-<script src="../shared/galaxy-volume.js?v=5347f602"></script>
+<script src="../shared/frame.js?v=7d5f7332"></script>
+<script src="../shared/clock.js?v=7d5f7332"></script>
+<script src="../shared/fold.js?v=7d5f7332"></script>
+<script src="../shared/perf.js?v=7d5f7332"></script>
+<script src="../shared/galaxy-volume.js?v=7d5f7332"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3983,7 +3983,11 @@ if (EMBED) {
     else if (m.cmd === 'opt') { opts[m.k] = m.on; document.querySelector(`.tg[data-k="${m.k}"]`).classList.toggle('on', m.on); draw(); }
   });
   { let lw = 0; const user = e => { if (e.type === 'wheel') { const n = performance.now(); if (n - lw < 300) return; lw = n; } parent.postMessage({ src: 'uas-mw', user: 1 }, '*'); };   // a hand on the map ends the guided journey
-    for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, user, { capture: true, passive: true }); }
+    for (const ev of ['wheel', 'keydown', 'dblclick']) addEventListener(ev, user, { capture: true, passive: true });
+    // a click (to look at something) doesn't end it; dragging the view does
+    let pd = null; addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; }, { capture: true, passive: true });
+    addEventListener('pointermove', e => { if (pd && e.buttons && Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 8) { pd = null; user(e); } }, { capture: true, passive: true });
+    addEventListener('pointerup', () => { pd = null; }, { capture: true, passive: true }); }
   parent.postMessage({ src: 'uas-mw', ready: true }, '*');
   setTimeout(gxWarm, 1500);
   { const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));   // space bar: the Solar System's clock (shared with this map) starts or stops
@@ -4066,7 +4070,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=5347f602" data-place="info" defer></script>
+<script src="../music/music.js?v=7d5f7332" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

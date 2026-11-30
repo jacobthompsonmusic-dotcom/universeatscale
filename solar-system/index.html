@@ -357,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=5347f602"></script>
-<script src="../shared/clock.js?v=5347f602"></script>
-<script src="../shared/fold.js?v=5347f602"></script>
-<script src="baked/manifest.js?v=5347f602"></script>
-<script src="../shared/perf.js?v=5347f602"></script>
-<script src="../shared/galaxy-volume.js?v=5347f602"></script>
+<script src="../shared/frame.js?v=7d5f7332"></script>
+<script src="../shared/clock.js?v=7d5f7332"></script>
+<script src="../shared/fold.js?v=7d5f7332"></script>
+<script src="baked/manifest.js?v=7d5f7332"></script>
+<script src="../shared/perf.js?v=7d5f7332"></script>
+<script src="../shared/galaxy-volume.js?v=7d5f7332"></script>
 <script>
 (() => {
 'use strict';
@@ -4112,7 +4112,11 @@ function enterFrom(s, yaw, tilt) {
   controls.target.set(0, 0, 0); camera.position.set(r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph), r * Math.sin(ph) * Math.cos(th)); controls.update(); lastPost = '';
 }
 if (EMBED) { let lw = 0; const user = e => { if (e.type === 'wheel') { const n = performance.now(); if (n - lw < 300) return; lw = n; } parent.postMessage({ src: 'uas-ss', user: 1 }, '*'); };   // a hand on the map ends the guided journey
-  for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, user, { capture: true, passive: true }); }
+  for (const ev of ['wheel', 'keydown', 'dblclick']) addEventListener(ev, user, { capture: true, passive: true });
+    // a click (to look at something) doesn't end it; dragging the view does
+    let pd = null; addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; }, { capture: true, passive: true });
+    addEventListener('pointermove', e => { if (pd && e.buttons && Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 8) { pd = null; user(e); } }, { capture: true, passive: true });
+    addEventListener('pointerup', () => { pd = null; }, { capture: true, passive: true }); }
 if (EMBED) addEventListener('message', e => {
   const m = e.data; if (!m || m.to !== 'uas-ss') return;
   if (m.cmd === 'search') {   // the galaxy map's search box asking what's here
@@ -4257,7 +4261,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=5347f602" data-place="info" defer></script>
+<script src="../music/music.js?v=7d5f7332" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
