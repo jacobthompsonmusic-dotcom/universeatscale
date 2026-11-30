@@ -13,6 +13,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Universe at Scale">
 <meta property="og:site_name" content="Universe at Scale">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_CA">
@@ -146,7 +151,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=34156fed" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=5fb636aa" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -282,6 +287,9 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   if (location.hash !== '#universe') intro(true);
   function enter(animate) {
     if (inside) return; inside = true; intro(false);
+    // phones: the whole screen for the map (Android; iPhones only go full screen from the Home Screen — the manifest asks for that)
+    try { const de = document.documentElement, ph = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
+      if (animate && ph && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
     uni.inert = false;
     try { window.gtag && gtag('event', 'enter_universe', { ready }); } catch (e) {}
     const done = () => { wel.hidden = true; wel.classList.remove('leaving'); bg.hidden = true; bg.classList.remove('leaving'); try { uni.focus(); } catch (e) {}

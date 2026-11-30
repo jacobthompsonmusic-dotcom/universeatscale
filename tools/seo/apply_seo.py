@@ -132,6 +132,11 @@ def block(f, p):
         f'<link rel="icon" href="{rel}favicon.svg" type="image/svg+xml">',
         f'<link rel="icon" href="{rel}favicon-48.png" sizes="48x48" type="image/png">',
         f'<link rel="apple-touch-icon" href="{rel}apple-touch-icon.png">',
+        f'<link rel="manifest" href="{rel}manifest.webmanifest">',
+        '<meta name="apple-mobile-web-app-capable" content="yes">',
+        '<meta name="mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+        '<meta name="apple-mobile-web-app-title" content="Universe at Scale">',
         '<meta property="og:site_name" content="Universe at Scale">',
         '<meta property="og:type" content="website">',
         '<meta property="og:locale" content="en_CA">',
@@ -151,7 +156,7 @@ def block(f, p):
         GA,
         '<!-- seo:end -->'])
 
-OLD = re.compile(r'\s*<(?:title>[^<]*</title|meta (?:name|property)="(?:description|og:[^"]+|twitter:[^"]+|robots|author|theme-color)"[^>]*|link rel="(?:canonical|icon|apple-touch-icon)"[^>]*)>')
+OLD = re.compile(r'\s*<(?:title>[^<]*</title|meta (?:name|property)="(?:description|og:[^"]+|twitter:[^"]+|robots|author|theme-color|apple-mobile-web-app-capable|mobile-web-app-capable|apple-mobile-web-app-status-bar-style|apple-mobile-web-app-title)"[^>]*|link rel="(?:canonical|icon|apple-touch-icon|manifest)"[^>]*)>')
 for f, p in PAGES.items():
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'\s*<!-- seo:start.*?<!-- seo:end -->', '', s, flags=re.S)
