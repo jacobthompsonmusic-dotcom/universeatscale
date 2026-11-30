@@ -92,6 +92,7 @@
   body.toolsfold #tourbtn, body.toolsfold #helpbtn, body.toolsfold #walkbtn, body.toolsfold #snapbtn, body.toolsfold #toolsx { display: none !important; }
   body.toolsfold .uas-mu-btn { visibility: hidden !important; }
   .uas-mu-btn { box-sizing: border-box; min-width: var(--toolw, 34px) !important; }
+  body.toolgrid:not(.walk) .uas-mu-btn { top: var(--mut) !important; right: var(--mur) !important; }
   #toolsx { background: rgba(12,13,20,0.45); border-color: rgba(255,255,255,0.07); }
   body:not(.toolsfold) #toolstab, body.walk #toolstab, body.walk #toolsx, body.intro #toolstab, body.intro #toolsx { display: none !important; }
   body.walk #tourbtn, body.intro #tourbtn { display: none !important; }
@@ -289,15 +290,19 @@ toolsX.onclick = () => toolsFold(true); toolsTab.onclick = () => toolsFold(false
 const walkBtn = document.getElementById('walkbtn'), helpBtn = document.getElementById('helpbtn'), tourBtn = document.getElementById('tourbtn');
 helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-to card, any time (it lives on the home page)
 (function follow() { const mu = document.querySelector('.uas-mu-btn'); if (mu && !document.body.classList.contains('walk')) { const r = mu.getBoundingClientRect();
-  // the tools sit in a neat 3-wide grid under the Scale list: Journey, Spacewalk, ♪ on top; ×, How to explore, Camera beneath
+  // the tools sit in a neat 3-wide grid under the Scale list (or the info card): ♪, Camera, Spacewalk on top; Journey, How to explore, × beneath.
+  // The soundtrack script still decides where the grid goes (its own spot for ♪, read from its style); the note itself is moved to the first cell
   if (r.width) { let hasHelp = false; try { hasHelp = !!top.UAS_HOWTO; } catch (e) {}
-    const lad = document.getElementById('ladder'), lw = lad && lad.offsetWidth > 60 && innerWidth > 760 ? lad.offsetWidth : 3 * r.height + 12, gap = 6, cw = (lw - 2 * gap) / 3, R = innerWidth - r.right;
-    document.body.style.setProperty('--toolw', cw + 'px');
-    const put = (el, col, row) => { el.style.top = (r.top + row * (r.height + gap)) + 'px'; el.style.height = r.height + 'px'; el.style.width = cw + 'px'; el.style.right = (R + col * (cw + gap)) + 'px'; el.hidden = false; };
-    put(walkBtn, 1, 0); put(tourBtn, 2, 0); put(snapBtn, 0, 1);
+    const T = parseFloat(mu.style.top), Rr = parseFloat(mu.style.right), top0 = isFinite(T) ? T : r.top, R = isFinite(Rr) ? Rr : innerWidth - r.right, bh = r.height;
+    const lad = document.getElementById('ladder'), lw = lad && lad.offsetWidth > 60 && innerWidth > 760 ? lad.offsetWidth : 3 * bh + 12, gap = 6, cw = (lw - 2 * gap) / 3;
+    const B = document.body.style; B.setProperty('--toolw', cw + 'px');
+    const at = (col, row) => [top0 + row * (bh + gap), R + col * (cw + gap)];
+    const put = (el, col, row) => { const [t, rr] = at(col, row); el.style.top = t + 'px'; el.style.height = bh + 'px'; el.style.width = cw + 'px'; el.style.right = rr + 'px'; el.hidden = false; };
+    { const [t, rr] = at(2, 0); B.setProperty('--mut', t + 'px'); B.setProperty('--mur', rr + 'px'); document.body.classList.add('toolgrid'); }
+    put(snapBtn, 1, 0); put(walkBtn, 0, 0); put(tourBtn, 2, 1);
     if (hasHelp) put(helpBtn, 1, 1);
-    put(toolsX, hasHelp ? 2 : 1, 1);
-    toolsTab.style.top = r.top + 'px'; toolsTab.style.height = r.height + 'px'; toolsTab.style.right = R + 'px'; toolsTab.hidden = false; } }
+    put(toolsX, hasHelp ? 0 : 1, 1);
+    toolsTab.style.top = top0 + 'px'; toolsTab.style.height = bh + 'px'; toolsTab.style.right = R + 'px'; toolsTab.hidden = false; } }
   setTimeout(follow, 300); })();
 // spacewalk: every panel, list and button goes away (in both maps and up here) but this one, which brings them back
 function walk(on) { document.body.classList.toggle('walk', on); walkBtn.setAttribute('aria-pressed', on); walkBtn.setAttribute('aria-label', on ? 'Bring the panels back' : 'Spacewalk: hide the panels');
@@ -391,7 +396,7 @@ tDone.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a)
 addEventListener('keydown', e => { if (e.key === 'Escape' && TOUR.on) tourStop(); });
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '68acfcaa';
+const UAS_V = '1175656d';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -401,9 +406,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=68acfcaa"></script>
+<script src="../shared/fold.js?v=1175656d"></script>
 <script>UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=68acfcaa" data-place="ladder" defer></script>
+<script src="../music/music.js?v=1175656d" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
