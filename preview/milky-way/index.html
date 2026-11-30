@@ -163,11 +163,12 @@
   @media (max-width: 760px) {
     #gohome { font-size: 10.5px !important; letter-spacing: 0 !important; }
     #top { width: calc(100% - 32px); }
-    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 118px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: the name first, scroll for the rest */
+    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 52px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
+    #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     #readout, #note { display: none; }
     #t1panel, #acpanel, #qpanel, #ppanel { left: 16px; right: 84px; width: auto; bottom: 64px; max-height: 42vh; overflow-y: auto; }
     #legend { max-height: 62vh; overflow-y: auto; z-index: 4; }
-    #info.uas-folded { left: auto; right: 84px; }   /* a folded card's tab sits beside the key's tab, not on it */
+    #info.uas-folded { top: 64px; bottom: auto; left: 16px; right: auto; }   /* a folded card's tab sits up under the Search tab, clear of the bottom row */
     /* phones: the key in two tight columns with the layer switches under it, so both fit without scrolling */
     #legend:not(.uas-folded) { left: 16px; right: 84px; width: auto; display: flex; flex-direction: column; }
     #legend .toggles { margin: 10px 0 0; max-width: none; }
@@ -202,12 +203,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=e41e35ca"></script>
-<script src="../shared/frame.js?v=e41e35ca"></script>
-<script src="../shared/clock.js?v=e41e35ca"></script>
-<script src="../shared/fold.js?v=e41e35ca"></script>
-<script src="../shared/perf.js?v=e41e35ca"></script>
-<script src="../shared/galaxy-volume.js?v=e41e35ca"></script>
+<script src="../shared/commons.js?v=bc8bccb8"></script>
+<script src="../shared/frame.js?v=bc8bccb8"></script>
+<script src="../shared/clock.js?v=bc8bccb8"></script>
+<script src="../shared/fold.js?v=bc8bccb8"></script>
+<script src="../shared/perf.js?v=bc8bccb8"></script>
+<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4315,7 +4316,14 @@ aboutBtn.onclick = () => setCollapsed(!topPanel.classList.contains('collapsed'))
 cv.addEventListener('pointerdown', () => { setCollapsed(true); sRes.style.display = 'none'; sIn.blur(); UAS_FOLD.foldAll(); });   // a tap on the map puts the menus away
 setCollapsed(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 // on a phone, each menu gets a × and folds to a small tab
-UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
+var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
+if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
+  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
+  const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
+  const mo = new MutationObserver(() => { for (const [el] of P) { const o = isOpen(el); if (o && !was.get(el)) for (const [ot, f] of P) if (ot !== el && isOpen(ot) && f()) f().set(true); }
+    for (const [el] of P) was.set(el, isOpen(el)); });
+  for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
+}
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
 UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾' });   // on a phone the search panel starts put away too
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details' }); }
@@ -4326,7 +4334,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=e41e35ca" data-place="info" defer></script>
+<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -223,18 +223,21 @@
     #p-back { font-size:10px !important; letter-spacing:0 !important; }
     #p-more { display:block !important; font-size:20px !important; letter-spacing:0 !important; }
     body.sky #p-more { display:none !important; }
-    #info { top:auto; bottom:62px; left:16px; right:92px; width:auto; max-height:118px; padding:12px 16px; z-index:5; }   /* a slim card: the name first, scroll for the rest — the map keeps the screen */
-    body:has(#time:not(.uas-folded)) #info { bottom:150px; }
+    #info { top:auto; bottom:62px; left:16px; right:92px; width:auto; max-height:52px; padding:12px 16px; z-index:5; }   /* a slim card: only the name at first, scroll for the rest — the map keeps the screen */
+    #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
+    body:has(#time:not(.uas-folded)) #legend.uas-folded { display: none !important; }   /* clock open: the Layers tab steps aside (it sat on the clock) */
+    #time:not(.uas-folded) { right: 104px !important; }   /* clear of the Zoom tab */
+    #time .brk { display: block; flex-basis: 100%; height: 0; }   /* rows: speed controls · rate · −date+ · buttons */
     #top.collapsed .switch { display:none; }
     #legend { bottom:150px; max-height:50vh; overflow-y:auto; }   /* above the time bar */
     body:has(#time.uas-folded) #legend { bottom:62px; }
     body:has(#time.uas-folded) #legend.uas-folded { bottom:16px; left:96px; }   /* clock put away: the Layers tab sits beside its tab */
     #time { left:16px; right:84px; transform:none; flex-wrap:wrap; justify-content:center; }
-    #time input[type=range] { flex:1 1 90px; width:auto; height:28px; }
+    #time input[type=range] { flex:1 1 40px; min-width:0; width:auto; height:28px; }
     #time .date { flex:1 1 auto; min-width:0; font-size:14px; }
     #scale { bottom:168px; }   /* above the clock bar, which wraps to three rows on a phone */
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
-    #info.uas-folded { left:auto; right:98px; bottom:150px; }   /* a folded card's tab sits beside the Layers tab, not on it */
+    #info.uas-folded { top:64px; bottom:auto; left:16px; right:auto; }   /* a folded card's tab sits up under the Planets tab, clear of the bottom row */
     #time.uas-folded { right:auto; }
     #time #timex { display:block; }
   }
@@ -243,6 +246,7 @@
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
   body.diag-nolab .lab, body.diag-nolab .mark { display: none !important; }
   #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
+  .brk { display: none; }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -363,8 +367,8 @@
   <button id="slower" class="step" aria-label="Slower" title="Slower">−</button>
   <input id="speed" type="range" min="0" max="1000" step="1" value="418" aria-label="Speed">
   <button id="faster" class="step" aria-label="Faster" title="Faster">+</button>
-  <span class="spd" id="spd"></span>
-  <button id="dprev" class="step" aria-label="A month back" title="A month back">−</button>
+  <span class="brk"></span><span class="spd" id="spd"></span>
+  <span class="brk"></span><button id="dprev" class="step" aria-label="A month back" title="A month back">−</button>
   <span class="date" id="date" role="button" tabindex="0" title="Pick any date from 1800 to 2050 — your birthday, say">​</span>
   <div id="datepick" hidden><label>Date <input id="dp-d" type="date" min="1800-01-01" max="2050-12-31"></label><label>Time <input id="dp-t" type="time" value="12:00"></label><label title="Latitude, longitude (west negative) — for See the sky">Place <input id="dp-p" type="text" placeholder="45, -79.4" size="11" inputmode="decimal"></label><button id="dp-here" type="button" title="Use where you are">Here</button><div id="dp-ecl"></div></div>
   <button id="dnext" class="step" aria-label="A month on" title="A month on">+</button>
@@ -376,13 +380,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=e41e35ca"></script>
-<script src="../shared/frame.js?v=e41e35ca"></script>
-<script src="../shared/clock.js?v=e41e35ca"></script>
-<script src="../shared/fold.js?v=e41e35ca"></script>
-<script src="baked/manifest.js?v=e41e35ca"></script>
-<script src="../shared/perf.js?v=e41e35ca"></script>
-<script src="../shared/galaxy-volume.js?v=e41e35ca"></script>
+<script src="../shared/commons.js?v=bc8bccb8"></script>
+<script src="../shared/frame.js?v=bc8bccb8"></script>
+<script src="../shared/clock.js?v=bc8bccb8"></script>
+<script src="../shared/fold.js?v=bc8bccb8"></script>
+<script src="baked/manifest.js?v=bc8bccb8"></script>
+<script src="../shared/perf.js?v=bc8bccb8"></script>
+<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
 <script>
 (() => {
 'use strict';
@@ -3977,10 +3981,17 @@ const topPanel = document.getElementById('top'), aboutBtn = document.getElementB
 const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.textContent = 'i'; aboutBtn.classList.toggle('on', !c); aboutBtn.setAttribute('aria-label', c ? 'Show intro' : 'Hide intro'); };
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
-UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
 var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾' });   // starts put away on a phone
-var timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
+var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
+
+if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
+  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('time'), () => timeFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
+  const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
+  const mo = new MutationObserver(() => { for (const [el] of P) { const o = isOpen(el); if (o && !was.get(el)) for (const [ot, f] of P) if (ot !== el && isOpen(ot) && f()) f().set(true); }
+    for (const [el] of P) was.set(el, isOpen(el)); });
+  for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
+}
 const kindLabel = o => o.isSun ? 'Star' : o.kind === 'probe' ? 'Spacecraft' : o.kind === 'giant' ? 'Giant planet' : o.kind === 'planet' ? 'Planet' : o.kind === 'dwarf' ? 'Dwarf planet' : `Moon of ${o.parent.name}`;
 const sIn = document.getElementById('search'), sRes = document.getElementById('results'); let hits = [], active = 0;
 // On the joined page the search box also finds things in the Milky Way map (asked through the page that holds both maps)
@@ -4140,6 +4151,7 @@ function frame(t) {
   else { if (fly) stepFly(t);
     if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (HX.tw.fromT) controls.target.lerpVectors(HX.tw.fromT, ZERO, e); if (k >= 1) HX.tw = null; }
     controls.autoRotate = !!TOURSPIN && !fly && !HX.tw; controls.autoRotateSpeed = TOURSPIN;
+    if (LITE) { const dt = Math.min(200, t - (frame.dl || t - 16.7)); frame.dl = t; controls.dampingFactor = 1 - Math.pow(0.9, dt / 16.7); }   // phones: the glide after a swipe stops in the same time however slow the frames (per-frame damping at 15–30 fps coasted for seconds)
     controls.update(); keepOutside(); }
   { const p = camera.position, q = camera.quaternion, k = p.x + 3 * p.y + 7 * p.z + 11 * q.x + 13 * q.y + 17 * q.z;   // the camera moved (an entry from the galaxy map, a glide, a drag): background work waits
     if (k !== frame.camK) { frame.camK = k; lastInput = performance.now(); } }
@@ -4411,7 +4423,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=e41e35ca" data-place="info" defer></script>
+<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
