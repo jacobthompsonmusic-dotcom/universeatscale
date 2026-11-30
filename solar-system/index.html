@@ -367,12 +367,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=a983a43f"></script>
-<script src="../shared/clock.js?v=a983a43f"></script>
-<script src="../shared/fold.js?v=a983a43f"></script>
-<script src="baked/manifest.js?v=a983a43f"></script>
-<script src="../shared/perf.js?v=a983a43f"></script>
-<script src="../shared/galaxy-volume.js?v=a983a43f"></script>
+<script src="../shared/frame.js?v=f5f8ed2a"></script>
+<script src="../shared/clock.js?v=f5f8ed2a"></script>
+<script src="../shared/fold.js?v=f5f8ed2a"></script>
+<script src="baked/manifest.js?v=f5f8ed2a"></script>
+<script src="../shared/perf.js?v=f5f8ed2a"></script>
+<script src="../shared/galaxy-volume.js?v=f5f8ed2a"></script>
 <script>
 (() => {
 'use strict';
@@ -1334,23 +1334,11 @@ SUN.mesh = new THREE.Mesh(SPH(SUN.R, 128, 64), SUN.mat); SUN.root.add(SUN.mesh);
 SUN.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eqToScene(vec(286.13, 63.87)).normalize());   // the Sun's own pole
 SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,240,200,0.9)'], [0.18, 'rgba(255,220,160,0.55)'], [0.45, 'rgba(255,200,130,0.12)'], [1, 'rgba(255,190,120,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
 SUN.corona.scale.set(SUN.R * 6, SUN.R * 6, 1); SUN.root.add(SUN.corona);
-SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false }));
+// the glare picture is uploaded and blended premultiplied: some iPhones/iPads garbled its faint outer colours into cyan flecks when
+// un-premultiplying the canvas (found with ?diag=1, Nov 2026)
+SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: true }));
+SUN.glare.material.map.premultiplyAlpha = true;
 SUN.root.add(SUN.glare);
-// ?diag=1 test variants for the cyan flecks some iPhones/iPads draw in the glare: A skips the tone curve, B uploads the glare picture
-// premultiplied (iOS can garble a canvas's faint edge colours when un-premultiplying it), C draws the glare from a formula, no picture
-const GLARE_STOPS = [[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']];
-function glareVariant(v) {
-  const old = SUN.glare.material, o = { map: radialSprite(GLARE_STOPS), depthWrite: false, transparent: true, sizeAttenuation: false };
-  if (v === 'A' || v === 'C') o.toneMapped = false;
-  if (v === 'B') { o.map.premultiplyAlpha = true; o.premultipliedAlpha = true; }
-  const m = new THREE.SpriteMaterial(o); m.opacity = old.opacity;
-  if (v === 'C') m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
-    'highp float gr = clamp(length(vUv - 0.5) * 2.0, 0.0, 1.0);\n' +
-    'highp float ga = gr < 0.08 ? 1.0 : gr < 0.25 ? mix(1.0, 0.25, (gr - 0.08) / 0.17) : 0.25 * (1.0 - (gr - 0.25) / 0.75);\n' +
-    'highp vec3 gc = gr < 0.08 ? mix(vec3(1.0, 1.0, 0.98), vec3(1.0, 0.98, 0.92), gr / 0.08) : gr < 0.25 ? mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.9, 0.745), (gr - 0.08) / 0.17) : mix(vec3(1.0, 0.9, 0.745), vec3(1.0, 0.863, 0.706), (gr - 0.25) / 0.75);\n' +
-    'diffuseColor *= vec4(clamp(gc, 0.0, 1.0), clamp(ga, 0.0, 1.0));').replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n  gl_FragColor = clamp(gl_FragColor, 0.0, 1.0);'); };
-  SUN.glare.material = m; old.map.dispose(); old.dispose(); bumpIdle();
-}
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
 // slowly rises, swells and fades, and now and then one lifts right off; sped up a great deal (real ones take hours to days), and
@@ -4277,8 +4265,7 @@ if (EMBED) addEventListener('message', e => {
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; if (m.turn && fly) fly.turn = m.turn; }   // turn: [start, end] of the flight (0–1) over which the look swings to the new target
   else if (m.cmd === 'playtoggle') { playBtn.click(); }
-  else if (m.cmd === 'diag') { if (m.k === 'glareFix') glareVariant(m.v);
-    else if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
+  else if (m.cmd === 'diag') { if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
     else if (m.on) { DIAG.off.delete(m.k); for (const o of (DIAG_PARTS[m.k] ? DIAG_PARTS[m.k]() : [])) if (o) o.visible = true; } else DIAG.off.add(m.k); bumpIdle(); }
   else if (m.cmd === 'diaginfo') parent.postMessage({ src: 'uas-ss', diag: diagInfo() }, '*');
   else if (m.cmd === 'busy') { lastInput = performance.now(); }   // the galaxy map is moving (or someone's using the page): background work waits
@@ -4405,7 +4392,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a983a43f" data-place="info" defer></script>
+<script src="../music/music.js?v=f5f8ed2a" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
