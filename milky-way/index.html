@@ -180,6 +180,7 @@
   .homelink:hover, .homelink:focus-visible { color:var(--accent); }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
+  #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -201,12 +202,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=2797a5e7"></script>
-<script src="../shared/frame.js?v=2797a5e7"></script>
-<script src="../shared/clock.js?v=2797a5e7"></script>
-<script src="../shared/fold.js?v=2797a5e7"></script>
-<script src="../shared/perf.js?v=2797a5e7"></script>
-<script src="../shared/galaxy-volume.js?v=2797a5e7"></script>
+<script src="../shared/commons.js?v=e41e35ca"></script>
+<script src="../shared/frame.js?v=e41e35ca"></script>
+<script src="../shared/clock.js?v=e41e35ca"></script>
+<script src="../shared/fold.js?v=e41e35ca"></script>
+<script src="../shared/perf.js?v=e41e35ca"></script>
+<script src="../shared/galaxy-volume.js?v=e41e35ca"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4315,6 +4316,7 @@ cv.addEventListener('pointerdown', () => { setCollapsed(true); sRes.style.displa
 setCollapsed(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 // on a phone, each menu gets a × and folds to a small tab
 UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
+if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
 UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾' });   // on a phone the search panel starts put away too
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details' }); }
 
@@ -4324,7 +4326,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=2797a5e7" data-place="info" defer></script>
+<script src="../music/music.js?v=e41e35ca" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

@@ -242,6 +242,7 @@
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
   body.diag-nolab .lab, body.diag-nolab .mark { display: none !important; }
+  #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -375,13 +376,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=2797a5e7"></script>
-<script src="../shared/frame.js?v=2797a5e7"></script>
-<script src="../shared/clock.js?v=2797a5e7"></script>
-<script src="../shared/fold.js?v=2797a5e7"></script>
-<script src="baked/manifest.js?v=2797a5e7"></script>
-<script src="../shared/perf.js?v=2797a5e7"></script>
-<script src="../shared/galaxy-volume.js?v=2797a5e7"></script>
+<script src="../shared/commons.js?v=e41e35ca"></script>
+<script src="../shared/frame.js?v=e41e35ca"></script>
+<script src="../shared/clock.js?v=e41e35ca"></script>
+<script src="../shared/fold.js?v=e41e35ca"></script>
+<script src="baked/manifest.js?v=e41e35ca"></script>
+<script src="../shared/perf.js?v=e41e35ca"></script>
+<script src="../shared/galaxy-volume.js?v=e41e35ca"></script>
 <script>
 (() => {
 'use strict';
@@ -3977,6 +3978,7 @@ const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.text
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
+if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
 var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾' });   // starts put away on a phone
 var timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 const kindLabel = o => o.isSun ? 'Star' : o.kind === 'probe' ? 'Spacecraft' : o.kind === 'giant' ? 'Giant planet' : o.kind === 'planet' ? 'Planet' : o.kind === 'dwarf' ? 'Dwarf planet' : `Moon of ${o.parent.name}`;
@@ -4409,7 +4411,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=2797a5e7" data-place="info" defer></script>
+<script src="../music/music.js?v=e41e35ca" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
