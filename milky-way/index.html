@@ -119,7 +119,10 @@
   .embed-only { display: none; } body.embed .embed-only { display: inline; } body.embed .solo { display: none; }
 
   #legend { bottom: 16px; left: 16px; padding: 12px 14px; font-size:12.5px; }
-  #legend .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; color: #c9cee0; }
+  #legend .row { display: flex; align-items: center; gap: 8px; margin: 3px 0; color: #c9cee0; cursor: pointer; user-select: none; }
+  #legend .row:hover { color: #fff; }
+  #legend .row.off { color: #6b6f7c; }
+  #legend .row.off .dot { background: #4a4d57 !important; box-shadow: none !important; }
   #legend .toggles { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; max-width: 260px; }
   .tg { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: none;
     color: var(--muted); font: italic 15px "IM Fell English", Georgia, serif; cursor: pointer; }
@@ -193,11 +196,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=d37ebf6b"></script>
-<script src="../shared/clock.js?v=d37ebf6b"></script>
-<script src="../shared/fold.js?v=d37ebf6b"></script>
-<script src="../shared/perf.js?v=d37ebf6b"></script>
-<script src="../shared/galaxy-volume.js?v=d37ebf6b"></script>
+<script src="../shared/frame.js?v=3924995b"></script>
+<script src="../shared/clock.js?v=3924995b"></script>
+<script src="../shared/fold.js?v=3924995b"></script>
+<script src="../shared/perf.js?v=3924995b"></script>
+<script src="../shared/galaxy-volume.js?v=3924995b"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -316,6 +319,7 @@ void main() {
     <button class="tg on" data-k="voids">Voids</button>
     <button class="tg on" data-k="web" title="The cosmic web: galaxies strung along filaments round empty voids (illustrative)">Cosmic web</button>
     <button class="tg" data-k="arms">Arms</button>
+    <button class="tg" data-k="scl" title="The outlines of the superclusters: Laniakea, Perseus–Pisces, Coma, Shapley and more">Superclusters</button>
     <button class="tg" data-k="lani" title="Laniakea's flow: the streams galaxies follow toward the Great Attractor (Tully et al. 2014)">Laniakea flow</button>
     <button class="tg" data-k="cmb" title="The cosmic microwave background: the oldest light there is">CMB</button>
     <button class="tg" data-k="stalks">Depth lines</button>
@@ -1076,7 +1080,7 @@ const SPR = {};
 })();
 
 // layer chips appear only at the scales where their layer has something to show (the rest are always there)
-const CHIP_SPAN = { arms: [0, 5e6], stars: [0, 14000], zodiac: [0, 14000], orbit: [0, 3e5], voids: [5e6, Infinity], cmb: [5e9, Infinity], web: [2e8, Infinity], lani: [6e7, 4e9] };
+const CHIP_SPAN = { scl: [2e7, 2e10], arms: [0, 5e6], stars: [0, 14000], zodiac: [0, 14000], orbit: [0, 3e5], voids: [5e6, Infinity], cmb: [5e9, Infinity], web: [2e8, Infinity], lani: [6e7, 4e9] };
 // near Sgr A* the Sun's 26,000-light-year journey is beside the point: the galactic-motion layer bows out (chip, path, marker, panel)
 function nearGC() { const span = viewSpan(), d = Math.hypot(view.x - GCO.x, view.y - GCO.y, view.z - GCO.z);
   return (1 - sstep(Math.log(Math.max(d, 0.3 * span, 1e-9)), Math.log(900), Math.log(4500))) * (1 - sstep(Math.log(span), Math.log(3000), Math.log(12000))); }
@@ -1220,7 +1224,7 @@ function cardShift() {
   CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
-const opts = { arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
+const opts = { scl: false, arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
 let sky = null, hover = null, selected = null, anim = null;
 let CY = 1, SY = 0, CT = 1, ST = 0;
 // Close in, the map is drawn through a real camera with a 40° lens (the same as the Solar System view), so you see the Milky Way
@@ -1995,6 +1999,7 @@ function drawGalaxies() {
     const [X, Y, , pf] = proj(rg.x, rg.y, rg.z), Rr = rg.r * view.s * pf;
     if (!isFinite(X)) continue;
     if (rg.shape) { drawShape(rg, Rr); continue; }
+    if (isScl(rg) && !opts.scl && rg !== selected) continue;   // supercluster outlines: their own layer, off to start
     if (Rr < 40 || Rr > 40 * Math.max(Wd, Ht)) continue;
     // declutter: a structure is the subject while it fits on screen; once it's much bigger than the view it's just context, so it fades,
     // and the debated or proposed ones stay faint unless picked
@@ -2219,8 +2224,19 @@ function nebImg(name) {
     g.globalCompositeOperation = 'destination-in'; g.translate(cx * W, cy * H); g.scale(rx / ry, 1);
     const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48), 0, 0, ry); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(-ry * W / rx, -H, 2 * ry * W / rx + 2 * W, 3 * H);
-    st.cv = c; st.ready = true; draw(); };
+    st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.ready = true; draw(); };
   im.src = e.u; return null;
+}
+// A nebula photo laid on with 'lighter' only adds light, so the stars and glow behind it show straight through and it looks like a
+// ghost. This copy is solid where the cloud is bright (alpha from the brightness, colour un-premultiplied to match): drawn normally,
+// the gas and dust cover what's behind them, while the black sky round them stays clear.
+function nebOpaque(c) {
+  try { const W = c.width, H = c.height, o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.drawImage(c, 0, 0);
+    const im = g.getImageData(0, 0, W, H), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], m = Math.max(r, gg, b), a0 = d[i + 3] / 255;
+      const a = Math.min(1, Math.max(0, (m - 10) / 70)); if (a <= 0) { d[i + 3] = 0; continue; }
+      const k = 1 / a; d[i] = Math.min(255, r * k); d[i + 1] = Math.min(255, gg * k); d[i + 2] = Math.min(255, b * k); d[i + 3] = Math.round(255 * a * a0); }
+    g.putImageData(im, 0, 0); return o; } catch (e) { return null; }   // (a photo without CORS can't be read: it stays additive)
 }
 function drawNebulae() {
   if (DIAGM.mwPhotos) return;
@@ -2235,9 +2251,12 @@ function drawNebulae() {
     const cv = nebImg(o.name); if (!cv) continue;
     // a photo blown up well past its own resolution turns into a blurry colour wash over everything behind it (the nearby clouds,
     // like Rho Ophiuchi, from among the nearest stars): it fades as it outgrows its pixels, and is kept a touch fainter up close
-    a *= (1 - sstep(px / (cv.width * dpr), 1.4, 3.2)) * (1 - 0.25 * sstep(px, 0.6 * Math.max(Wd, Ht), 1.2 * Math.max(Wd, Ht)));
+    a *= 1 - sstep(px / (cv.width * dpr), 1.6, 3.6);
     if (a < 0.01) continue;
-    const h = px * cv.height / cv.width; ctx.globalAlpha = 0.92 * a; ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
+    const h = px * cv.height / cv.width, op = NEBI[o.name].op;
+    if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * a; }   // solid cloud, plus a little glow
+    else ctx.globalAlpha = 0.92 * a;
+    ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
   }
   ctx.restore();
 }
@@ -2268,9 +2287,15 @@ function lblFlush() {
   LBL.q = [];
 }
 
+const isScl = rg => / Supercluster/.test(rg.name);
+// the key doubles as a filter: click a kind to hide it (greyed in the key), again to bring it back
+const HIDE = new Set(), LEGSEEN = {};
+const MULTI = new Set(['Alpha Centauri', 'Sirius', 'Procyon', '61 Cygni', 'Capella', 'Castor', 'Mizar', 'Algol', 'Spica', 'Antares', 'Polaris', 'Porrima', 'Alphecca',
+  'Izar', 'Albireo', 'Acrux', 'Mimosa', 'Rigel', 'Regulus', 'Luyten 726-8', 'Struve 2398', 'Groombridge 34', 'Kruger 60', 'Epsilon Indi', 'Gamma Velorum', 'Alnitak', 'Mintaka', 'Dubhe', 'Atria', 'Adhara', 'Hadar', 'Shaula', 'Menkalinan', 'Alcor', 'Theta1 Orionis C', 'Eta Carinae', 'Zeta Ophiuchi', 'Gliese 570', 'Omicron2 Eridani', '40 Eridani', 'Xi Ursae Majoris', 'Alula Australis', 'Toliman', 'Rigil Kentaurus']);
+const legKey = o => o.type === 'star' && o.mult ? 'multi' : o.type;
 function drawObjects() {
   screenPts = [];
-  const vis = [];
+  const vis = [], seen = new Set();
   for (const o of OBJ) {
     if (o.mw ? !farOut() : (!o.gal && farOut())) continue;
     if (!o.gal && o.type !== 'sun' && o !== selected && o.d * view.s < 18) continue;   // too close to the Sun to separate at this zoom
@@ -2281,8 +2306,10 @@ function drawObjects() {
     const [X, Y, dep] = proj(o.x, o.y, o.z);
     if (!isFinite(X) || X < -40 || X > Wd + 40 || Y < -40 || Y > Ht + 40) continue;
     if (NSUN.occ.length && nsHidden(X, Y, o)) continue;   // behind a near star's disc
+    const lk = legKey(o); seen.add(lk); if (HIDE.has(lk) && o !== selected) continue;
     vis.push({ o, X, Y, dep });
   }
+  legendZone(seen);
   vis.sort((a, b) => a.dep - b.dep);   // far side first
   const sf = stalkFade(), stalks = opts.stalks && sf > 0, dimO = 1 - 0.7 * SYSIN;   // other things step back inside a star system
   for (const p of vis) {
@@ -2311,6 +2338,7 @@ function drawObjects() {
       if (o.diam * view.s < 16) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, o.type === 'galaxy' ? 3.6 : 2.6, 0, 7); ctx.fill(); }
     } else {
       ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, o.pr <= 1 ? 3.6 : 3, 0, 7); ctx.fill();
+      if (o.mult) { ctx.beginPath(); ctx.arc(X + 5, Y - 3.5, 1.7, 0, 7); ctx.fill(); if (o.mult > 2) { ctx.beginPath(); ctx.arc(X - 4.5, Y - 4, 1.4, 0, 7); ctx.fill(); } }   // its companions
     }
     if (isSel || isHov) {
       ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.5;
@@ -2381,6 +2409,7 @@ function pick(X, Y, loose) {
   for (const rg of REGIONS) {
     if (rg.shape) { if (nearShape(rg, X, Y) < 12) return rg; continue; }
     if (rg.cmb && !opts.cmb) continue;
+    if (isScl(rg) && !opts.scl) continue;
     const [RX, RY] = proj(rg.x, rg.y, rg.z), Rr = rg.r * view.s;
     if (Rr < 40 || Rr > 40 * Math.max(Wd, Ht)) continue;
     const dc = Math.hypot(RX - X, RY - Y);
@@ -4190,11 +4219,30 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') select(null);
 });
 
-document.getElementById('legend-rows').innerHTML = ['nebula', 'cluster', 'globular', 'star', 'remnant', 'pn', 'bh', 'planets', 'galaxy', 'dwarf', 'gcluster', 'quasar', 'pulsar', 'magnetar']
-  .map(k => `<div class="row"><span class="dot" style="background:${TYPES[k].color}"></span>${TYPES[k].label}</div>`).join('')
-  + `<div class="row"><span class="dot" style="background:linear-gradient(90deg,#9bb0ff,#fff4e8,#ffac6e)"></span>${NF.toLocaleString('en-CA')} catalogued stars</div>`
-  + `<div class="row"><span class="dot" style="background:#05050f;box-shadow:0 0 0 1.5px #8b93ff"></span>Cosmic void (measured)</div>`
+// binaries and multiples among the named stars (Alpha Centauri's three, Sirius and its white dwarf, Castor's six…): 2 = a pair, 3 = three or more
+for (const o of OBJ) if (o.type === 'star') { const n = NSUN && NSUN.L && NSUN.L.find(r => r[0] === o.name), c = n && n[4] && n[4].comp;
+  if (MULTI.has(o.name) || c) o.mult = ['Alpha Centauri', 'Castor', 'Polaris', 'Mizar', 'Capella', 'Algol', 'Gamma Velorum', 'Acrux', 'Alnitak', 'Mintaka', '40 Eridani', 'Omicron2 Eridani', 'Xi Ursae Majoris', 'Gliese 570', 'Theta1 Orionis C'].includes(o.name) || (Array.isArray(c) && c.length > 1) ? 3 : 2; }
+TYPES.multi = { label: 'Binary & triple star', color: TYPES.star.color };
+const LEG_KEYS = ['nebula', 'cluster', 'globular', 'star', 'multi', 'remnant', 'pn', 'bh', 'planets', 'galaxy', 'dwarf', 'gcluster', 'quasar', 'pulsar', 'magnetar'];
+document.getElementById('legend-rows').innerHTML = LEG_KEYS
+  .map(k => `<div class="row" data-k="${k}" role="button" tabindex="0" title="Click to hide or show"><span class="dot" style="background:${TYPES[k].color}${k === 'multi' ? `;box-shadow:7px -4px 0 -2.5px ${TYPES[k].color}` : ''}"></span>${TYPES[k].label}</div>`).join('')
+  + `<div class="row" data-k="field" role="button" tabindex="0" title="Click to hide or show"><span class="dot" style="background:linear-gradient(90deg,#9bb0ff,#fff4e8,#ffac6e)"></span>${NF.toLocaleString('en-CA')} catalogued stars</div>`
+  + `<div class="row" data-k="void" role="button" tabindex="0" title="Click to hide or show"><span class="dot" style="background:#05050f;box-shadow:0 0 0 1.5px #8b93ff"></span>Cosmic void (measured)</div>`
 ;
+for (const r of document.querySelectorAll('#legend-rows .row')) { const k = r.dataset.k, tog = () => {
+    if (k === 'field' || k === 'void') { const ok = k === 'field' ? 'stars' : 'voids'; opts[ok] = !opts[ok]; const b = document.querySelector(`.tg[data-k="${ok}"]`); if (b) b.classList.toggle('on', opts[ok]); }
+    else if (HIDE.has(k)) HIDE.delete(k); else HIDE.add(k);
+    legendState(); draw(); };
+  r.addEventListener('click', tog); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } }); }
+function legendState() { for (const r of document.querySelectorAll('#legend-rows .row')) { const k = r.dataset.k; r.classList.toggle('off', k === 'field' ? !opts.stars : k === 'void' ? !opts.voids : HIDE.has(k)); } }
+// a kind leaves the key once none of it is anywhere in view (and comes back when there is): a second's grace so it doesn't flicker
+function legendZone(seen) {
+  const now = performance.now(), sp = viewSpan(); let ch = false;
+  seen = new Set(seen); if (sp < 14000) seen.add('field'); if (sp > 5e6) seen.add('void');
+  for (const r of document.querySelectorAll('#legend-rows .row')) { const k = r.dataset.k; if (seen.has(k)) LEGSEEN[k] = now;
+    const on = now - (LEGSEEN[k] || -1e9) < 1200; if (on !== (r.style.display !== 'none')) { r.style.display = on ? '' : 'none'; ch = true; } }
+  if (ch && typeof UAS_FOLD !== 'undefined' && UAS_FOLD.refresh) UAS_FOLD.refresh();
+}
 
 // search
 const sIn = document.getElementById('search'), sRes = document.getElementById('results');
@@ -4251,7 +4299,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d37ebf6b" data-place="info" defer></script>
+<script src="../music/music.js?v=3924995b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
