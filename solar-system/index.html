@@ -365,12 +365,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=e410339d"></script>
-<script src="../shared/clock.js?v=e410339d"></script>
-<script src="../shared/fold.js?v=e410339d"></script>
-<script src="baked/manifest.js?v=e410339d"></script>
-<script src="../shared/perf.js?v=e410339d"></script>
-<script src="../shared/galaxy-volume.js?v=e410339d"></script>
+<script src="../shared/frame.js?v=f31e2ac0"></script>
+<script src="../shared/clock.js?v=f31e2ac0"></script>
+<script src="../shared/fold.js?v=f31e2ac0"></script>
+<script src="baked/manifest.js?v=f31e2ac0"></script>
+<script src="../shared/perf.js?v=f31e2ac0"></script>
+<script src="../shared/galaxy-volume.js?v=f31e2ac0"></script>
 <script>
 (() => {
 'use strict';
@@ -1685,7 +1685,7 @@ for (const [key, name, Rkm, color, dia, year, blurb] of INNER) {
     b.clouds = new THREE.Mesh(SPH(b.R * 1.006, 128, 64), cloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.tilt.add(b.clouds);
     b.tilt.add(b.atm = rimGlow(b.R * 1.02, 0x6aa8ff, 0.9, b.sunDir));
   }
-  if (key === 'venus') b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.6, b.sunDir));
+  if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir)); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
   if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir));
   b.dot = marker(color, 5); b.root.add(b.dot);
   b.orbit = orbitLine(key, color, 0.22);
@@ -4333,7 +4333,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=e410339d" data-place="info" defer></script>
+<script src="../music/music.js?v=f31e2ac0" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
