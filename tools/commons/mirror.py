@@ -30,12 +30,12 @@ for u in ([] if '--manifest' in sys.argv else urls):
     if os.path.exists(out) and os.path.getsize(out) > 1000: continue
     os.makedirs(os.path.dirname(out), exist_ok=True)
     # originals are throttled hard; a large standard-size thumbnail of the same picture comes through (and is all the site needs)
-    cands = [u] if '/thumb/' in u else [f"{BASE}thumb/{u[len(BASE):]}/{w}px-{u.split('/').pop()}" for w in (3840, 1920, 1280, 960)] + [u]
+    cands = [u]   # (originals only as themselves: a smaller thumbnail in their place lost detail — the Milky Way photo went grainy)
     for tries in range(len(cands) + 2):
         src = cands[min(tries, len(cands) - 1)]
         r = subprocess.run(['curl', '-s', '-m', '120', '-A', UA, '-o', out, '-w', '%{http_code}', src], capture_output=True, text=True)
         code = r.stdout.strip()
-        if code == '200' and os.path.getsize(out) > 1000: break
+        if code == '200' and os.path.getsize(out) > 20000: break
         time.sleep(10)
     else:
         fail.append((code, u)); os.path.exists(out) and os.remove(out)
