@@ -163,6 +163,8 @@
   @media (max-width: 760px) {
     #gohome { font-size: 10.5px !important; letter-spacing: 0 !important; }
     #top { width: calc(100% - 32px); }
+    body.embed #top { width: calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
+    #orbpanel:not(.uas-folded) { top: 110px; left: 16px; right: 16px; width: auto; transform: none; }   /* below the tab rows */
     #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 52px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     #readout, #note { display: none; }
@@ -203,12 +205,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=bc8bccb8"></script>
-<script src="../shared/frame.js?v=bc8bccb8"></script>
-<script src="../shared/clock.js?v=bc8bccb8"></script>
-<script src="../shared/fold.js?v=bc8bccb8"></script>
-<script src="../shared/perf.js?v=bc8bccb8"></script>
-<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
+<script src="../shared/commons.js?v=bbcdf0b1"></script>
+<script src="../shared/frame.js?v=bbcdf0b1"></script>
+<script src="../shared/clock.js?v=bbcdf0b1"></script>
+<script src="../shared/fold.js?v=bbcdf0b1"></script>
+<script src="../shared/perf.js?v=bbcdf0b1"></script>
+<script src="../shared/galaxy-volume.js?v=bbcdf0b1"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4318,15 +4320,15 @@ setCollapsed(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: j
 // on a phone, each menu gets a × and folds to a small tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
-  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
+  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold], ...['t1panel', 'acpanel', 'qpanel', 'ppanel'].map(id => { const el = document.getElementById(id); return [el, () => el && el._fold]; })].filter(p => p[0]), was = new Map();   // the system side panels sit down here too
   const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
   const mo = new MutationObserver(() => { for (const [el] of P) { const o = isOpen(el); if (o && !was.get(el)) for (const [ot, f] of P) if (ot !== el && isOpen(ot) && f()) f().set(true); }
     for (const [el] of P) was.set(el, isOpen(el)); });
   for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
 }
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
-UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾' });   // on a phone the search panel starts put away too
-for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details' }); }
+UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too
+for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined }); }
 
 addEventListener('resize', resize);
 resize();
@@ -4334,7 +4336,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
+<script src="../music/music.js?v=bbcdf0b1" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

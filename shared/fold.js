@@ -36,14 +36,25 @@
       el.classList.toggle('uas-folded', !!f); if (opts.onToggle) opts.onToggle(!!f); };
     x.addEventListener('click', e => { e.stopPropagation(); set(true); });
     x.addEventListener('pointerdown', e => e.stopPropagation());
-    tab.addEventListener('click', e => { e.stopPropagation(); set(false); });
+    tab.addEventListener('click', e => { e.stopPropagation(); set(false); if (opts.group) opened(opts.group, it); });
     tab.addEventListener('pointerdown', e => e.stopPropagation());
     const it = { el, set, opts, folded: () => el.classList.contains('uas-folded'), relabel: () => { if (el.classList.contains('uas-folded')) tab.textContent = label() + ' ' + arrow; } };
-    items.push(it);
+    items.push(it); if (opts.group) join(opts.group, it);
     if (phone.matches && opts.startFolded !== false) set(true);
     return it;
   }
   // a tap on the map puts every open menu away
   function foldAll() { if (!phone.matches) return; for (const it of items) if (!it.opts.keep && !it.el.classList.contains('uas-folded')) it.set(true); }   // (opts.keep: only its own × folds it)
-  window.UAS_FOLD = { foldable, foldAll, phone };
+  // phones: panels in one group (e.g. 'top': the search/planets panel, the zodiac wheel, the Scale list, the tools) open one at a time,
+  // across the joined page and both maps — opening one by its tab puts the others away (they overlapped). Desktop: no change
+  const groups = {};
+  function join(g, m) { (groups[g] = groups[g] || []).push(m); }
+  function foldGroup(g, except) { for (const m of groups[g] || []) if (m !== except && !m.folded()) m.set(true); }
+  const kids = () => { const a = []; for (let i = 0; i < window.frames.length; i++) a.push(window.frames[i]); return a; };
+  const send = (w, d) => { try { w.postMessage(d, '*'); } catch (e) {} };
+  function opened(g, m) { if (!phone.matches) return; foldGroup(g, m); const d = { uasFoldOpen: g };
+    if (parent !== window) send(parent, d); for (const k of kids()) send(k, d); }
+  addEventListener('message', e => { const g = e.data && e.data.uasFoldOpen; if (!g || typeof g !== 'string' || !phone.matches) return; foldGroup(g);
+    const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, e.data); } });   // from one map: pass it on to the other
+  window.UAS_FOLD = { foldable, foldAll, phone, join, opened };
 })();

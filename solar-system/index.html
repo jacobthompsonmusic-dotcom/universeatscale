@@ -205,7 +205,11 @@
   #zw-cn { margin:8px 2px 0; padding-top:7px; border-top:1px solid var(--line); font-size:13.5px; color:#e9d9b0; text-align:center; }
   #zw-cn small { display:block; font-size:11px; color:rgba(232,226,212,0.6); margin-top:2px; }
   #zw-note { margin:6px 2px 0; font-size:11.5px; line-height:1.4; color:rgba(232,226,212,0.6); }
-  @media (max-width:760px) { #zodwheel { right:12px; width:min(78vw, 300px); } #zw-c { width:100%; height:auto; } body.embed #zodwheel { top:68px; right:12px; } }   /* joined page: below its Scale tab */
+  @media (max-width:760px) { #zodwheel { right:12px; width:min(78vw, 300px); } #zw-c { width:100%; height:auto; }
+    body.embed #zodwheel { top:64px; left:16px; right:auto; }
+    body.embed #zodwheel:not(.uas-folded) { top:110px; }   /* open: below the two-row sky bar */   /* joined page: a second row on the left, under the Planets tab (the right side holds the Scale and Tools tabs) */
+    body.embed.sky #info.uas-folded { top:112px; }   /* the sky: a folded card's tab steps down under the Zodiac tab */
+    body.embed.sky:has(#zodwheel:not(.uas-folded)) #info.uas-folded { display:none !important; } }
   #datepick label { display:flex; gap:6px; align-items:center; }
   #datepick input { background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:7px; color:var(--text); font:italic 14px "IM Fell English", Georgia, serif; padding:5px 7px; color-scheme:dark; }
   #scale { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); text-align:center; font-size:13.5px; color:var(--muted); pointer-events:none; z-index:1; font-variant-numeric:tabular-nums; text-shadow:0 1px 2px #000; }
@@ -219,6 +223,8 @@
   @media (min-width: 761px) { body.embed #info { right:var(--rr, 140px); } body.embed #controls { z-index:2; } }
   @media (max-width: 760px) {
     #top { width:calc(100% - 32px); }
+    body.embed #top { width:calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
+    body.embed.sky #skypanel { left:112px; right:104px; transform:none; max-width:none; }   /* the sky bar fits between the Planets and Scale tabs */
     #controls:not(.more) #p-all, #controls:not(.more) #p-top, #controls:not(.more) #p-edge, #controls:not(.more) #p-far, #controls:not(.more) #p-back { display:none; }
     #p-back { font-size:10px !important; letter-spacing:0 !important; }
     #p-more { display:block !important; font-size:20px !important; letter-spacing:0 !important; }
@@ -380,13 +386,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=bc8bccb8"></script>
-<script src="../shared/frame.js?v=bc8bccb8"></script>
-<script src="../shared/clock.js?v=bc8bccb8"></script>
-<script src="../shared/fold.js?v=bc8bccb8"></script>
-<script src="baked/manifest.js?v=bc8bccb8"></script>
-<script src="../shared/perf.js?v=bc8bccb8"></script>
-<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
+<script src="../shared/commons.js?v=bbcdf0b1"></script>
+<script src="../shared/frame.js?v=bbcdf0b1"></script>
+<script src="../shared/clock.js?v=bbcdf0b1"></script>
+<script src="../shared/fold.js?v=bbcdf0b1"></script>
+<script src="baked/manifest.js?v=bbcdf0b1"></script>
+<script src="../shared/perf.js?v=bbcdf0b1"></script>
+<script src="../shared/galaxy-volume.js?v=bbcdf0b1"></script>
 <script>
 (() => {
 'use strict';
@@ -3168,8 +3174,8 @@ function updateLabels() {
       { const hh = `<span class="arr" style="transform:rotate(${ang.toFixed(0)}deg)"><svg class="arrsvg" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 3.9h7.4V1.2L13.2 5 8.4 8.8V6.1H1z" fill="currentColor"/></svg></span>Sun`; if (o.el._h !== hh) { o.el._h = hh; o.el.innerHTML = hh; } }
       o.el.classList.add('edge'); o.el.style.display = 'block'; o.el._d = 'block';
       let lx = Math.min(W - 90, Math.max(8, ex - 30)), ly = Math.min(ey, H - 100);   // clear of the clock bar's band
-      for (const id of ['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel']) {
-        const pn = document.getElementById(id); if (!pn) continue; const r = pn.getBoundingClientRect(); if (!r.width) continue;
+      for (const r of [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()]) {   // + the joined page's Scale list and tools
+        if (!r.width && !(r.right > r.left)) continue;
         if (lx + 80 > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + 40 < W / 2) ? r.right + 10 : r.left - 90; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
       }
       o.el.style.transform = `translate(${lx}px, ${ly}px) translateY(-50%)`; o.onScreen = false; continue;
@@ -3648,7 +3654,7 @@ function drawChinese() {
   el.innerHTML = `Chinese zodiac: Year of the ${e} ${CN_ANIMALS[k]} <span lang="zh">${CN_GLYPH[k]}</span>` + (ny && nx ? `<small>${f(ny)} – ${f(nx - 86400000)}</small>` : '');
 }
 document.querySelectorAll('#zodwheel [data-zw]').forEach(b => b.onclick = () => { ZW.mode = b.dataset.zw; document.querySelectorAll('#zodwheel [data-zw]').forEach(x => x.classList.toggle('on', x === b)); drawZodiac(); });
-{ const zf = UAS_FOLD.foldable(document.getElementById('zodwheel'), { title: 'Zodiac', arrow: '▾' }); if (innerWidth > 760 && innerWidth < 1500) zf.set(true); }   // narrower windows: the wheel waits as a tab so it doesn't cover the sky
+{ const zf = UAS_FOLD.foldable(document.getElementById('zodwheel'), { title: 'Zodiac', arrow: '▾', group: 'top' }); if (innerWidth > 760 && innerWidth < 1500) zf.set(true); }   // narrower windows: the wheel waits as a tab so it doesn't cover the sky
 function skyWhere() {
   const lat = skyLatDeg(), lon = skyLonDeg(), P = SKY.place;
   document.getElementById('sky-where').textContent = `From ${Math.abs(+lat.toFixed(1))}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(+lon.toFixed(1))}° ${lon >= 0 ? 'E' : 'W'}` + (P ? (P.name ? ` (${P.name})` : '') : ' (your time zone)');
@@ -3936,7 +3942,7 @@ function skyPaint() {
   SUN.glare.visible = SUN.corona.visible = SKY.lifted || !behindSkyline(relOf(SUN));   // the glare is drawn over everything: hide it once the Sun has set
   if (constel) constel.visible = opts.constel && day < 0.55 && ob < 0.9;
   if (performance.now() - ZW.last > 150) { ZW.last = performance.now(); drawZodiac(); drawChinese();
-    const zr = document.getElementById('zodwheel').getBoundingClientRect(); document.getElementById('info').style.top = (zr.bottom + 10) + 'px'; }
+    const zr = document.getElementById('zodwheel').getBoundingClientRect(); document.getElementById('info').style.top = UAS_FOLD.phone.matches ? '' : (zr.bottom + 10) + 'px'; }   // phones: the card keeps its own spot
   // compass points round the horizon
   const W = innerWidth, H = innerHeight;
   skyDirs.forEach((el, i) => { const a = i * 45 * DEG, d = SKY.north.clone().multiplyScalar(Math.cos(a)).addScaledVector(SKY.east, Math.sin(a)).addScaledVector(SKY.up, 0.012);
@@ -3982,7 +3988,7 @@ const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.text
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
-var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾' });   // starts put away on a phone
+var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾', group: 'top' });   // starts put away on a phone
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
@@ -4423,7 +4429,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
+<script src="../music/music.js?v=bbcdf0b1" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

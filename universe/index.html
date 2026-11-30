@@ -328,7 +328,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !snapBox.hidden) sn
 const SKYV = { on: false };
 const toolsX = document.getElementById('toolsx'), toolsTab = document.getElementById('toolstab');
 const toolsFold = on => { document.body.classList.toggle('toolsfold', on); toolsTab.setAttribute('aria-expanded', !on); };
-toolsX.onclick = () => toolsFold(true); toolsTab.onclick = () => toolsFold(false);
+window.TOOLM = { set: f => toolsFold(f), folded: () => document.body.classList.contains('toolsfold') };   // phones: one top panel at a time (shared/fold.js group 'top')
+toolsX.onclick = () => toolsFold(true); toolsTab.onclick = () => { toolsFold(false); if (window.UAS_FOLD) UAS_FOLD.opened('top', TOOLM); };
 if (LAZY_MW) toolsFold(true);   // phones: the tools start put away behind their Tools ▾ tab
 const walkBtn = document.getElementById('walkbtn'), helpBtn = document.getElementById('helpbtn'), tourBtn = document.getElementById('tourbtn');
 helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-to card, any time (it lives on the home page)
@@ -337,7 +338,9 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
   // The soundtrack script still decides where the grid goes (its own spot for ♪, read from its style); the note itself is moved to the first cell
   if (r.width) { let hasHelp = false; try { hasHelp = !!top.UAS_HOWTO; } catch (e) {}
     const T = parseFloat(mu.style.top), Rr = parseFloat(mu.style.right), top0 = isFinite(T) ? T : r.top, R = isFinite(Rr) ? Rr : innerWidth - r.right, bh = r.height;
-    const lad = document.getElementById('ladder'), lw = lad && lad.offsetWidth > 60 && innerWidth > 760 ? lad.offsetWidth : 3 * bh + 12, gap = 6, cw = innerWidth <= 760 ? bh : (lw - 2 * gap) / 3;
+    const lad = document.getElementById('ladder'), ladOpen = lad && innerWidth > 760 && !lad.classList.contains('uas-folded') && lad.offsetWidth > 60;
+    if (ladOpen) follow.lw = lad.offsetWidth;   // the grid keeps the open list's width when the list is folded (the sky): folded, it was squeezed into the Scale tab's width and the buttons overlapped
+    const lw = ladOpen ? lad.offsetWidth : Math.max(follow.lw || 0, 3 * bh + 12), gap = 6, cw = innerWidth <= 760 ? bh : Math.max(bh, (lw - 2 * gap) / 3);
     const B = document.body.style; B.setProperty('--toolw', cw + 'px');
     const phoneCol = innerWidth <= 760;   // phones: the tools in one column down the side
     const at = (col, row) => phoneCol ? [top0 + (row * 3 + (2 - col)) * (bh + gap), R] : [top0 + row * (bh + gap), R + col * (cw + gap)];
@@ -513,7 +516,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'bc8bccb8';
+const UAS_V = 'bbcdf0b1';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -527,9 +530,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=bc8bccb8"></script>
-<script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=bc8bccb8" data-place="ladder" defer></script>
+<script src="../shared/fold.js?v=bbcdf0b1"></script>
+<script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
+<script src="../music/music.js?v=bbcdf0b1" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

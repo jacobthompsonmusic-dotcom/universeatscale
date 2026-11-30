@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
 (async () => {
   await new Promise(res => srv.listen(8123, res));
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const pg = await b.newPage({ viewport: { width: +(process.argv[6] || 1280), height: +(process.argv[7] || 800) } });
+  const pg = await b.newPage(Object.assign({ viewport: { width: +(process.argv[6] || 1280), height: +(process.argv[7] || 800) } }, process.env.MOBILE ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}));   // MOBILE=1: a touch phone
   const T3 = '/tmp/t/node_modules/three/';
   await pg.route('**/*', rt => { const u = rt.request().url();
     if (u.includes('three.min.js')) return rt.fulfill({ path: T3 + 'build/three.min.js', contentType: 'text/javascript' });
