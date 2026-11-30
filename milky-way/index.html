@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=efe00683"></script>
-<script src="../shared/clock.js?v=efe00683"></script>
-<script src="../shared/fold.js?v=efe00683"></script>
-<script src="../shared/perf.js?v=efe00683"></script>
-<script src="../shared/galaxy-volume.js?v=efe00683"></script>
+<script src="../shared/frame.js?v=5f76d1c9"></script>
+<script src="../shared/clock.js?v=5f76d1c9"></script>
+<script src="../shared/fold.js?v=5f76d1c9"></script>
+<script src="../shared/perf.js?v=5f76d1c9"></script>
+<script src="../shared/galaxy-volume.js?v=5f76d1c9"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2195,9 +2195,13 @@ function drawNebulae() {
     const [X, Y, , f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
     const px = e.w * view.s * f; if (px < 14) continue;
     const half = px * 0.75; if (X + half < 0 || X - half > Wd || Y + half < 0 || Y - half > Ht) continue;
-    const a = sstep(px, 14, 80) * (1 - sstep(px, 4 * Math.max(Wd, Ht), 14 * Math.max(Wd, Ht)));
+    let a = sstep(px, 14, 80) * (1 - sstep(px, 1.2 * Math.max(Wd, Ht), 3.5 * Math.max(Wd, Ht)));
     if (a < 0.01) continue;
     const cv = nebImg(o.name); if (!cv) continue;
+    // a photo blown up well past its own resolution turns into a blurry colour wash over everything behind it (the nearby clouds,
+    // like Rho Ophiuchi, from among the nearest stars): it fades as it outgrows its pixels, and is kept a touch fainter up close
+    a *= (1 - sstep(px / (cv.width * dpr), 1.4, 3.2)) * (1 - 0.25 * sstep(px, 0.6 * Math.max(Wd, Ht), 1.2 * Math.max(Wd, Ht)));
+    if (a < 0.01) continue;
     const h = px * cv.height / cv.width; ctx.globalAlpha = 0.92 * a; ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
   }
   ctx.restore();
@@ -4004,7 +4008,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=efe00683" data-place="info" defer></script>
+<script src="../music/music.js?v=5f76d1c9" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
