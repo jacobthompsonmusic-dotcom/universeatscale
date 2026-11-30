@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=4aea8f8d"></script>
-<script src="../shared/clock.js?v=4aea8f8d"></script>
-<script src="../shared/fold.js?v=4aea8f8d"></script>
-<script src="../shared/perf.js?v=4aea8f8d"></script>
-<script src="../shared/galaxy-volume.js?v=4aea8f8d"></script>
+<script src="../shared/frame.js?v=d4467c0b"></script>
+<script src="../shared/clock.js?v=d4467c0b"></script>
+<script src="../shared/fold.js?v=d4467c0b"></script>
+<script src="../shared/perf.js?v=d4467c0b"></script>
+<script src="../shared/galaxy-volume.js?v=d4467c0b"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2982,8 +2982,11 @@ function acenIn() {
   return (1 - sstep(d, 1.6 * R, 3.2 * R)) * (1 - sstep(Math.log(span), Math.log(2.2 * R), Math.log(6 * R)));
 }
 function drawAcen() {
-  const S = ACEN.sys, [X0, Y0, , f0] = proj(S.x, S.y, S.z); if (!isFinite(X0)) { ACEN.show = 0; return 0; }
-  const Rpx = ACEN.R * view.s * f0, M = Math.min(Wd, Ht);
+  const S = ACEN.sys; let [X0, Y0, , f0] = proj(S.x, S.y, S.z), Rpx;
+  if (!isFinite(X0)) {   // right down at one of the suns, the system's centre (au away) can be behind the camera: go by the suns themselves
+    if (!ACEN.pos.A || !['A', 'B', 'P'].some(k => isFinite(proj(...ACEN.pos[k])[0]))) { ACEN.show = 0; return 0; }
+    f0 = 1; Rpx = 1e9; } else Rpx = ACEN.R * view.s * f0;
+  const M = Math.min(Wd, Ht);
   const A = sstep(Rpx, 14, 70); ACEN.show = A; if (A <= 0) return 0;
   const Pz = ACEN.pos, yr = ACEN.yr, lab = opts.labels;
   const P = q => proj(q[0], q[1], q[2]);
@@ -4181,7 +4184,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=4aea8f8d" data-place="info" defer></script>
+<script src="../music/music.js?v=d4467c0b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
