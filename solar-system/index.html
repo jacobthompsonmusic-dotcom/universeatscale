@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=66460169"></script>
-<script src="../shared/clock.js?v=66460169"></script>
-<script src="../shared/fold.js?v=66460169"></script>
-<script src="baked/manifest.js?v=66460169"></script>
-<script src="../shared/perf.js?v=66460169"></script>
-<script src="../shared/galaxy-volume.js?v=66460169"></script>
+<script src="../shared/frame.js?v=dc1df0e0"></script>
+<script src="../shared/clock.js?v=dc1df0e0"></script>
+<script src="../shared/fold.js?v=dc1df0e0"></script>
+<script src="baked/manifest.js?v=dc1df0e0"></script>
+<script src="../shared/perf.js?v=dc1df0e0"></script>
+<script src="../shared/galaxy-volume.js?v=dc1df0e0"></script>
 <script>
 (() => {
 'use strict';
@@ -3006,7 +3006,8 @@ function updateLabels() {
     o.ax = (v.x + 1) / 2 * W; o.ay = (1 - v.y) / 2 * H; o.px = radiusOf(o) / dist * pxs; o.ndc = v; o.dist = dist;
     o.onScreen = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !(occ && o !== fg && o.kind === 'moon' && o.parent === fg && hiddenBy(p, occ, fg.R));
     o.belowH = SKY.on && !SKY.lifted && (o === EARTH || behindSkyline(p)); if (o.belowH) o.onScreen = false;
-    if (o.kind === 'moon') { const par = o.parent; if (Math.hypot(o.ax - par.ax, o.ay - par.ay) < 12 + par.px) o.onScreen = false; }
+    if (o.kind === 'moon') { const par = o.parent; if (Math.hypot(o.ax - par.ax, o.ay - par.ay) < 12 + par.px) o.onScreen = false;
+      if (SKY.on && !SKY.lifted && o.name !== 'Moon' && !SKYMOON.V[o.name]) o.onScreen = false; }   // from the ground only the moons you could really see get a name
     else if (o.isPlanet && o !== selected && SUN.dist > 60 * AUS && Math.hypot(o.ax - SUN.ax, o.ay - SUN.ay) < 18) o.onScreen = false; // from far out the planets melt into the Sun
   }
   // nothing shows through a nearer planet, moon or the Sun: a name or dot behind a body's disc is hidden
@@ -4212,7 +4213,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=66460169" data-place="info" defer></script>
+<script src="../music/music.js?v=dc1df0e0" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
