@@ -357,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=7d5f7332"></script>
-<script src="../shared/clock.js?v=7d5f7332"></script>
-<script src="../shared/fold.js?v=7d5f7332"></script>
-<script src="baked/manifest.js?v=7d5f7332"></script>
-<script src="../shared/perf.js?v=7d5f7332"></script>
-<script src="../shared/galaxy-volume.js?v=7d5f7332"></script>
+<script src="../shared/frame.js?v=2ea7001d"></script>
+<script src="../shared/clock.js?v=2ea7001d"></script>
+<script src="../shared/fold.js?v=2ea7001d"></script>
+<script src="baked/manifest.js?v=2ea7001d"></script>
+<script src="../shared/perf.js?v=2ea7001d"></script>
+<script src="../shared/galaxy-volume.js?v=2ea7001d"></script>
 <script>
 (() => {
 'use strict';
@@ -1167,7 +1167,8 @@ function updateMWV() {
   const lit = SKY.on && SKY.day >= 0.55;   // standing on Earth in daylight: no Milky Way
   // the photograph instead of the model: on the ground, and on desktop everywhere in the Solar System too, drawn straight to the
   // screen at full resolution (the model goes through a smaller, softened picture) — in space a little quieter, matching the galaxy map
-  const ground = SKY.on && !SKY.lifted, photo = SKYPHOTO.ready && opts.milky && (ground || !LITE);
+  const ground = SKY.on && !SKY.lifted, photo = SKYPHOTO.ready && opts.milky && opts.bgstars && (ground || !LITE);   // (the photograph is full of stars: with Stars off, the starless model glow stands in)
+  if (MWV.mat && SKYPHOTO.ready) { const mix = opts.bgstars ? 1 : 0; if (MWV.mat.uniforms.uSkyMix.value !== mix) { MWV.mat.uniforms.uSkyMix.value = mix; MWV.key = ''; } }
   SKYPHOTO.mesh.visible = photo && !lit;
   if (SKYPHOTO.mesh.visible) { const u = SKYPHOTO.mesh.material.uniforms;
     u.gnd.value = ground ? 1 : 0; u.bp.value = ground ? 0.035 : 0.065; u.gam.value = ground ? 1.15 : 1.35; u.gain.value = ground ? 1.05 : 0.6;
@@ -1989,10 +1990,34 @@ function buildGiant(key) {
   g.root = new THREE.Group(); space.add(g.root); g.eq = new THREE.Group(); g.root.add(g.eq);
   g.planet = new THREE.Mesh(SPH(cf.R, 160, 96), new THREE.MeshStandardMaterial({ map: ({ saturn: saturnTexture, jupiter: jupiterTexture, uranus: uranusTexture, neptune: neptuneTexture })[key](), roughness: 1, metalness: 0 }));
   g.planet.scale.y = cf.Rp / cf.R; g.planet.castShadow = true; g.planet.receiveShadow = true; g.eq.add(g.planet);
-  if (key === 'saturn') {   // as Cassini saw it: the disc darkens toward its edge (the haze above the clouds), instead of a flat, bright ball
-    g.planet.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
-      { float mu = clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0); gl_FragColor.rgb *= mix(0.62, 1.0, pow(mu, 0.45)); }`); };
-    g.planet.material.customProgramCacheKey = () => 'saturn-limb'; }
+  if (key === 'saturn') {   // as Cassini saw it: a soft terminator, fine banding, the disc darkening toward its edge (haze above the clouds),
+    // the rings' real, see-through shadow (worked out per pixel from the ring's own density, so the Cassini Division lets sunlight through
+    // and the thin C ring barely shades) and a faint glow on the night side from sunlight bounced off the rings
+    const RU = g.ringU = { uSunL: { value: new THREE.Vector3(0, 1, 0) }, uR0: { value: 0 }, uR1: { value: 1 }, uRingTex: { value: null }, uRingOn: { value: 0 } };
+    g.planet.material.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, RU);
+      sh.vertexShader = 'varying vec3 vLocal;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vLocal = position;');
+      let fs = 'uniform vec3 uSunL; uniform float uR0; uniform float uR1; uniform sampler2D uRingTex; uniform float uRingOn; varying vec3 vLocal;\n' + sh.fragmentShader;
+      fs = fs.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometry.normal, directLight.direction ) );',
+        'float dotNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.10 ) / 1.10 );'));   // the deep atmosphere softens the terminator
+      fs = fs.replace('#include <map_fragment>', `#include <map_fragment>
+        { float y = vUv.y * 1800.0 + 0.6 * sin(vUv.x * 40.0 + vUv.y * 30.0); float i0 = floor(y), f = fract(y); f = f * f * (3.0 - 2.0 * f);
+          float h0 = fract(sin(i0 * 12.9898) * 43758.5453), h1 = fract(sin((i0 + 1.0) * 12.9898) * 43758.5453);
+          float y2 = vUv.y * 260.0; float j0 = floor(y2), g = fract(y2); g = g * g * (3.0 - 2.0 * g);
+          float k0 = fract(sin(j0 * 78.233) * 43758.5453), k1 = fract(sin((j0 + 1.0) * 78.233) * 43758.5453);
+          diffuseColor.rgb *= 1.0 + 0.045 * (mix(h0, h1, f) - 0.5) + 0.07 * (mix(k0, k1, g) - 0.5); }`);   // fine cloud bands under the map's broad ones
+      fs = fs.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { float sh = 1.0;
+        if (uRingOn > 0.5 && abs(uSunL.y) > 1e-4) { float t = -vLocal.y / uSunL.y; if (t > 0.0) { vec3 q = vLocal + t * uSunL; float u = (length(q.xz) - uR0) / (uR1 - uR0);
+          if (u > 0.0 && u < 1.0) sh = 1.0 - 0.93 * texture2D(uRingTex, vec2(u, 0.5)).a; } }
+        float mu = clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0);
+        gl_FragColor.rgb *= sh * mix(0.62, 1.0, pow(mu, 0.45)); }
+#if NUM_DIR_LIGHTS > 0
+      { float ns = dot(normalize(vNormal), directionalLights[0].direction); gl_FragColor.rgb += diffuseColor.rgb * vec3(1.0, 0.93, 0.8) * 0.035 * (1.0 - smoothstep(-0.25, 0.05, ns)); }
+#endif
+`);
+      sh.fragmentShader = fs; };
+    g.planet.material.customProgramCacheKey = () => 'saturn-v2'; }
   const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
   g.faint = new THREE.Group(); g.eq.add(g.faint);
   const denseList = sys.dense.length ? sys.dense : cf.lineDense;
@@ -2001,6 +2026,7 @@ function buildGiant(key) {
     g.rings = radialRing(D0 * U, D1 * U, new THREE.MeshLambertMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     g.rings.receiveShadow = true; g.rings.castShadow = true; g.rings.renderOrder = 1;
     if (key === 'saturn') g.rings.material.color.setHex(0xa8a091);   // the rings' ice, lit as brightly as the disc: toned so neither burns out to white
+    if (g.ringU) { g.ringU.uR0.value = D0 * U; g.ringU.uR1.value = D1 * U; g.ringU.uRingTex.value = t; g.ringU.uRingOn.value = 1; g.rings.castShadow = false; }   // the ring's shadow on the globe is drawn by the globe itself (see above)
     g.rings.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.35, side: THREE.DoubleSide });
     g.eq.add(g.rings);
   }
@@ -2211,6 +2237,7 @@ function setHelix(on) {
   const setSlow = i => { HX.slow = HX.steps[i]; sl.value = i; helixText(); };
   sl.oninput = () => setSlow(+sl.value);
   document.getElementById('hx-true').onclick = () => setSlow(HX.slow === 1 ? 3 : 0); }
+const _rsv = new THREE.Vector3(), _rsm = new THREE.Matrix4();
 function updateWorld() {
   const T = T_of(simMs);
   for (const b of PLANETS) { if (DWARF_ORB[b.key]) helioDwarf(b.key, simMs, b.abs); else helio(b.key, T, b.abs); b.root.position.copy(b.abs); b.sunDir.copy(b.abs).negate().normalize(); if (b.place) b.place(); if (ORB_DAYS[b.key]) retrace(b);
@@ -2222,6 +2249,9 @@ function updateWorld() {
     g.planet.rotation.y = (g.cf.cw ? -1 : 1) * (simMs / 1000) / (g.cf.dayH * 3600) * TAU;
     if (g.arcs) g.arcs.rotation.y = (simMs / 86400000) / g.arcs.userData.P * TAU;
     placeMoons(g);
+    if (g.ringU && g.rings) {   // the Sun's direction in the globe's own frame, for the ring shadow
+      g.planet.updateWorldMatrix(true, false); _rsv.copy(g.sunDir); if (deep.t > 0) _rsv.applyQuaternion(scene.quaternion);
+      g.ringU.uSunL.value.copy(_rsv).transformDirection(_rsm.copy(g.planet.matrixWorld).invert()); g.ringU.uRingTex.value = g.rings.material.map || g.ringU.uRingTex.value; }
   }
   for (const P of PROBES) { const q = probeAU(P, simMs); P.au = q; if (!q) continue;   // the spacecraft coast on (and keep their dish on home)
     P.abs.set(q[0] * AUS, q[2] * AUS, -q[1] * AUS); P.sunDir.copy(P.abs).negate().normalize();
@@ -4261,7 +4291,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=7d5f7332" data-place="info" defer></script>
+<script src="../music/music.js?v=2ea7001d" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
