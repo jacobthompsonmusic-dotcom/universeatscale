@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=76893cef"></script>
-<script src="../shared/clock.js?v=76893cef"></script>
-<script src="../shared/fold.js?v=76893cef"></script>
-<script src="baked/manifest.js?v=76893cef"></script>
-<script src="../shared/perf.js?v=76893cef"></script>
-<script src="../shared/galaxy-volume.js?v=76893cef"></script>
+<script src="../shared/frame.js?v=89c24e7b"></script>
+<script src="../shared/clock.js?v=89c24e7b"></script>
+<script src="../shared/fold.js?v=89c24e7b"></script>
+<script src="baked/manifest.js?v=89c24e7b"></script>
+<script src="../shared/perf.js?v=89c24e7b"></script>
+<script src="../shared/galaxy-volume.js?v=89c24e7b"></script>
 <script>
 (() => {
 'use strict';
@@ -4129,6 +4129,23 @@ function warmTextures() {
   for (const t of list) { gpuUp(t); texWarm.seen.add(t); if (performance.now() - t0 > 30) break; }   // at most ~30 ms of uploading per go
 }
 if (!LITE) setInterval(warmTextures, 700);
+// and draw Earth, the Moon and the giants once, close up, into a single corner pixel (scissored, so nothing shows): the graphics driver
+// finishes building their shaders now rather than on the first real close look (a ~0.8 s stall diving into Earth from the galaxy map)
+let warmedViews = false;
+function warmViews() {
+  if (warmedViews || LITE || FREED || SKY.on) return; warmedViews = true;
+  try {
+    const keepP = camera.position.clone(), keepQ = camera.quaternion.clone(), keepN = camera.near, wp = new THREE.Vector3(), off = new THREE.Vector3();
+    const db = renderer.getDrawingBufferSize(new THREE.Vector2());
+    renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+    for (const key of ['earth', 'moon', 'jupiter', 'saturn', 'mars']) { const b = byKey(key); if (!b || !b.mesh) continue;
+      b.mesh.getWorldPosition(wp); const R = radiusOf(b); camera.position.copy(wp).add(off.set(0, R * 0.4, R * 4)); camera.lookAt(wp);
+      camera.near = Math.max(1e-6, R * 0.05); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); renderer.render(scene, camera); }
+    renderer.setScissorTest(false); renderer.setScissor(0, 0, db.x, db.y);
+    camera.position.copy(keepP); camera.quaternion.copy(keepQ); camera.near = keepN; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); bumpIdle();
+  } catch (e) { try { renderer.setScissorTest(false); } catch (e2) {} }
+}
+setTimeout(() => whenQuiet(warmViews), 6000);
 function precompile() {
   const hid = []; for (const sc of [scene, skyScene, MWV.scene]) sc.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });
   try { renderer.compile(scene, camera); renderer.compile(skyScene, skyCam); if (!LITE) renderer.compile(MWV.scene, skyCam); } catch (e) {}
@@ -4161,7 +4178,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=76893cef" data-place="info" defer></script>
+<script src="../music/music.js?v=89c24e7b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
