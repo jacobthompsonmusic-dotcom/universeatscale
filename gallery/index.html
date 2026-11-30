@@ -105,7 +105,19 @@
   <h1>The <em>gallery</em></h1>
   <p class="lede">Pictures taken inside Universe at Scale with its camera button — every planet, star and galaxy in them is where the measurements put it. Tap one to see it large.</p>
 
-  <div id="grid" role="list"></div>
+  <div id="grid"></div>
+<script src="photos.js"></script>
+<script>/* the pictures go in as the page is read, so nothing below them jumps when they arrive */
+(() => { const P = window.UAS_GALLERY || [], grid = document.getElementById('grid');
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  if (!P.length) grid.innerHTML = '<p class="empty">The first pictures are on their way.</p>';
+  P.forEach((p, i) => {
+    const f = document.createElement('figure'); f.className = 'shot'; f.tabIndex = 0; 
+    f.innerHTML = `<img src="shots/${esc(p.thumb || p.src)}" width="${p.w}" height="${p.h}" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" alt="${esc(p.title)}"><figcaption><b>${esc(p.title)}</b><span>${esc(p.by || 'Universe at Scale')}</span></figcaption>`;
+    grid.appendChild(f);
+  });
+})();
+</script>
 
   <section class="share" aria-labelledby="share-h">
     <h2 id="share-h">Share yours</h2>
@@ -129,7 +141,6 @@
   <button class="next" type="button" aria-label="Next picture">›</button>
 </div>
 
-<script src="photos.js"></script>
 <script>
 (() => {
   // the submission form (Google Form with a file upload, answers land in Jacob's Drive; he approves each one)
@@ -139,13 +150,7 @@
 
   const P = window.UAS_GALLERY || [], grid = document.getElementById('grid');
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  if (!P.length) grid.innerHTML = '<p class="empty">The first pictures are on their way.</p>';
-  P.forEach((p, i) => {
-    const f = document.createElement('figure'); f.className = 'shot'; f.tabIndex = 0; f.setAttribute('role', 'listitem');
-    f.innerHTML = `<img src="shots/${esc(p.thumb || p.src)}" width="${p.w}" height="${p.h}" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" alt="${esc(p.title)}"><figcaption><b>${esc(p.title)}</b><span>${esc(p.by || 'Universe at Scale')}</span></figcaption>`;
-    f.onclick = () => open(i); f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } };
-    grid.appendChild(f);
-  });
+  grid.querySelectorAll('.shot').forEach((f, i) => { f.onclick = () => open(i); f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } }; });
 
   const lb = document.getElementById('lb'), im = lb.querySelector('img'), cap = lb.querySelector('p'); let cur = 0, back = null;
   function show(i) { cur = (i + P.length) % P.length; const p = P[cur]; im.src = 'shots/' + p.src; im.alt = p.title;
