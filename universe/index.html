@@ -322,9 +322,10 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
   // The soundtrack script still decides where the grid goes (its own spot for ♪, read from its style); the note itself is moved to the first cell
   if (r.width) { let hasHelp = false; try { hasHelp = !!top.UAS_HOWTO; } catch (e) {}
     const T = parseFloat(mu.style.top), Rr = parseFloat(mu.style.right), top0 = isFinite(T) ? T : r.top, R = isFinite(Rr) ? Rr : innerWidth - r.right, bh = r.height;
-    const lad = document.getElementById('ladder'), lw = lad && lad.offsetWidth > 60 && innerWidth > 760 ? lad.offsetWidth : 3 * bh + 12, gap = 6, cw = (lw - 2 * gap) / 3;
+    const lad = document.getElementById('ladder'), lw = lad && lad.offsetWidth > 60 && innerWidth > 760 ? lad.offsetWidth : 3 * bh + 12, gap = 6, cw = innerWidth <= 760 ? bh : (lw - 2 * gap) / 3;
     const B = document.body.style; B.setProperty('--toolw', cw + 'px');
-    const at = (col, row) => [top0 + row * (bh + gap), R + col * (cw + gap)];
+    const phoneCol = innerWidth <= 760;   // phones: the tools in one column down the side
+    const at = (col, row) => phoneCol ? [top0 + (row * 3 + (2 - col)) * (bh + gap), R] : [top0 + row * (bh + gap), R + col * (cw + gap)];
     const put = (el, col, row) => { const [t, rr] = at(col, row); el.style.top = t + 'px'; el.style.height = bh + 'px'; el.style.width = cw + 'px'; el.style.right = rr + 'px'; el.hidden = false; };
     { const [t, rr] = at(2, 0); B.setProperty('--mut', t + 'px'); B.setProperty('--mur', rr + 'px'); document.body.classList.add('toolgrid'); }
     put(snapBtn, 1, 0); put(walkBtn, 0, 0); put(tourBtn, 2, 1);
@@ -497,7 +498,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'f5f8ed2a';
+const UAS_V = '34156fed';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -507,9 +508,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=f5f8ed2a"></script>
+<script src="../shared/fold.js?v=34156fed"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=f5f8ed2a" data-place="ladder" defer></script>
+<script src="../music/music.js?v=34156fed" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
