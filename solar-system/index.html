@@ -367,12 +367,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=ed99e29f"></script>
-<script src="../shared/clock.js?v=ed99e29f"></script>
-<script src="../shared/fold.js?v=ed99e29f"></script>
-<script src="baked/manifest.js?v=ed99e29f"></script>
-<script src="../shared/perf.js?v=ed99e29f"></script>
-<script src="../shared/galaxy-volume.js?v=ed99e29f"></script>
+<script src="../shared/frame.js?v=69d0d7eb"></script>
+<script src="../shared/clock.js?v=69d0d7eb"></script>
+<script src="../shared/fold.js?v=69d0d7eb"></script>
+<script src="baked/manifest.js?v=69d0d7eb"></script>
+<script src="../shared/perf.js?v=69d0d7eb"></script>
+<script src="../shared/galaxy-volume.js?v=69d0d7eb"></script>
 <script>
 (() => {
 'use strict';
@@ -3366,6 +3366,11 @@ const skyGround = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE
       float tx = (a / 6.2831853 + 0.5) * profN - 0.5, t0 = floor(tx);
       vec4 q0 = texture2D(profF, vec2((t0 + 0.5) / profN, 0.5)), q1 = texture2D(profF, vec2((t0 + 1.5) / profN, 0.5));
       float top = mix(q0.r * 255.0 * 256.0 + q0.g * 255.0, q1.r * 255.0 * 256.0 + q1.g * 255.0, tx - t0) / 65535.0 * 0.06;
+      // foliage: clumps of leaves and needles at three sizes (each fades out before it's small enough to flicker), which break up the
+      // crowns' outline into ragged tufts with sky showing through near the top, and shade the wood inside into lit clumps and dark gaps
+      vec2 fq = vec2(a, h) * 900.0; float w1 = clamp(1.1e-3 / (3.0 * pix), 0.0, 1.0), w2 = clamp(4.0e-4 / (3.0 * pix), 0.0, 1.0), w3 = clamp(1.6e-4 / (3.0 * pix), 0.0, 1.0);
+      float fol = 0.5 + w1 * 0.5 * (vn(fq) - 0.5) + w2 * 0.32 * (vn(fq * 2.7 + 3.1) - 0.5) + w3 * 0.22 * (vn(fq * 6.9 + 8.7) - 0.5);
+      top += (fol - 0.5) * 0.0016 * step(pr.g * 0.06 + 0.0006, top);   // (trees only: the bare hill line stays smooth)
       float edge = clamp((top - h) / pix + 0.5, 0.0, 1.0);   // a soft, antialiased edge against the sky
       if (edge <= 0.0) discard;
       float sunH = dot(sun, up); vec3 sf = sun - up * sunH; float sfl = length(sf);
@@ -3385,9 +3390,13 @@ const skyGround = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE
         alb = mix(alb, vec3(0.38, 0.44, 0.56), snow * 0.24);                            // snow on the branches, blue in the shade
         float crown = smoothstep(top - 0.0035, top, h) * tree;
         float yy = clamp((h - hills) / max(top - hills, 1e-4), 0.0, 1.0);
-        alb *= mix(0.8, 1.06, smoothstep(0.0, 1.0, yy) * tree + (1.0 - tree) * 0.3);   // shadier low in the wood, lighter in the crowns   // sunlit crowns, and a bright rim when the Sun is behind them
+        alb *= mix(0.8, 1.06, smoothstep(0.0, 1.0, yy) * tree + (1.0 - tree) * 0.3);   // shadier low in the wood, lighter in the crowns
+        float clumpL = smoothstep(0.32, 0.72, fol);                                     // a clump catching the light, or the dark between clumps
+        alb *= mix(1.0, mix(0.45, 1.3, clumpL), tree * (0.55 + 0.45 * yy));
+        alb *= 0.82 + 0.36 * vn(vec2(a * 260.0, 3.0));                                  // tree to tree, a little lighter or darker   // sunlit crowns, and a bright rim when the Sun is behind them
         c = 1.8 * alb * (amb + sunCol * lightK * (0.35 + 0.45 * (1.0 - toSun)) * (0.7 + 0.6 * crown));
         c += sunCol * lightK * crown * pow(toSun, 4.0) * 0.07;
+        c += sunCol * lightK * tree * clumpL * smoothstep(0.55, 1.0, fol) * (0.25 + 0.75 * (1.0 - toSun)) * 0.045;   // sun glancing off the tops of the clumps
         c = mix(c, air, 0.14 + 0.16 * hz);
       } else {
         float D = 1.7 / max(-h, 0.0012); vec2 dir = vec2(sin(a), cos(a)), P = dir * D;   // metres out over the ground (east, north)
@@ -4375,7 +4384,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=ed99e29f" data-place="info" defer></script>
+<script src="../music/music.js?v=69d0d7eb" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
