@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=b20e6b99"></script>
-<script src="../shared/clock.js?v=b20e6b99"></script>
-<script src="../shared/fold.js?v=b20e6b99"></script>
-<script src="baked/manifest.js?v=b20e6b99"></script>
-<script src="../shared/perf.js?v=b20e6b99"></script>
-<script src="../shared/galaxy-volume.js?v=b20e6b99"></script>
+<script src="../shared/frame.js?v=66460169"></script>
+<script src="../shared/clock.js?v=66460169"></script>
+<script src="../shared/fold.js?v=66460169"></script>
+<script src="baked/manifest.js?v=66460169"></script>
+<script src="../shared/perf.js?v=66460169"></script>
+<script src="../shared/galaxy-volume.js?v=66460169"></script>
 <script>
 (() => {
 'use strict';
@@ -2461,8 +2461,8 @@ function holdZoom(btn, step) {
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
-holdZoom(document.getElementById('zin'), dt => { if (SKY.on) skyZoom(Math.pow(0.7, dt / 450)); else dolly(Math.pow(0.6, dt / 500)); bumpIdle(); });
-holdZoom(document.getElementById('zout'), dt => { if (SKY.on) skyZoom(Math.pow(1 / 0.7, dt / 450)); else dolly(Math.pow(1.7, dt / 500)); bumpIdle(); });
+holdZoom(document.getElementById('zin'), dt => { if (SKY.on) skyZoom(Math.pow(0.7, dt / 800)); else dolly(Math.pow(0.6, dt / 900)); bumpIdle(); });
+holdZoom(document.getElementById('zout'), dt => { if (SKY.on) skyZoom(Math.pow(1 / 0.7, dt / 800)); else dolly(Math.pow(1.7, dt / 900)); bumpIdle(); });
 // the opening view (and ALL): the whole Solar System, with the bright heart of the Milky Way — Sagittarius, its dust lanes and star
 // clouds — rising behind it on the right. The camera looks 12° to the left of the galactic centre and 14° down onto the planets' plane.
 function openDir() {
@@ -4212,7 +4212,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=b20e6b99" data-place="info" defer></script>
+<script src="../music/music.js?v=66460169" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
