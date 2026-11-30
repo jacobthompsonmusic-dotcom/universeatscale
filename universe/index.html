@@ -135,6 +135,7 @@
   #tourdone button { border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; font: italic 17px/1 "IM Fell English", Georgia, serif; background: rgba(12,13,20,0.82); color: #e9ecf5; border: 1px solid rgba(255,255,255,0.16); }
   #tourdone button.main { background: #f0b56a; color: #16110a; border-color: #f0b56a; }
   @media (prefers-reduced-motion: reduce) { #tourfade, #tourcap { transition-duration: .2s; } }
+  @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -328,6 +329,7 @@ const SKYV = { on: false };
 const toolsX = document.getElementById('toolsx'), toolsTab = document.getElementById('toolstab');
 const toolsFold = on => { document.body.classList.toggle('toolsfold', on); toolsTab.setAttribute('aria-expanded', !on); };
 toolsX.onclick = () => toolsFold(true); toolsTab.onclick = () => toolsFold(false);
+if (LAZY_MW) toolsFold(true);   // phones: the tools start put away behind their Tools ▾ tab
 const walkBtn = document.getElementById('walkbtn'), helpBtn = document.getElementById('helpbtn'), tourBtn = document.getElementById('tourbtn');
 helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-to card, any time (it lives on the home page)
 (function follow() { const mu = document.querySelector('.uas-mu-btn'); if (mu && !document.body.classList.contains('walk')) { const r = mu.getBoundingClientRect();
@@ -511,7 +513,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'df152e18';
+const UAS_V = '2797a5e7';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -525,9 +527,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=df152e18"></script>
+<script src="../shared/fold.js?v=2797a5e7"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=df152e18" data-place="ladder" defer></script>
+<script src="../music/music.js?v=2797a5e7" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

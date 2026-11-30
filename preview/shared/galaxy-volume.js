@@ -17,6 +17,7 @@ uniform sampler2D uGal;
 #endif
 uniform vec3 uCam, uRight, uUp, uFwd;
 uniform vec2 uRes;
+uniform vec2 uCtr;   // where the view's centre sits, in pixels from the canvas middle (moved aside while an info card covers the middle); 0 if unset
 uniform float uTanH, uOrtho, uHalfH, uExpo, uAlpha, uGam;
 // Near home the band is the photograph: ESO/S. Brunier's all-sky panorama (galactic coordinates, l = 0 at the centre, l growing to the
 // left). Each page passes uSkyMix: 1 from the Solar System out to a few hundred light-years (where the view from Earth still holds),
@@ -46,7 +47,7 @@ vec2 cyl(vec3 ro, vec3 rd) {
   float s = sqrt(D); return vec2((-B - s) / A, (-B + s) / A);
 }
 void main() {
-  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * uRes.y);
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes - uCtr) / (0.5 * uRes.y);
   vec3 ro, rd;
   // uCam is where the rays start: a plane just in front of the galaxy, worked out on the page in double precision. Far-off cameras
   // (millions of ly) would otherwise lose the precision of 32-bit floats and break the volume up into streaks.

@@ -201,12 +201,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=df152e18"></script>
-<script src="../shared/frame.js?v=df152e18"></script>
-<script src="../shared/clock.js?v=df152e18"></script>
-<script src="../shared/fold.js?v=df152e18"></script>
-<script src="../shared/perf.js?v=df152e18"></script>
-<script src="../shared/galaxy-volume.js?v=df152e18"></script>
+<script src="../shared/commons.js?v=2797a5e7"></script>
+<script src="../shared/frame.js?v=2797a5e7"></script>
+<script src="../shared/clock.js?v=2797a5e7"></script>
+<script src="../shared/fold.js?v=2797a5e7"></script>
+<script src="../shared/perf.js?v=2797a5e7"></script>
+<script src="../shared/galaxy-volume.js?v=2797a5e7"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1319,7 +1319,7 @@ function planeHit(X, Y, zp) {
 // smoothness: shared/perf.js steps the drawing down on slower machines — the 2D canvas's pixel density first, then the
 // volume's resolution — and back up when there's headroom
 const MWQ = { dpr: [2, 1.5, 1.25, 1], vol: [1, 1, 0.75, 0.55], blur: [1, 1, 0, 0] };
-MWQ.g = window.UAS_PERF.governor('mw2', 4, [0, 1, 3][window.UAS_PERF.tier],   // phones start at 1.5× (still crisp on their screens; 2× was more pixels than they could fill smoothly)
+MWQ.g = window.UAS_PERF.governor('mw2', 4, [0, 2, 3][window.UAS_PERF.tier],   // phones start at 1.25× (still sharp on their screens; 1.5× and up was more than they could fill smoothly)
   l => { MWQ.level = l; if (!Wd) return; if (Math.min(window.devicePixelRatio || 1, MWQ.dpr[l]) !== dpr) resize(); else draw(); },
   window.UAS_PERF.tier > 0 ? { slow: 45, fast: 36 } : null);   // phones run at a capped 30 fps
 function resize() {
@@ -2179,7 +2179,7 @@ function drawField() {
     } else {   // a point of light: a near-white core with its colour in the glow round it, added like light
       ctx.globalAlpha = al;
       if (r < 0.9) { ctx.fillStyle = fcolW[i]; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r); }
-      else { const R = r * 5.6; ctx.drawImage(starSprite(fkey[i]), X - R, Y - R, 2 * R, 2 * R); }
+      else { const R = r * (LITE ? 3.8 : 5.6); ctx.drawImage(starSprite(fkey[i]), X - R, Y - R, 2 * R, 2 * R); }
       if (r >= 1 && TW.on && (i * 2654435761 >>> 0) % 3 === 0 && TW.pts.length < 1200) TW.pts.push(X, Y, r, al, i);   // a third of the brighter stars twinkle
     }
     fieldPts.push(i, X, Y);
@@ -4262,6 +4262,7 @@ function legendState() { for (const r of document.querySelectorAll('#legend-rows
 // a kind leaves the key once none of it is anywhere in view (and comes back when there is): a second's grace so it doesn't flicker
 function legendZone(seen) {
   const now = performance.now(), sp = viewSpan(); let ch = false;
+  if (LITE) { if (now - (legendZone.t || 0) < 300) return; legendZone.t = now; }   // phones: three times a second is plenty
   seen = new Set(seen); if (sp < 14000) seen.add('field'); if (sp > 5e6) seen.add('void');
   for (const r of document.querySelectorAll('#legend-rows .row')) { const k = r.dataset.k; if (seen.has(k)) LEGSEEN[k] = now;
     const on = now - (LEGSEEN[k] || -1e9) < 1200; if (on !== (r.style.display !== 'none')) { r.style.display = on ? '' : 'none'; ch = true; } }
@@ -4323,7 +4324,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=df152e18" data-place="info" defer></script>
+<script src="../music/music.js?v=2797a5e7" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

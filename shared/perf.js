@@ -12,6 +12,9 @@
   const soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
   const lowMem = (nav.deviceMemory || 8) <= 4, fewCores = (nav.hardwareConcurrency || 8) <= 4;
   const tier = soft ? 2 : (phone || lowMem || fewCores) ? 1 : 0;
+  // phones: no frosted-glass blur behind panels and buttons. Over a map that moves every frame the phone has to re-blur each of them
+  // every frame, one of the biggest costs on a phone's graphics chip; the panels are dark enough to read without it
+  if (phone) try { const s = document.createElement('style'); s.textContent = '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'; (document.head || document.documentElement).appendChild(s); } catch (e) {}
 
   const store = {
     get(k) { try { const v = sessionStorage.getItem('uas-q-' + k); return v === null ? null : +v; } catch (e) { return null; } },

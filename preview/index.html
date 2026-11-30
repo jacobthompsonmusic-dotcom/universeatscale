@@ -13,22 +13,27 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Universe at Scale">
 <meta property="og:site_name" content="Universe at Scale">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_CA">
 <meta property="og:url" content="https://universeatscale.com/">
 <meta property="og:title" content="Universe at Scale: Zoom from Earth to the Edge of the Universe in 3D">
 <meta property="og:description" content="A free, true-scale 3D map of space. See where every planet is right now, fly through 9,407 real Milky Way stars, and zoom from Earth to the edge of the observable universe.">
-<meta property="og:image" content="https://universeatscale.com/og/home.jpg">
+<meta property="og:image" content="https://universeatscale.com/og/home.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Universe at Scale, from Universe at Scale">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Universe at Scale: Zoom from Earth to the Edge of the Universe in 3D">
 <meta name="twitter:description" content="A free, true-scale 3D map of space. See where every planet is right now, fly through 9,407 real Milky Way stars, and zoom from Earth to the edge of the observable universe.">
-<meta name="twitter:image" content="https://universeatscale.com/og/home.jpg">
+<meta name="twitter:image" content="https://universeatscale.com/og/home.jpg?v=3">
 <meta name="msvalidate.01" content="AE41016DF86C9910A0C934ABB196E6EF">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://universeatscale.com/#website","url":"https://universeatscale.com/","name":"Universe at Scale","description":"A free, true-scale 3D map of space. See where every planet is right now, fly through 9,407 real Milky Way stars, and zoom from Earth to the edge of the observable universe.","inLanguage":"en","publisher":{"@id":"https://universeatscale.com/#jacob"},"image":"https://universeatscale.com/og/home.jpg"},{"@type":"Person","@id":"https://universeatscale.com/#jacob","name":"Jacob Thompson","url":"https://iamjacob.ca","homeLocation":{"@type":"Place","name":"Ontario, Canada"}},{"@type":"ItemList","name":"Interactive maps","itemListElement":[{"@type":"ListItem","position":1,"url":"https://universeatscale.com/universe/","name":"From Earth to the Edge of the Universe"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://universeatscale.com/#website","url":"https://universeatscale.com/","name":"Universe at Scale","description":"A free, true-scale 3D map of space. See where every planet is right now, fly through 9,407 real Milky Way stars, and zoom from Earth to the edge of the observable universe.","inLanguage":"en","publisher":{"@id":"https://universeatscale.com/#jacob"},"image":"https://universeatscale.com/og/home.jpg?v=3"},{"@type":"Person","@id":"https://universeatscale.com/#jacob","name":"Jacob Thompson","url":"https://iamjacob.ca","homeLocation":{"@type":"Place","name":"Ontario, Canada"}},{"@type":"ItemList","name":"Interactive maps","itemListElement":[{"@type":"ListItem","position":1,"url":"https://universeatscale.com/universe/","name":"From Earth to the Edge of the Universe"}]}]}</script>
 <script>(function(){if(window.top!==window||true)return;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-EQP5W8H17E';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-EQP5W8H17E');})();</script>
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,11 +58,14 @@
   body { font: 400 16px/1.6 var(--body); }
   #uni { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #020205; z-index: 0; }
 
-  /* the sign sits over the live view (the Solar System with the Milky Way's bright heart behind it), dimmed just enough to read;
+  /* the sign sits over a field of stars (#bgstars), the live view loading out of sight beneath;
      below the first screen (credits, tip) it turns solid */
   #welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain;
     background: linear-gradient(to bottom, rgba(5,6,11,0.28) 0, rgba(5,6,11,0.16) 70vh, rgba(5,6,11,0.85) 100vh, var(--sky) 115vh) local;
     transition: opacity .75s ease, transform .9s cubic-bezier(.3, 0, .2, 1); }
+  /* behind the sign: just a field of stars (the map loads underneath, out of sight, and shows as you enter) */
+  #bgstars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; background: #020205; pointer-events: none; transition: opacity .75s ease; }
+  #bgstars.leaving { opacity: 0; } #bgstars[hidden] { display: none; }
   #welcome.leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
   #welcome[hidden] { display: none; }
   #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -114,6 +122,13 @@
   a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
   a:hover, a:focus-visible { color: var(--amber); border-color: var(--amber); outline: none; }
 
+  .gal { text-align: center; }
+  .gal p { max-width: 52ch; margin: 0 auto; color: var(--dim); font-size: 15px; }
+  #galstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 26px 0 0; }
+  #galstrip:empty { display: none; }
+  #galstrip a { display: block; border: 1px solid rgba(236,231,221,0.08); border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; }
+  #galstrip img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  #galstrip a:hover img, #galstrip a:focus-visible img { transform: scale(1.04); }
   .support { text-align: center; }
   .support p { max-width: 50ch; margin: 0 auto; color: var(--dim); font-size: 15px; }
   .give { display: inline-block; margin-top: 20px; font: 500 14px/1 var(--body); color: var(--amber); background: none; border: 1px solid rgba(240, 181, 106, 0.5); border-radius: 999px; padding: 11px 22px; cursor: pointer; }
@@ -132,11 +147,12 @@
     section { padding: 44px 0; }
   }
   @media (prefers-reduced-motion: reduce) { #welcome, #enter { transition: none; } #enter::after { animation: none; opacity: .6; } #welcome.leaving { transform: none; } }
+  @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=a6f78138" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=2797a5e7" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -156,6 +172,7 @@
   </div>
 </div>
 
+<canvas id="bgstars" aria-hidden="true"></canvas>
 <div id="welcome">
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
@@ -163,7 +180,6 @@
       <h1>Universe <em>at&nbsp;Scale</em></h1>
       <button id="enter" type="button">Enter the universe</button>
       <p id="status" aria-live="polite">Loading the Solar System…</p>
-      <button class="linkish" id="howto-open" type="button">How to explore</button>
       <a class="cue" href="#credits">Credits ↓</a>
     </div>
 
@@ -180,7 +196,14 @@
         <dt>Pictures</dt><dd>NASA, ESA, ESO, Hubble &amp; Webb <span>via Wikimedia Commons</span>, Solar System Scope <span>(Earth)</span>, ESO/S. Brunier <span>(Milky Way)</span></dd>
         <dt>Built with</dt><dd>three.js <span>·</span> IM Fell <span>by Igino Marini ·</span> Instrument Serif <span>·</span> IBM Plex</dd>
       </dl>
-      <p class="more"><a href="credits/">Full credits, sources &amp; what's illustrative →</a></p>
+      <p class="more"><a href="explore/">Explore 35 places to scale →</a> · <a href="credits/">Full credits, sources &amp; what's illustrative →</a></p>
+    </section>
+
+    <section class="gal" id="gallery" aria-labelledby="gallery-h">
+      <h2 id="gallery-h">Gallery</h2>
+      <p>Pictures taken inside the map with its camera button. Take one of your own and send it in.</p>
+      <div id="galstrip"></div>
+      <p class="more"><a href="gallery/">See the gallery &amp; share yours →</a></p>
     </section>
 
     <section class="support" id="support" hidden aria-labelledby="support-h">
@@ -192,11 +215,18 @@
 
     <footer>
       <span>Made by Jacob Thompson in Ontario, Canada.</span>
-      <span><a href="https://iamjacob.ca">iamjacob.ca</a></span>
+      <span><a href="explore/">Explore</a> · <a href="privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span>
     </footer>
   </div>
 </div>
 
+<script src="gallery/photos.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
+  const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
+  for (const p of P) { const a = document.createElement('a'), i = new Image(); a.href = 'gallery/'; a.title = p.title; i.src = 'gallery/shots/' + (p.thumb || p.src); i.alt = p.title; i.loading = 'lazy'; i.decoding = 'async'; a.appendChild(i); box.appendChild(a); }
+});
+</script>
 <script>
 (() => {
   // where the tip button goes; the Support section stays hidden until this is set
@@ -237,11 +267,35 @@
   drawSky(); addEventListener('resize', drawSky);   // drawn once, no animation: the map loading underneath gets the whole thread
 
   const uni = document.getElementById('uni'), wel = document.getElementById('welcome'), status = document.getElementById('status');
+  // the landing page's sky: stars in their real range of colours (cool red dwarfs to hot blue giants), a few bright ones with a soft glow
+  const bg = document.getElementById('bgstars');
+  (() => { const g = bg.getContext('2d'); let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const COL = [[255,190,130],[255,214,170],[255,236,214],[255,248,240],[226,234,255],[200,216,255]];
+    function draw() { const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; bg.width = W * d; bg.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); seed = 11;
+      const n = Math.round(W * H / 1500); for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, m = Math.pow(r(), 3.4), k = COL[Math.floor(r() * COL.length)];
+        if (m > 0.55) { const gr = g.createRadialGradient(x, y, 0, x, y, 3 + 7 * m); gr.addColorStop(0, `rgba(${k[0]},${k[1]},${k[2]},${(0.35 * m).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 10, y - 10, 20, 20); }
+        g.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${(0.2 + 0.75 * m).toFixed(3)})`; g.beginPath(); g.arc(x, y, 0.4 + 1.1 * m, 0, 6.2832); g.fill(); } }
+    draw(); addEventListener('resize', draw); })();
   let ready = false, inside = false;
   addEventListener('message', e => {
     if (e.source !== uni.contentWindow || !e.data || e.data.src !== 'uas-uni' || !e.data.ready || ready) return;
-    ready = true; status.textContent = 'Ready when you are'; status.classList.add('ready');
+    ready = true; preload();
   });
+  // desktop: while the sign is up, fetch every photograph and texture in the maps (planets, moons, nebulae, galaxies, the Milky Way),
+  // so nothing pops in later. The button works at any moment; the line under it shows how far it's got.
+  function preload() {
+    const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
+    if (phone) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
+    let kicked = 0; const t0 = Date.now();
+    (function tick() {
+      let done = 0, total = 0;
+      try { const u = uni.contentWindow, fr = [u.document.getElementById('ss'), u.document.getElementById('mw')];
+        for (const f of fr) { const w = f && f.contentWindow; if (!w || !w.UAS_LOADSTATE) { total += 30; continue; } if (!(kicked & (f.id === 'ss' ? 1 : 2)) && w.UAS_PRELOAD) { w.UAS_PRELOAD(); kicked |= f.id === 'ss' ? 1 : 2; } const s = w.UAS_LOADSTATE(); done += s.done; total += s.total; } } catch (e) {}
+      const pct = total ? Math.min(100, Math.round(100 * done / total)) : 0;
+      if (pct >= 100 || Date.now() - t0 > 90000) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
+      status.textContent = `Gathering the universe… ${pct}%`; setTimeout(tick, 400);
+    })();
+  }
   // behind the sign the view shows on its own, its panels put away; they come back as you enter
   let introOn = null, introT = 0;
   function intro(on) { introOn = on; const go = () => { try { const w = uni.contentWindow; if (w.UAS_INTRO) { w.UAS_INTRO(introOn); return true; } } catch (e) {} return false; };
@@ -249,13 +303,16 @@
   if (location.hash !== '#universe') intro(true);
   function enter(animate) {
     if (inside) return; inside = true; intro(false);
+    // phones: the whole screen for the map (Android; iPhones only go full screen from the Home Screen — the manifest asks for that)
+    try { const de = document.documentElement, ph = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
+      if (animate && ph && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {}
     uni.inert = false;
     try { window.gtag && gtag('event', 'enter_universe', { ready }); } catch (e) {}
-    const done = () => { wel.hidden = true; wel.classList.remove('leaving'); try { uni.focus(); } catch (e) {}
+    const done = () => { wel.hidden = true; wel.classList.remove('leaving'); bg.hidden = true; bg.classList.remove('leaving'); try { uni.focus(); } catch (e) {}
       let seen = false; try { seen = localStorage.getItem('uas-howto') === '1'; } catch (e) {}
       if (!seen) showHowto();   // first time in (this browser remembers): how to get around; the ? button brings it back
       try { const w = uni.contentWindow; w.UAS_MUSIC_ARRIVE ? w.UAS_MUSIC_ARRIVE() : w.addEventListener('load', () => w.UAS_MUSIC_ARRIVE && w.UAS_MUSIC_ARRIVE()); } catch (e) {} };   // the soundtrack note pulses as the map comes into view
-    if (animate) { wel.classList.add('leaving'); setTimeout(done, 800); } else done();
+    if (animate) { wel.classList.add('leaving'); bg.classList.add('leaving'); setTimeout(done, 800); } else done();
     if (location.hash !== '#universe') history.pushState(null, '', '#universe');   // Back brings the sign back; a reload goes straight in
   }
   const howto = document.getElementById('howto');
@@ -265,16 +322,19 @@
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
   howto.addEventListener('click', e => { if (e.target === howto) hideHowto(); });
   addEventListener('keydown', e => { if (!howto.hidden && e.key === 'Escape') hideHowto(); });
-  document.getElementById('howto-open').onclick = () => { try { localStorage.removeItem('uas-howto'); } catch (e) {} document.getElementById('enter').click(); };
   function leave() {
     if (!inside) return; inside = false;
-    uni.inert = true; wel.hidden = false; wel.scrollTop = 0; intro(true);
+    uni.inert = true; wel.hidden = false; bg.hidden = false; wel.scrollTop = 0; intro(true);
   }
   addEventListener('keydown', e => { if (!inside && e.key === 'Enter' && document.activeElement === document.body) enter(true); });
   document.getElementById('enter').onclick = () => {
     try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the click itself starts the soundtrack (browsers need a click for sound)
     enter(true);
   };
+  addEventListener('keydown', e => {   // once you're in, the space bar starts and stops the clock
+    const t = e.target; if (!(e.code === 'Space' || e.key === ' ') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !wel.hidden) return;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName))) return;
+    try { const w = uni.contentWindow; if (w.UAS_PLAYTOGGLE) { e.preventDefault(); w.UAS_PLAYTOGGLE(); } } catch (x) {} });
   addEventListener('popstate', () => { location.hash === '#universe' ? enter(false) : leave(); });
   window.UAS_WELCOME = () => { if (inside) history.pushState(null, '', location.pathname + location.search); leave(); };   // the maps' "← Universe at Scale" link
   if (location.hash === '#universe') enter(false);
@@ -283,4 +343,4 @@
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2026-11-27T16:45:19Z from 7cc697e -->
+<!-- preview built 2026-11-30T19:19:05Z from 56bc895 -->
