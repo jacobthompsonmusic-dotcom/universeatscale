@@ -350,12 +350,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=f13b68f9"></script>
-<script src="../shared/clock.js?v=f13b68f9"></script>
-<script src="../shared/fold.js?v=f13b68f9"></script>
-<script src="baked/manifest.js?v=f13b68f9"></script>
-<script src="../shared/perf.js?v=f13b68f9"></script>
-<script src="../shared/galaxy-volume.js?v=f13b68f9"></script>
+<script src="../shared/frame.js?v=9510ca12"></script>
+<script src="../shared/clock.js?v=9510ca12"></script>
+<script src="../shared/fold.js?v=9510ca12"></script>
+<script src="baked/manifest.js?v=9510ca12"></script>
+<script src="../shared/perf.js?v=9510ca12"></script>
+<script src="../shared/galaxy-volume.js?v=9510ca12"></script>
 <script>
 (() => {
 'use strict';
@@ -1982,6 +1982,10 @@ function buildGiant(key) {
   g.root = new THREE.Group(); space.add(g.root); g.eq = new THREE.Group(); g.root.add(g.eq);
   g.planet = new THREE.Mesh(SPH(cf.R, 160, 96), new THREE.MeshStandardMaterial({ map: ({ saturn: saturnTexture, jupiter: jupiterTexture, uranus: uranusTexture, neptune: neptuneTexture })[key](), roughness: 1, metalness: 0 }));
   g.planet.scale.y = cf.Rp / cf.R; g.planet.castShadow = true; g.planet.receiveShadow = true; g.eq.add(g.planet);
+  if (key === 'saturn') {   // as Cassini saw it: the disc darkens toward its edge (the haze above the clouds), instead of a flat, bright ball
+    g.planet.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { float mu = clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0); gl_FragColor.rgb *= mix(0.62, 1.0, pow(mu, 0.45)); }`); };
+    g.planet.material.customProgramCacheKey = () => 'saturn-limb'; }
   const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
   g.faint = new THREE.Group(); g.eq.add(g.faint);
   const denseList = sys.dense.length ? sys.dense : cf.lineDense;
@@ -1989,6 +1993,7 @@ function buildGiant(key) {
     const t = denseTexture(denseList), D0 = denseList[0][0], D1 = denseList[denseList.length - 1][1];
     g.rings = radialRing(D0 * U, D1 * U, new THREE.MeshLambertMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     g.rings.receiveShadow = true; g.rings.castShadow = true; g.rings.renderOrder = 1;
+    if (key === 'saturn') g.rings.material.color.setHex(0xa8a091);   // the rings' ice, lit as brightly as the disc: toned so neither burns out to white
     g.rings.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.35, side: THREE.DoubleSide });
     g.eq.add(g.rings);
   }
@@ -2584,7 +2589,7 @@ const PHOTO = {
   mercury: { u: CMT('0/04/Mercury_-_complete_mono_basemap_2500mpp_equirectangular.png', LITE ? 1920 : 3840), tint: 0xcdc3b6, off: 0 },   // MESSENGER MDIS mosaic (monochrome; Mercury's own faint brownish grey added)
   mars: { u: CMT('1/1f/Mars_Viking_MDIM21_ClrMosaic_1km.jpg', LITE ? 1920 : 3840), tint: 0xffffff, off: 0 },                                // Viking Orbiter colour mosaic (MDIM 2.1)
   jupiter: { u: CM + '1/1e/Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg', tint: 0xffffff, off: 0 },                                        // Cassini, Dec 2000 (PIA07782)
-  saturn: { u: CM + (LITE ? 'e/ea/Solarsystemscope_texture_2k_saturn.jpg' : '1/1e/Solarsystemscope_texture_8k_saturn.jpg'), tint: 0xffffff, off: 0 },   // Solar System Scope, from Cassini imagery
+  saturn: { u: CM + (LITE ? 'e/ea/Solarsystemscope_texture_2k_saturn.jpg' : '1/1e/Solarsystemscope_texture_8k_saturn.jpg'), tint: 0xa39684, off: 0 },   // Solar System Scope, from Cassini imagery (toned down: at full strength the lit side burnt out to white)
   uranus: { u: CM + '9/95/Solarsystemscope_texture_2k_uranus.jpg', tint: 0xffffff, off: 0 },                                                  // Solar System Scope, from Voyager 2 imagery
   neptune: { u: CM + '1/1e/Solarsystemscope_texture_2k_neptune.jpg', tint: 0xffffff, off: 0 },                                                // Solar System Scope, from Voyager 2 imagery
   pluto: { u: LITE ? CMT('a/ad/Pluto_color_mapmosaic.jpg', 1920) : CM + 'a/ad/Pluto_color_mapmosaic.jpg', tint: 0xffffff, off: -0.25 },                                        // New Horizons colour mosaic (centred on Sputnik Planitia, 180° E, the side away from Charon)
@@ -4244,7 +4249,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f13b68f9" data-place="info" defer></script>
+<script src="../music/music.js?v=9510ca12" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
