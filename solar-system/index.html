@@ -386,13 +386,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=9f9925e5"></script>
-<script src="../shared/frame.js?v=9f9925e5"></script>
-<script src="../shared/clock.js?v=9f9925e5"></script>
-<script src="../shared/fold.js?v=9f9925e5"></script>
-<script src="baked/manifest.js?v=9f9925e5"></script>
-<script src="../shared/perf.js?v=9f9925e5"></script>
-<script src="../shared/galaxy-volume.js?v=9f9925e5"></script>
+<script src="../shared/commons.js?v=ba3a11a4"></script>
+<script src="../shared/frame.js?v=ba3a11a4"></script>
+<script src="../shared/clock.js?v=ba3a11a4"></script>
+<script src="../shared/fold.js?v=ba3a11a4"></script>
+<script src="baked/manifest.js?v=ba3a11a4"></script>
+<script src="../shared/perf.js?v=ba3a11a4"></script>
+<script src="../shared/galaxy-volume.js?v=ba3a11a4"></script>
 <script>
 (() => {
 'use strict';
@@ -1179,7 +1179,7 @@ const galToMap = (gv, out, point) => { const x0 = gv.x - (point ? R0_LY : 0), xg
 // Since Nov 30 2026: NASA/GSFC SVS "Deep Star Maps 2020" (Hipparcos-2, Tycho-2, Gaia DR2), galactic, tone-matched to the ESO photo it
 // replaced (tools/sky/make.py). Exactly centred on l = 0 (the ESO mosaic sat ~3° off) and far sharper: 8192 × 4096 first, then on
 // desktop the full 16384 × 8192 as two 8192² halves (sky/mw16_0 = left = l 0…180°, sky/mw16_1 = right)
-const SKYPHOTO = { ready: false, url: LITE ? '/sky/mw2k.jpg' : '/sky/mw8k.jpg' };
+const SKYPHOTO = { ready: false, url: LITE ? '/sky/mw2k.jpg?c=2' : '/sky/mw8k.jpg?c=2' };
 SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true,
   uniforms: { map: { value: null }, mapA: { value: null }, mapB: { value: null }, tiled: { value: 0 }, GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs }, up: { value: new THREE.Vector3(0, 1, 0) }, a: { value: 1 }, gnd: { value: 1 }, bp: { value: 0.035 }, gam: { value: 1.15 }, gain: { value: 1.05 } },
@@ -1208,7 +1208,7 @@ function skyPhotoLoad() {
 function skyPhotoHi() {
   if (LITE || (window.UAS_PERF && UAS_PERF.tier > 0) || renderer.capabilities.maxTextureSize < 8192 || SKYPHOTO.hiLoading) return;
   SKYPHOTO.hiLoading = true; const L = new THREE.TextureLoader().setCrossOrigin('anonymous'), got = [];
-  ['/sky/mw16_0.jpg', '/sky/mw16_1.jpg'].forEach((u, i) => L.load(u, t => {
+  ['/sky/mw16_0.jpg?c=2', '/sky/mw16_1.jpg?c=2'].forEach((u, i) => L.load(u, t => {
     t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; got[i] = t;
     if (got[0] && got[1]) whenQuiet(() => { const m = SKYPHOTO.mesh.material.uniforms; gpuUp(got[0]); gpuUp(got[1]);
       m.mapA.value = got[0]; m.mapB.value = got[1]; m.tiled.value = 1; IDLE.dirty++; });
@@ -4445,7 +4445,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=9f9925e5" data-place="info" defer></script>
+<script src="../music/music.js?v=ba3a11a4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
