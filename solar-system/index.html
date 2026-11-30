@@ -220,6 +220,7 @@
   #timex { display:none; border:0; background:none; color:rgba(236,228,206,0.6); font:22px/1 Georgia, serif; padding:4px 8px; cursor:pointer; }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
+  body.diag-nolab .lab, body.diag-nolab .mark { display: none !important; }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -349,12 +350,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=53c58790"></script>
-<script src="../shared/clock.js?v=53c58790"></script>
-<script src="../shared/fold.js?v=53c58790"></script>
-<script src="baked/manifest.js?v=53c58790"></script>
-<script src="../shared/perf.js?v=53c58790"></script>
-<script src="../shared/galaxy-volume.js?v=53c58790"></script>
+<script src="../shared/frame.js?v=b65f661d"></script>
+<script src="../shared/clock.js?v=b65f661d"></script>
+<script src="../shared/fold.js?v=b65f661d"></script>
+<script src="baked/manifest.js?v=b65f661d"></script>
+<script src="../shared/perf.js?v=b65f661d"></script>
+<script src="../shared/galaxy-volume.js?v=b65f661d"></script>
 <script>
 (() => {
 'use strict';
@@ -3711,6 +3712,18 @@ function skySeason() {
     dry: d >= 250 ? r(d, 268, 298) : d <= 140 ? 1 - r(d, 100, 128) : 0,
     hz: d >= 80 && d <= 180 ? r(d, 88, 108) * (1 - r(d, 148, 172)) : 0 };
 }
+// diagnostics (?diag=1 on the joined page): switch the picture's parts off one at a time, to find which one draws a glitch
+const DIAG = { off: new Set() };
+const DIAG_PARTS = { sunGlare: () => [SUN.glare], sunCorona: () => [SUN.corona], sunFlares: () => [SUN.prom && SUN.prom.mesh], sunDisc: () => [SUN.mesh],
+  stars: () => [skyRoot], milkyPhoto: () => [bandRoot], galaxyGlow: () => [MWV.mesh], haze: () => [haze], planetDots: () => PLANETS.map(b => b.dot),
+  oort: () => [KUIPER, OORT], orbits: () => PLANETS.map(b => b.orbit) };
+function diagApply() { for (const k of DIAG.off) for (const o of (DIAG_PARTS[k] ? DIAG_PARTS[k]() : [])) if (o) o.visible = false; }
+function diagInfo() {
+  const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT), mp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
+  return { gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : '', webgl2: renderer.capabilities.isWebGL2,
+    fragHighp: hp ? hp.precision : 0, fragMediump: mp ? mp.precision : 0, maxTex: gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr: devicePixelRatio, pixelRatio: renderer.getPixelRatio(),
+    tier: window.UAS_PERF ? UAS_PERF.tier : '?', lite: LITE, ua: navigator.userAgent };
+}
 // from the ground, the moons bright enough to see in binoculars or a small telescope show as points of light, as they really do:
 // the four Galilean moons (V 4.6–5.7, as bright as the faintest naked-eye stars) and Titan (V 8.3, fainter). Their true discs are
 // only a pixel or two even in the telescope zoom; every other moon is too faint to show. (Earth's Moon is drawn as itself.)
@@ -4039,6 +4052,7 @@ function frame(t) {
       let dx = g.x * innerWidth, dy = g.y * innerHeight; if (g.z > 1) { dx = -dx; dy = -dy; } const L = Math.hypot(dx, dy) || 1;
       haze.material.uniforms.uDir.value.set(dx / L, dy / L); renderer.getDrawingBufferSize(haze.material.uniforms.uRes.value);
       haze.material.uniforms.uA.value = a; } }
+  if (DIAG.off.size) diagApply();
   spf('haze'); renderer.render(bandScene, bandCam); spf('r-band');
   renderer.render(skyScene, skyCam); spf('r-sky');
   renderer.clearDepth();
@@ -4094,6 +4108,9 @@ if (EMBED) addEventListener('message', e => {
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; }
   else if (m.cmd === 'playtoggle') { playBtn.click(); }
+  else if (m.cmd === 'diag') { if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
+    else if (m.on) { DIAG.off.delete(m.k); for (const o of (DIAG_PARTS[m.k] ? DIAG_PARTS[m.k]() : [])) if (o) o.visible = true; } else DIAG.off.add(m.k); bumpIdle(); }
+  else if (m.cmd === 'diaginfo') parent.postMessage({ src: 'uas-ss', diag: diagInfo() }, '*');
   else if (m.cmd === 'busy') { lastInput = performance.now(); }   // the galaxy map is moving (or someone's using the page): background work waits
   else if (m.cmd === 'tour') { wake(); if (SKY.on) skyOff(true); if (m.spin !== undefined) TOURSPIN = m.spin;   // the guided journey
     if (m.name) { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) {
@@ -4217,7 +4234,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=53c58790" data-place="info" defer></script>
+<script src="../music/music.js?v=b65f661d" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
