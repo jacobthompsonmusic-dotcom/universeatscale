@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=62dac783"></script>
-<script src="../shared/clock.js?v=62dac783"></script>
-<script src="../shared/fold.js?v=62dac783"></script>
-<script src="../shared/perf.js?v=62dac783"></script>
-<script src="../shared/galaxy-volume.js?v=62dac783"></script>
+<script src="../shared/frame.js?v=63fcde24"></script>
+<script src="../shared/clock.js?v=63fcde24"></script>
+<script src="../shared/fold.js?v=63fcde24"></script>
+<script src="../shared/perf.js?v=63fcde24"></script>
+<script src="../shared/galaxy-volume.js?v=63fcde24"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2882,8 +2882,24 @@ void main() {
 })();
 // a named star's width (× the Sun) and surface temperature when nothing better is known: temperature from its B−V colour, luminosity
 // from its absolute magnitude with the bolometric correction (Flower 1996, as corrected by Torres 2010), width from the two (L = 4πR²σT⁴)
+// surface temperature from the spectral type: the dwarf scale of Pecaut & Mamajek (2013), giants' and supergiants' cooler scales for
+// G–M (van Belle et al. 1999) and hot giants/supergiants a little cooler than dwarfs of the same type. Far better than B−V for the
+// hot stars (their B−V barely changes with temperature and is reddened by dust)
+const SPEC_T = { O: [44900, 44900, 44900, 44900, 42900, 41400, 38900, 36300, 34400, 32500], B: [31400, 26000, 20600, 17000, 16400, 15700, 14500, 14000, 12300, 10700],
+  A: [9700, 9300, 8800, 8600, 8250, 8100, 7910, 7760, 7590, 7400], F: [7220, 7020, 6820, 6750, 6670, 6550, 6350, 6280, 6180, 6050],
+  G: [5930, 5860, 5770, 5720, 5680, 5660, 5600, 5550, 5480, 5380], K: [5270, 5170, 5100, 4830, 4600, 4440, 4300, 4100, 3990, 3930],
+  M: [3850, 3660, 3560, 3430, 3210, 3060, 2810, 2680, 2570, 2380] };
+const GIANT_T = { G: [5600, 5500, 5400, 5300, 5200, 5050, 5000, 4980, 4950, 4850], K: [4750, 4600, 4450, 4250, 4050, 3950, 3920, 3900, 3880, 3860],
+  M: [3850, 3750, 3660, 3560, 3450, 3350, 3250, 3150, 3050, 2950] };
+function specT(sp) {
+  const m = /^([OBAFGKM])(\d(?:\.\d)?)?/.exec(sp || ''); if (!m) return 0;
+  const cls = m[1], sub = m[2] === undefined ? 5 : +m[2], lc = (/(Iab|Ia|Ib|III|II|IV|V)/.exec(sp.slice(m[0].length)) || [])[1] || 'V';
+  const big = lc[0] === 'I' && lc !== 'IV', tab = big && GIANT_T[cls] ? GIANT_T[cls] : SPEC_T[cls];
+  const k = Math.min(9, Math.floor(sub)), f = sub - k, T = tab[k] + (k < 9 ? (tab[k + 1] - tab[k]) * f : 0);
+  return (cls === 'O' || cls === 'B') ? T * (lc === 'III' ? 0.93 : big ? 0.85 : lc === 'IV' ? 0.97 : 1) : big && GIANT_T[cls] && /^I/.test(lc) && lc !== 'III' ? T - 100 : T;
+}
 function starEstimate(i) {
-  const T = FRM.bvToT(fbv[i]), lt = Math.log10(T), M = fabs[i] === 99 ? 5 : fabs[i];
+  const T = specT(fsp[i]) || FRM.bvToT(fbv[i]), lt = Math.log10(T), M = fabs[i] === 99 ? 5 : fabs[i];
   const BC = lt < 3.7 ? -0.190537291496456e5 + 0.155144866764412e5 * lt - 0.421278819301717e4 * lt * lt + 0.381476328422343e3 * lt ** 3
     : lt < 3.9 ? -0.370510203809015e5 + 0.385672629965804e5 * lt - 0.150651486316025e5 * lt * lt + 0.261724637119416e4 * lt ** 3 - 0.170623810323864e3 * lt ** 4
     : -0.118115450538963e6 + 0.137145973583929e6 * lt - 0.636233812100225e5 * lt * lt + 0.147412923562646e5 * lt ** 3 - 0.170587278406872e4 * lt ** 4 + 0.788731721804990e2 * lt ** 5;
@@ -3915,7 +3931,7 @@ function select(o, fly) {
     facts.push(['From Sun', fmtLy(o.d)], ['From centre', fmtLy(Math.hypot(o.x, o.y, o.z))]);
     if (fsp[i]) facts.push(['Spectral type', fsp[i]]);
     if (!o.ns && !o.acen) { const e = fsunEst(i), w = e.R >= 10 ? Math.round(e.R) : e.R >= 1 ? e.R.toFixed(1) : e.R.toFixed(2);
-      facts.push(['Width', `~${w} × the Sun <span class="src">(estimated from its brightness and colour; zoom in to see its face)</span>`], ['Surface', `~${(Math.round(e.T / 100) * 100).toLocaleString('en-CA')} K`]); }
+      facts.push(['Width', `~${w} × the Sun <span class="src">(estimated from its brightness and spectral type; zoom in to see its face)</span>`], ['Surface', `~${(Math.round(e.T / 100) * 100).toLocaleString('en-CA')} K`]); }
     if (o.acen) facts.push(...acenFacts(o.acen).filter(f => f[0] !== 'Surface'));
     if (o.ns) facts.push(...nsFacts(o));
     if (ds.lum) facts.push(['Brightness', ds.lum.replace('about ', '~').replace(' as bright as the Sun', ' the Sun')]);
@@ -4215,7 +4231,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=62dac783" data-place="info" defer></script>
+<script src="../music/music.js?v=63fcde24" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
