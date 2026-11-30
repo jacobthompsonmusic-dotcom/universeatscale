@@ -357,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=2ea7001d"></script>
-<script src="../shared/clock.js?v=2ea7001d"></script>
-<script src="../shared/fold.js?v=2ea7001d"></script>
-<script src="baked/manifest.js?v=2ea7001d"></script>
-<script src="../shared/perf.js?v=2ea7001d"></script>
-<script src="../shared/galaxy-volume.js?v=2ea7001d"></script>
+<script src="../shared/frame.js?v=fe9069c8"></script>
+<script src="../shared/clock.js?v=fe9069c8"></script>
+<script src="../shared/fold.js?v=fe9069c8"></script>
+<script src="baked/manifest.js?v=fe9069c8"></script>
+<script src="../shared/perf.js?v=fe9069c8"></script>
+<script src="../shared/galaxy-volume.js?v=fe9069c8"></script>
 <script>
 (() => {
 'use strict';
@@ -2347,7 +2347,8 @@ function stepFly(t) {
     const off = fly.fromPos.clone(); let d0 = off.length(); if (d0 < 1e-9) { off.copy(fly.dir); d0 = fly.dist; }
     fly.d0 = d0; fly.dir0 = off.normalize(); fly.q = new THREE.Quaternion().setFromUnitVectors(fly.dir0, fly.dir.clone().normalize());
   }
-  const turn = k >= 0.22 ? 1 : (u => u * u * (3 - 2 * u))(k / 0.22);   // the look swings onto the destination in the first fifth
+  const ta = fly.turn ? fly.turn[0] : 0, tb = fly.turn ? fly.turn[1] : 0.22, tu = Math.min(1, Math.max(0, (k - ta) / (tb - ta)));
+  const turn = tu * tu * (3 - 2 * tu);   // the look swings onto the destination in the first fifth (or when the flight asks)
   controls.target.lerpVectors(fly.fromTgt, ZERO, turn);
   const l0 = Math.log(Math.max(fly.d0, 1e-4)), l1 = Math.log(fly.dist), d = Math.exp(l0 + (l1 - l0) * e);
   const dir = fly.dir0.clone().applyQuaternion(new THREE.Quaternion().slerp(fly.q, e));
@@ -4163,7 +4164,7 @@ if (EMBED) addEventListener('message', e => {
   if (m.cmd === 'pause') paused = true;
   else if (m.cmd === 'resume') wake();
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
-  else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; }
+  else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; if (m.turn && fly) fly.turn = m.turn; }   // turn: [start, end] of the flight (0–1) over which the look swings to the new target
   else if (m.cmd === 'playtoggle') { playBtn.click(); }
   else if (m.cmd === 'diag') { if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
     else if (m.on) { DIAG.off.delete(m.k); for (const o of (DIAG_PARTS[m.k] ? DIAG_PARTS[m.k]() : [])) if (o) o.visible = true; } else DIAG.off.add(m.k); bumpIdle(); }
@@ -4291,7 +4292,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=2ea7001d" data-place="info" defer></script>
+<script src="../music/music.js?v=fe9069c8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

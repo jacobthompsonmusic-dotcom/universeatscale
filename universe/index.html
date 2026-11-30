@@ -344,7 +344,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.class
 // ---- The journey: five minutes from Earth to the edge of the observable universe, stopping at the sights on the way. ----
 // It drives the two maps with the same messages as the ladder and search, only slower, and lingers at each stop with a caption.
 // Any touch, scroll or key on the map (or End journey) hands control straight back, leaving you wherever the journey had got to.
-const TOUR = { on: false, run: 0, t0: 0, grace: 0, total: 368000 };
+const TOUR = { on: false, run: 0, t0: 0, grace: 0, total: 373000 };
 const tFade = document.getElementById('tourfade'), tCap = document.getElementById('tourcap'), tBar = document.querySelector('#tourbar i'), tDone = document.getElementById('tourdone');
 function cap(h, p) { tCap.classList.remove('on'); clearTimeout(cap.t);
   if (h) cap.t = setTimeout(() => { tCap.querySelector('h2').textContent = h; tCap.querySelector('p').textContent = p || ''; tCap.classList.add('on'); }, tCap.querySelector('h2').textContent ? 700 : 0); }
@@ -393,7 +393,9 @@ window.UAS_JOURNEY = function (skipTo) {   // skipTo (ms): start part-way throug
     // and on the way out, Pluto: turned to show its heart, the side New Horizons saw close up
     SS({ cmd: 'tour', spin: 0, name: 'Pluto', distR: 4, dur: 12000 });
     cap('Pluto', 'A small icy world 2,377 km across. Its pale “heart” is a plain of frozen nitrogen 1,000 km wide, seen up close by New Horizons in 2015.'); await wait(12200); SS({ cmd: 'tour', spin: 0.25 }); await wait(7000);
-    SS({ cmd: 'tour', spin: 0 }); SS({ cmd: 'fly', key: 'far', span: 3, dur: 16000 });
+    // ease away from Pluto first, then out past everything, the look drifting from Pluto to the Sun only once both are small
+    SS({ cmd: 'tour', spin: 0, name: 'Pluto', distR: 400, keep: true, dur: 5000 }); await wait(5000);
+    SS({ cmd: 'fly', key: 'far', span: 3, dur: 16000, turn: [0.3, 0.75] });
     cap('The Oort cloud', 'A vast shell of icy bodies, home of the long-period comets, a light-year or more out.'); await wait(17000);
     SS({ cmd: 'fly', key: 'far', span: 6.15, dur: 7000 }); cap(null);
     await until(() => st.driver === 'mw', 16000); await wait(800);
@@ -481,7 +483,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '2ea7001d';
+const UAS_V = 'fe9069c8';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -491,9 +493,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=2ea7001d"></script>
+<script src="../shared/fold.js?v=fe9069c8"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=2ea7001d" data-place="ladder" defer></script>
+<script src="../music/music.js?v=fe9069c8" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
