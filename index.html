@@ -151,7 +151,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=c9d4378b" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=34bf8901" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -278,8 +278,23 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   let ready = false, inside = false;
   addEventListener('message', e => {
     if (e.source !== uni.contentWindow || !e.data || e.data.src !== 'uas-uni' || !e.data.ready || ready) return;
-    ready = true; status.textContent = 'Ready when you are'; status.classList.add('ready');
+    ready = true; preload();
   });
+  // desktop: while the sign is up, fetch every photograph and texture in the maps (planets, moons, nebulae, galaxies, the Milky Way),
+  // so nothing pops in later. The button works at any moment; the line under it shows how far it's got.
+  function preload() {
+    const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
+    if (phone) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
+    let kicked = 0; const t0 = Date.now();
+    (function tick() {
+      let done = 0, total = 0;
+      try { const u = uni.contentWindow, fr = [u.document.getElementById('ss'), u.document.getElementById('mw')];
+        for (const f of fr) { const w = f && f.contentWindow; if (!w || !w.UAS_LOADSTATE) { total += 30; continue; } if (!(kicked & (f.id === 'ss' ? 1 : 2)) && w.UAS_PRELOAD) { w.UAS_PRELOAD(); kicked |= f.id === 'ss' ? 1 : 2; } const s = w.UAS_LOADSTATE(); done += s.done; total += s.total; } } catch (e) {}
+      const pct = total ? Math.min(100, Math.round(100 * done / total)) : 0;
+      if (pct >= 100 || Date.now() - t0 > 90000) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
+      status.textContent = `Gathering the universe… ${pct}%`; setTimeout(tick, 400);
+    })();
+  }
   // behind the sign the view shows on its own, its panels put away; they come back as you enter
   let introOn = null, introT = 0;
   function intro(on) { introOn = on; const go = () => { try { const w = uni.contentWindow; if (w.UAS_INTRO) { w.UAS_INTRO(introOn); return true; } } catch (e) {} return false; };

@@ -375,13 +375,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=c9d4378b"></script>
-<script src="../shared/frame.js?v=c9d4378b"></script>
-<script src="../shared/clock.js?v=c9d4378b"></script>
-<script src="../shared/fold.js?v=c9d4378b"></script>
-<script src="baked/manifest.js?v=c9d4378b"></script>
-<script src="../shared/perf.js?v=c9d4378b"></script>
-<script src="../shared/galaxy-volume.js?v=c9d4378b"></script>
+<script src="../shared/commons.js?v=34bf8901"></script>
+<script src="../shared/frame.js?v=34bf8901"></script>
+<script src="../shared/clock.js?v=34bf8901"></script>
+<script src="../shared/fold.js?v=34bf8901"></script>
+<script src="baked/manifest.js?v=34bf8901"></script>
+<script src="../shared/perf.js?v=34bf8901"></script>
+<script src="../shared/galaxy-volume.js?v=34bf8901"></script>
 <script>
 (() => {
 'use strict';
@@ -2871,6 +2871,9 @@ function photoSync() {   // the giants (and their moons) are built later on; pla
   for (const o of MOONS) if (MOONPHOTO[o.name] && o.mesh && !photoQ.some(x => x.b === o)) photoQ.push({ b: o, mesh: o.mesh, P: MOONPHOTO[o.name] });
   photoQ.sort((a, b) => !!a.P - !!b.P);
 }
+// the welcome sign loads everything up front (desktop): every photo map now, not one at a time when it's quiet
+window.UAS_PRELOAD = () => { if (LITE) return; try { skyPhotoLoad(); } catch (e) {} photoSync(); for (const it of photoQ) if (!it.state) photoLoad(it); };
+window.UAS_LOADSTATE = () => { photoSync(); return { done: photoQ.filter(x => x.state >= 2).length + (SKYPHOTO.ready ? 1 : 0) + (MWV.ready ? 1 : 0), total: photoQ.length + 2 }; };
 function photoNext() { photoSync(); if (LITE) return; const it = photoQ.find(x => !x.state); if (it) setTimeout(() => photoLoad(it), 600); }
 photoSync();
 if (!LITE) setTimeout(photoNext, 3500);   // desktop: start once the first views are up
@@ -4406,7 +4409,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=c9d4378b" data-place="info" defer></script>
+<script src="../music/music.js?v=34bf8901" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
