@@ -386,13 +386,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=bad704eb"></script>
-<script src="../shared/frame.js?v=bad704eb"></script>
-<script src="../shared/clock.js?v=bad704eb"></script>
-<script src="../shared/fold.js?v=bad704eb"></script>
-<script src="baked/manifest.js?v=bad704eb"></script>
-<script src="../shared/perf.js?v=bad704eb"></script>
-<script src="../shared/galaxy-volume.js?v=bad704eb"></script>
+<script src="../shared/commons.js?v=53517501"></script>
+<script src="../shared/frame.js?v=53517501"></script>
+<script src="../shared/clock.js?v=53517501"></script>
+<script src="../shared/fold.js?v=53517501"></script>
+<script src="baked/manifest.js?v=53517501"></script>
+<script src="../shared/perf.js?v=53517501"></script>
+<script src="../shared/galaxy-volume.js?v=53517501"></script>
 <script>
 (() => {
 'use strict';
@@ -1371,9 +1371,10 @@ SUN.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eqToScene(vec
 SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,240,200,0.9)'], [0.18, 'rgba(255,220,160,0.55)'], [0.45, 'rgba(255,200,130,0.12)'], [1, 'rgba(255,190,120,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
 SUN.corona.scale.set(SUN.R * 6, SUN.R * 6, 1); SUN.root.add(SUN.corona);
 // the glare picture is uploaded and blended premultiplied: some iPhones/iPads garbled its faint outer colours into cyan flecks when
-// un-premultiplying the canvas (found with ?diag=1, Nov 2026)
-SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: true }));
-SUN.glare.material.map.premultiplyAlpha = true;
+// un-premultiplying the canvas (found with ?diag=1, Nov 2026). Phones/tablets only: desktop keeps the original look (Jacob preferred it)
+const GLARE_PM = LITE || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: GLARE_PM }));
+SUN.glare.material.map.premultiplyAlpha = GLARE_PM;
 SUN.root.add(SUN.glare);
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
@@ -4445,7 +4446,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=bad704eb" data-place="info" defer></script>
+<script src="../music/music.js?v=53517501" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
