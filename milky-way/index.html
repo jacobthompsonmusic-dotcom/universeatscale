@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=dff17f2b"></script>
-<script src="../shared/clock.js?v=dff17f2b"></script>
-<script src="../shared/fold.js?v=dff17f2b"></script>
-<script src="../shared/perf.js?v=dff17f2b"></script>
-<script src="../shared/galaxy-volume.js?v=dff17f2b"></script>
+<script src="../shared/frame.js?v=587c7a32"></script>
+<script src="../shared/clock.js?v=587c7a32"></script>
+<script src="../shared/fold.js?v=587c7a32"></script>
+<script src="../shared/perf.js?v=587c7a32"></script>
+<script src="../shared/galaxy-volume.js?v=587c7a32"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2357,7 +2357,7 @@ function updateScale() {
 
 // ---------- interaction ----------
 function pick(X, Y, loose) {
-  let best = null, bd = 14;
+  let best = null, bd = 18;
   for (const p of screenPts) { const d = Math.hypot(p.X - X, p.Y - Y); if (d < bd || (d === bd && best && p.o.pr < best.pr)) { bd = d; best = p.o; } }
   if (best) return best;
   let bi = -1; bd = 8;
@@ -2367,11 +2367,12 @@ function pick(X, Y, loose) {
   }
   if (bi >= 0) return fieldObj(bi);
   if (loose) { // a click a little way off still picks the nearest object or star, as long as nothing else is nearly as close
-    const R = matchMedia('(pointer: coarse)').matches ? 60 : 44; let a = null, da = 1e9, db = 1e9;
-    const consider = (d, o) => { if (d < da) { db = da; da = d; a = o; } else if (d < db) db = d; };
-    for (const p of screenPts) consider(Math.hypot(p.X - X, p.Y - Y), p.o);
-    for (let k = 0; k < fieldPts.length; k += 3) consider(Math.hypot(fieldPts[k + 1] - X, fieldPts[k + 2] - Y), fieldPts[k]);
-    if (a !== null && da < R && db > da * 1.8 + 12) return typeof a === 'number' ? fieldObj(a) : a;
+    // labels on or off: the nearest object within reach (a near-tie goes to the more important one), else the nearest star
+    const R = matchMedia('(pointer: coarse)').matches ? 68 : 52; let a = null, da = 1e9;
+    for (const p of screenPts) { const d = Math.hypot(p.X - X, p.Y - Y); if (d < da || (d < da + 4 && a && p.o.pr < a.pr)) { da = Math.min(d, da); a = p.o; } }
+    if (a && da < R) return a;
+    let si = -1, ds = 0.6 * R; for (let k = 0; k < fieldPts.length; k += 3) { const d = Math.hypot(fieldPts[k + 1] - X, fieldPts[k + 2] - Y); if (d < ds) { ds = d; si = fieldPts[k]; } }
+    if (si >= 0) return fieldObj(si);
   }
   let inner = null;
   for (const rg of REGIONS) {
@@ -4065,7 +4066,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=dff17f2b" data-place="info" defer></script>
+<script src="../music/music.js?v=587c7a32" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

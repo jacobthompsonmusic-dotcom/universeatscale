@@ -352,12 +352,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=dff17f2b"></script>
-<script src="../shared/clock.js?v=dff17f2b"></script>
-<script src="../shared/fold.js?v=dff17f2b"></script>
-<script src="baked/manifest.js?v=dff17f2b"></script>
-<script src="../shared/perf.js?v=dff17f2b"></script>
-<script src="../shared/galaxy-volume.js?v=dff17f2b"></script>
+<script src="../shared/frame.js?v=587c7a32"></script>
+<script src="../shared/clock.js?v=587c7a32"></script>
+<script src="../shared/fold.js?v=587c7a32"></script>
+<script src="baked/manifest.js?v=587c7a32"></script>
+<script src="../shared/perf.js?v=587c7a32"></script>
+<script src="../shared/galaxy-volume.js?v=587c7a32"></script>
 <script>
 (() => {
 'use strict';
@@ -3060,11 +3060,11 @@ function bodyUnder(X, Y, rad = 18) {
   for (const o of LIST) if (o.onScreen) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < bd || (d === bd && best && o.pr < best.pr)) { bd = d; best = o; } }
   return best;
 }
-// a click a little way off any body still picks the nearest one, as long as nothing else is nearly as close (no guessing in a crowd)
-function looseUnder(X, Y) {
-  const R = matchMedia('(pointer: coarse)').matches ? 64 : 48; let a = null, da = 1e9, db = 1e9;
-  for (const o of LIST) if (o.onScreen) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < da) { db = da; da = d; a = o; } else if (d < db) db = d; }
-  return a && da < R && db > da * 1.8 + 14 ? a : null;
+// a click a little way off any body still picks the nearest one (a near-tie goes to the more important body)
+function looseUnder(X, Y) {   // (labels on or off: a click anywhere near a body picks the nearest one)
+  const R = matchMedia('(pointer: coarse)').matches ? 72 : 56; let a = null, da = 1e9;
+  for (const o of LIST) if (o.onScreen) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < da || (d < da + 4 && o.pr < a.pr)) { da = Math.min(d, da); a = o; } }
+  return a && da < R ? a : null;
 }
 canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; collapse(true); UAS_FOLD.foldAll(); });   // a tap on the map puts the menus away
 canvas.addEventListener('pointerup', e => {
@@ -3080,7 +3080,7 @@ canvas.addEventListener('pointerup', e => {
     }
     if (hit && hit.object === fg.planet) return select(fg);
   }
-  const best = bodyUnder(e.clientX, e.clientY, 14) || looseUnder(e.clientX, e.clientY);
+  const best = bodyUnder(e.clientX, e.clientY, 20) || looseUnder(e.clientX, e.clientY);
   if (best) return select(best);
   select(null);
 });
@@ -4251,7 +4251,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=dff17f2b" data-place="info" defer></script>
+<script src="../music/music.js?v=587c7a32" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
