@@ -367,12 +367,21 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=84e9f610"></script>
-<script src="../shared/clock.js?v=84e9f610"></script>
-<script src="../shared/fold.js?v=84e9f610"></script>
-<script src="baked/manifest.js?v=84e9f610"></script>
-<script src="../shared/perf.js?v=84e9f610"></script>
-<script src="../shared/galaxy-volume.js?v=84e9f610"></script>
+<<<<<<< ours
+<script src="../shared/frame.js?v=308b5c57"></script>
+<script src="../shared/clock.js?v=308b5c57"></script>
+<script src="../shared/fold.js?v=308b5c57"></script>
+<script src="baked/manifest.js?v=308b5c57"></script>
+<script src="../shared/perf.js?v=308b5c57"></script>
+<script src="../shared/galaxy-volume.js?v=308b5c57"></script>
+=======
+<script src="../shared/frame.js?v=308b5c57"></script>
+<script src="../shared/clock.js?v=308b5c57"></script>
+<script src="../shared/fold.js?v=308b5c57"></script>
+<script src="baked/manifest.js?v=308b5c57"></script>
+<script src="../shared/perf.js?v=308b5c57"></script>
+<script src="../shared/galaxy-volume.js?v=308b5c57"></script>
+>>>>>>> theirs
 <script>
 (() => {
 'use strict';
@@ -1336,6 +1345,21 @@ SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 
 SUN.corona.scale.set(SUN.R * 6, SUN.R * 6, 1); SUN.root.add(SUN.corona);
 SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false }));
 SUN.root.add(SUN.glare);
+// ?diag=1 test variants for the cyan flecks some iPhones/iPads draw in the glare: A skips the tone curve, B uploads the glare picture
+// premultiplied (iOS can garble a canvas's faint edge colours when un-premultiplying it), C draws the glare from a formula, no picture
+const GLARE_STOPS = [[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']];
+function glareVariant(v) {
+  const old = SUN.glare.material, o = { map: radialSprite(GLARE_STOPS), depthWrite: false, transparent: true, sizeAttenuation: false };
+  if (v === 'A' || v === 'C') o.toneMapped = false;
+  if (v === 'B') { o.map.premultiplyAlpha = true; o.premultipliedAlpha = true; }
+  const m = new THREE.SpriteMaterial(o); m.opacity = old.opacity;
+  if (v === 'C') m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+    'highp float gr = clamp(length(vUv - 0.5) * 2.0, 0.0, 1.0);\n' +
+    'highp float ga = gr < 0.08 ? 1.0 : gr < 0.25 ? mix(1.0, 0.25, (gr - 0.08) / 0.17) : 0.25 * (1.0 - (gr - 0.25) / 0.75);\n' +
+    'highp vec3 gc = gr < 0.08 ? mix(vec3(1.0, 1.0, 0.98), vec3(1.0, 0.98, 0.92), gr / 0.08) : gr < 0.25 ? mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.9, 0.745), (gr - 0.08) / 0.17) : mix(vec3(1.0, 0.9, 0.745), vec3(1.0, 0.863, 0.706), (gr - 0.25) / 0.75);\n' +
+    'diffuseColor *= vec4(clamp(gc, 0.0, 1.0), clamp(ga, 0.0, 1.0));').replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n  gl_FragColor = clamp(gl_FragColor, 0.0, 1.0);'); };
+  SUN.glare.material = m; old.map.dispose(); old.dispose(); bumpIdle();
+}
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
 // slowly rises, swells and fades, and now and then one lifts right off; sped up a great deal (real ones take hours to days), and
@@ -4145,7 +4169,7 @@ function frame(t) {
   // the Sun's glare shrinks with distance
   relOf(SUN, p); const dAU = p.distanceTo(camera.position) / AUS;
   const sz = (Math.min(0.6, 2.4 / dAU) + 0.04) * fk; SUN.glare.scale.set(sz, sz, 1);
-  SUN.glare.material.opacity = THREE.MathUtils.clamp((dAU - 0.01) / 0.05, 0, 1) * (SKY.on ? Math.pow(1 - ECL.obsc, 1.5) : 1);
+  SUN.glare.material.opacity = THREE.MathUtils.clamp((dAU - 0.01) / 0.05, 0, 1) * (SKY.on ? Math.pow(Math.max(0, 1 - ECL.obsc), 1.5) : 1);
   SUN.corona.material.opacity = SKY.on ? 0.35 + 0.65 * sstep(ECL.obsc, 0.97, 1) : 1;   // the corona shows round the black Moon at totality
   if (SUN.corona.userData.sky !== SKY.on) { SUN.corona.userData.sky = SKY.on; SUN.corona.material.color.setRGB(...(SKY.on ? [1, 1, 1] : [1, 0.96, 0.9])); }   // white, as the eye would see it
 
@@ -4262,7 +4286,8 @@ if (EMBED) addEventListener('message', e => {
   else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; if (m.turn && fly) fly.turn = m.turn; }   // turn: [start, end] of the flight (0–1) over which the look swings to the new target
   else if (m.cmd === 'playtoggle') { playBtn.click(); }
-  else if (m.cmd === 'diag') { if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
+  else if (m.cmd === 'diag') { if (m.k === 'glareFix') glareVariant(m.v);
+    else if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
     else if (m.on) { DIAG.off.delete(m.k); for (const o of (DIAG_PARTS[m.k] ? DIAG_PARTS[m.k]() : [])) if (o) o.visible = true; } else DIAG.off.add(m.k); bumpIdle(); }
   else if (m.cmd === 'diaginfo') parent.postMessage({ src: 'uas-ss', diag: diagInfo() }, '*');
   else if (m.cmd === 'busy') { lastInput = performance.now(); }   // the galaxy map is moving (or someone's using the page): background work waits
@@ -4389,7 +4414,11 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=84e9f610" data-place="info" defer></script>
+<<<<<<< ours
+<script src="../music/music.js?v=308b5c57" data-place="info" defer></script>
+=======
+<script src="../music/music.js?v=308b5c57" data-place="info" defer></script>
+>>>>>>> theirs
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

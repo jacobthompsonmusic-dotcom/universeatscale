@@ -488,15 +488,23 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
   const L = P.querySelector('#diagl'), state = {};
   for (const [map, k, label] of parts) { const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:8px;align-items:center;padding:5px 0'; r.innerHTML = '<input type="checkbox" checked style="width:20px;height:20px"> ' + label; L.appendChild(r);
     state[k] = true; r.querySelector('input').onchange = e => { state[k] = e.target.checked; (map === 'ss' ? toSS : toMW)({ cmd: 'diag', k, on: e.target.checked }); }; }
+  const gf = document.createElement('div'); gf.style.cssText = 'margin:2px 0 8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.15)';
+  gf.innerHTML = '<div style="opacity:.8;margin-bottom:4px">Glare fix to try (keep Sun glare ticked):</div>' + [['0', 'Original'], ['A', 'Fix A'], ['B', 'Fix B'], ['C', 'Fix C']].map(([v, t]) =>
+    '<label style="display:inline-flex;gap:4px;align-items:center;margin-right:10px;padding:4px 0"><input type="radio" name="gfix" value="' + v + '"' + (v === '0' ? ' checked' : '') + ' style="width:18px;height:18px">' + t + '</label>').join('');
+  L.appendChild(gf); state.glareFix = '0';
+  gf.querySelectorAll('input').forEach(i => i.onchange = () => { state.glareFix = i.value; toSS({ cmd: 'diag', k: 'glareFix', v: i.value }); });
   let info = {};
   addEventListener('message', e => { if (e.data && e.data.src === 'uas-ss' && e.data.diag) { info = e.data.diag; P.querySelector('#diagi').textContent = Object.entries(info).map(([k, v]) => k + ': ' + v).join(' · '); } });
   setTimeout(() => toSS({ cmd: 'diaginfo' }), 4000);
-  P.querySelector('#diagc').onclick = () => { const off = Object.keys(state).filter(k => !state[k]); const t = JSON.stringify({ info, off });
+  P.querySelector('#diagc').onclick = () => { const off = Object.keys(state).filter(k => !state[k]); const t = JSON.stringify({ info, off, glareFix: state.glareFix });
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => P.querySelector('#diagc').textContent = 'Copied ✓', () => prompt('Copy this:', t)); };
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '84e9f610';
+<<<<<<< ours
+=======
+>>>>>>> theirs
+const UAS_V = '308b5c57';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -506,9 +514,15 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=84e9f610"></script>
+<<<<<<< ours
+<script src="../shared/fold.js?v=308b5c57"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=84e9f610" data-place="ladder" defer></script>
+<script src="../music/music.js?v=308b5c57" data-place="ladder" defer></script>
+=======
+<script src="../shared/fold.js?v=308b5c57"></script>
+<script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
+<script src="../music/music.js?v=308b5c57" data-place="ladder" defer></script>
+>>>>>>> theirs
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
