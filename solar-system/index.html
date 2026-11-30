@@ -81,6 +81,13 @@
   .lab { position:absolute; left:0; top:0; transform:translate(10px,-50%); white-space:nowrap; font:italic 15px "IM Fell English", Georgia, serif; color:rgba(235,230,222,0.85); text-shadow:0 0 3px rgba(0,0,0,0.55); pointer-events:auto; cursor:pointer; padding:2px 4px; border-radius:5px; }
   .lab.big { font-weight:600; font-size:13px; color:#fff6e6; }
   .lab.site { font-size:12px; color:rgba(255,226,170,0.92); pointer-events:auto; cursor:pointer; transform:none; }
+  .lab.site.sel { color:#fff3d6; font-size:13px; text-shadow:0 0 6px rgba(0,0,0,.9); }
+  .lab.site.sel::before { width:7px; height:7px; box-shadow:0 0 0 2px rgba(255,207,110,.35), 0 0 8px #ffcf6e; }
+  #info-sites { margin:4px 0 10px; max-height:200px; overflow-y:auto; }
+  #info-sites .h { font-size:11px; letter-spacing:.12em; text-transform:uppercase; opacity:.6; margin-bottom:4px; }
+  #info-sites button { display:block; width:100%; text-align:left; background:none; border:0; border-top:1px solid rgba(255,255,255,.07); color:rgba(255,226,170,.9); font:inherit; font-size:13px; padding:4px 2px; cursor:pointer; }
+  #info-sites button:hover { color:#fff; background:rgba(255,207,110,.08); }
+  #info-sites button span { opacity:.5; float:right; }
   .lab.site::before { content:''; display:inline-block; width:5px; height:5px; border-radius:50%; background:#ffcf6e; box-shadow:0 0 4px #ffcf6e; margin-right:5px; vertical-align:middle; }
   .lab.dwarf { font-size:12.5px; color:rgba(225,220,210,0.7); }   /* dwarf planets: smaller and quieter than the planets */
   .lab.mark { color:rgba(190,206,236,0.72); font-size:12.5px; letter-spacing:0.09em; text-transform:uppercase; pointer-events:none; cursor:default; }
@@ -286,6 +293,7 @@
   <h2 id="info-name"><span id="info-nm"></span><span id="info-sym"></span></h2>
   <dl id="info-facts"></dl>
   <p class="blurb" id="info-blurb"></p>
+  <div id="info-sites" style="display:none"></div>
   <button class="go" id="info-go">Fly here</button>
   <button class="go" id="info-see" style="display:none"></button>
   <button class="go" id="info-sky" style="display:none">See the sky from here</button>
@@ -357,12 +365,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=12591204"></script>
-<script src="../shared/clock.js?v=12591204"></script>
-<script src="../shared/fold.js?v=12591204"></script>
-<script src="baked/manifest.js?v=12591204"></script>
-<script src="../shared/perf.js?v=12591204"></script>
-<script src="../shared/galaxy-volume.js?v=12591204"></script>
+<script src="../shared/frame.js?v=e410339d"></script>
+<script src="../shared/clock.js?v=e410339d"></script>
+<script src="../shared/fold.js?v=e410339d"></script>
+<script src="baked/manifest.js?v=e410339d"></script>
+<script src="../shared/perf.js?v=e410339d"></script>
+<script src="../shared/galaxy-volume.js?v=e410339d"></script>
 <script>
 (() => {
 'use strict';
@@ -1445,7 +1453,7 @@ function probeModel(key) {
     m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); return m; };
   const dish = (D, depth, z, mat) => { const pts = []; for (let i = 0; i <= 16; i++) { const r = D / 2 * i / 16; pts.push(new THREE.Vector2(r, depth * (r / (D / 2)) ** 2)); }
     const m = add(new THREE.LatheGeometry(pts, 48), mat, 0, 0, z); m.rotation.x = Math.PI / 2; return m; };   // the bowl opens toward +Z
-  const white = M(0xc9c5ba, { r: 0.7, m: 0.1, ds: true }), grey = M(0x8a8c90), dark = M(0x47474d, { r: 0.7 }), gold = M(0xc9a248, { r: 0.35, m: 0.85 }), boom = M(0x9a9da3, { r: 0.6 });
+  const white = M(0x8e8b84, { r: 0.85, m: 0.05, ds: true }), grey = M(0x606266, { r: 0.7 }), dark = M(0x343438, { r: 0.8 }), gold = M(0x9c7a34, { r: 0.6, m: 0.55 }), boom = M(0x6c6f74, { r: 0.75 });   // (toned down: they were blowing out)
   if (key === 'nh') {
     const sh = new THREE.Shape(); sh.moveTo(-1.35, -0.7); sh.lineTo(1.35, -0.7); sh.lineTo(0, 1.4); sh.closePath();
     add(new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false }), gold, 0, 0, -0.35);
@@ -1493,7 +1501,7 @@ function updateProbes(camD) {
     while (k < P.r.length && P.r[k] < rr) k++;
     P.pos.set(q[0] * AUS, q[2] * AUS, -q[1] * AUS); arr.set([P.pos.x, P.pos.y, P.pos.z], k * 3);
     P.line.geometry.attributes.position.needsUpdate = true; P.line.geometry.setDrawRange(0, k + 1);
-    P.dot.geometry.attributes.position.array.set([P.pos.x, P.pos.y, P.pos.z]); P.dot.geometry.attributes.position.needsUpdate = true;
+    P.dot.position.copy(P.pos);   // (moved as an object, in double precision: a 145 AU vertex in a float32 buffer is only good to ~2,000 km)
     P.line.material.opacity = 0.55 * a * (1 - 0.95 * sstep(R, 350, 1100)); P.dot.material.opacity = a;   // the paths fade away once the planets fill the view, so they don't clutter it
     if (!P.el) continue;
     _pp.copy(P.pos).sub(origin); if (deep.t > 0) _pp.applyQuaternion(scene.quaternion); _pp.project(camera);
@@ -2595,7 +2603,7 @@ function select(o) {
     if (o.name === 'Ganymede') f.push(['Magnetic field', 'Its own, the only moon’s: about 0.007 gauss at the equator (Galileo, 1996)'], ['Magnetosphere', 'A small one, about two Ganymede radii out, nested inside Jupiter’s; the lines from its polar caps join Jupiter’s field, and its auroral ovals glow at about 45° latitude']);
   }
   document.getElementById('info-facts').innerHTML = f.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  document.getElementById('info-blurb').textContent = o.blurb;
+  document.getElementById('info-blurb').textContent = o.blurb; showSiteList(o);
   const go = document.getElementById('info-go'); go.style.display = isRing || o.kind === 'site' || (o.kind === 'probe' && !o.au) ? 'none' : 'inline-block'; showSee(o);
   go.textContent = focus === o ? 'Centred here' : 'Fly here'; go.classList.toggle('on', focus === o);
   info.style.display = 'block';
@@ -3029,16 +3037,44 @@ function buildSites() {
       el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('click', e => { e.stopPropagation(); select(site); });   // a click: its write-up in the card
       SITES.list.push({ b, mesh, R, loc, el, site }); } }
 }
+// the nearest landing site to a click, if any is within easy reach (they're tiny: be generous)
+function siteUnder(X, Y) {
+  if (!SITES.list) return null; const R = matchMedia('(pointer: coarse)').matches ? 46 : 34; let b = null, bd = R;
+  for (const s of SITES.list) if (s.hit) { const d = Math.hypot(s.sx - X, s.sy - Y); if (d < bd) { bd = d; b = s; } }
+  return b && b.site;
+}
+// picked from a card's list: swing round the world (keeping the same height) until the site faces you
+function turnToSite() {
+  const T = SITES.tw, s = T.s; if (focus !== s.b || fly) { SITES.tw = null; return; }
+  const f = Math.min(1, (performance.now() - T.t0) / 1400), e = f * f * (3 - 2 * f);
+  s.mesh.localToWorld(_sv.copy(s.loc)); s.mesh.getWorldPosition(_sn); const to = _sv.sub(_sn).normalize(), c = controls.target;
+  const L = camera.position.distanceTo(c), d = T.from.clone().lerp(to, e); if (d.lengthSq() < 1e-6) d.copy(to); d.normalize();
+  camera.position.copy(c).addScaledVector(d, L); controls.update(); if (f >= 1) SITES.tw = null;
+}
+function showSiteList(o) {
+  const box = document.getElementById('info-sites');
+  if (!o || o.kind !== 'site' || !SITES.list) { box.style.display = 'none'; return; }
+  const others = SITES.list.filter(s => s.b === o.body && s.site !== o);
+  if (!others.length) { box.style.display = 'none'; return; }
+  box.innerHTML = `<div class="h">Also on ${o.body.name === 'Moon' ? 'the Moon' : o.body.name}</div>` + others.map((s, i) => `<button data-i="${SITES.list.indexOf(s)}">${s.site.name} <span>${s.site.info[0].slice(-4)}</span></button>`).join('');
+  box.style.display = 'block';
+  box.querySelectorAll('button').forEach(bt => bt.onclick = e => { e.stopPropagation(); const s = SITES.list[+bt.dataset.i]; select(s.site);
+    if (focus === s.b) { const c = controls.target; SITES.tw = { s, t0: performance.now(), from: camera.position.clone().sub(c).normalize() }; } });
+}
 function updateSites() {
   if (!SITES.list) { if (typeof labelBox === 'undefined' || !MOONS.length) return; buildSites(); }
   const W = innerWidth, H = innerHeight, pxs = H / 2 / Math.tan(camera.fov * DEG / 2), show = opts.labels !== false && !SKY.on;
+  if (SITES.tw) turnToSite();
   for (const s of SITES.list) {
-    let on = false;
-    if (show && s.mesh.visible) { s.mesh.localToWorld(_sv.copy(s.loc)); const d = _sv.distanceTo(camera.position), px = s.R / d * pxs;
-      if (px > 90) { s.mesh.getWorldPosition(_sn); _sn.subVectors(_sv, _sn).normalize(); const face = _sn.dot(_sv.clone().sub(camera.position).normalize());
-        if (face < -0.15) { const v = _sv.project(camera); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) {
-          on = true; const a = Math.min(1, (px - 90) / 80) * Math.min(1, (-face - 0.15) / 0.25); s.el.style.opacity = a.toFixed(2);
-          s.el.style.transform = `translate(${((v.x + 1) / 2 * W - 5).toFixed(1)}px, ${((1 - v.y) / 2 * H - 5).toFixed(1)}px)`; } } } }
+    let on = false; s.hit = false;
+    if (!SKY.on && s.mesh.visible) { s.mesh.localToWorld(_sv.copy(s.loc)); const d = _sv.distanceTo(camera.position), px = s.R / d * pxs;
+      if (px > 45) { s.mesh.getWorldPosition(_sn); _sn.subVectors(_sv, _sn).normalize(); const face = _sn.dot(_sv.clone().sub(camera.position).normalize());
+        if (face < -0.08) { const v = _sv.project(camera); if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) {
+          s.hit = true; s.sx = (v.x + 1) / 2 * W; s.sy = (1 - v.y) / 2 * H;   // (clickable whether or not its name shows)
+          const sel = selected === s.site;
+          if ((show && px > 90 && face < -0.15) || sel) { on = true; const a = sel ? 1 : Math.min(1, (px - 90) / 80) * Math.min(1, (-face - 0.15) / 0.25); s.el.style.opacity = a.toFixed(2);
+            s.el.style.transform = `translate(${(s.sx - 5).toFixed(1)}px, ${(s.sy - 5).toFixed(1)}px)`; } } } } }
+    s.el.classList.toggle('sel', selected === s.site);
     if (on !== (s.el.style.display !== 'none')) s.el.style.display = on ? 'block' : 'none';
   }
 }
@@ -3050,7 +3086,8 @@ function updateLabels() {
     o.ax = (v.x + 1) / 2 * W; o.ay = (1 - v.y) / 2 * H; o.px = radiusOf(o) / dist * pxs; o.ndc = v; o.dist = dist;
     o.onScreen = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !(occ && o !== fg && o.kind === 'moon' && o.parent === fg && hiddenBy(p, occ, fg.R));
     o.belowH = SKY.on && !SKY.lifted && (o === EARTH || behindSkyline(p)); if (o.belowH) o.onScreen = false;
-    if (o.kind === 'moon') { const par = o.parent; if (Math.hypot(o.ax - par.ax, o.ay - par.ay) < 12 + par.px) o.onScreen = false;
+    if (o.kind === 'moon') { const par = o.parent; o.far = o !== selected && par.dist > 0.6 * AUS;   // from across the solar system no planet's moons get names — not even the far-flung little ones
+      if (o.far || Math.hypot(o.ax - par.ax, o.ay - par.ay) < 12 + par.px) o.onScreen = false;
       if (SKY.on && !SKY.lifted && o.name !== 'Moon' && !SKYMOON.V[o.name]) o.onScreen = false; }   // from the ground only the moons you could really see get a name
     else if (o.isPlanet && o !== selected && SUN.dist > 60 * AUS && Math.hypot(o.ax - SUN.ax, o.ay - SUN.ay) < 18) o.onScreen = false; // from far out the planets melt into the Sun
   }
@@ -3062,7 +3099,7 @@ function updateLabels() {
     if (o.dot && o.dot.material) o.dot.material.visible = !o.occl;
     // clickable: anything in the frame and not hidden behind a nearer body — even where its name is left off to keep things tidy
     o.pick = o.ndc.z < 1 && Math.abs(o.ndc.x) < 1.05 && Math.abs(o.ndc.y) < 1.05 && !o.occl && !o.belowH && !(SKY.on && !SKY.lifted && o.kind === 'moon' && o.name !== 'Moon' && !SKYMOON.V[o.name])
-      && !(o.kind === 'moon' && Math.hypot(o.ax - o.parent.ax, o.ay - o.parent.ay) < 12 + o.parent.px);   // a moon still tucked against its planet: the planet gets the click
+      && !(o.kind === 'moon' && (o.far || Math.hypot(o.ax - o.parent.ax, o.ay - o.parent.ay) < 12 + o.parent.px));   // a moon still tucked against its planet: the planet gets the click
   }
   const order = LIST.slice().sort((a, b) => (a === selected ? -1 : b === selected ? 1 : a.pr - b.pr));
   for (const o of order) { // pass 2: which names fit?
@@ -3119,6 +3156,7 @@ canvas.addEventListener('pointerup', e => {
     }
     if (hit && hit.object === fg.planet) return select(fg);
   }
+  const st = siteUnder(e.clientX, e.clientY); if (st) return select(st);   // a landing site near the click wins over the world it's on
   const best = bodyUnder(e.clientX, e.clientY, 20) || looseUnder(e.clientX, e.clientY);
   if (best) return select(best);
   select(null);
@@ -4295,7 +4333,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=12591204" data-place="info" defer></script>
+<script src="../music/music.js?v=e410339d" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
