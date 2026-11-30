@@ -351,6 +351,8 @@ function cap(h, p) { tCap.classList.remove('on'); clearTimeout(cap.t);
 const fade = on => { tFade.style.opacity = on ? 1 : 0; };
 function tourStop(finished) {
   if (!TOUR.on) return; TOUR.on = false; TOUR.run++;
+  TOUR.resume = finished ? 0 : Math.max(0, performance.now() - TOUR.t0 - 3000);   // left part-way: the rocket button picks it up again from here (a few seconds back)
+  tourBtn.title = TOUR.resume ? 'Carry on the journey from where you left it' : 'A five-minute guided journey from Earth to the edge of the observable universe';
   document.body.classList.remove('tour'); cap(null); fade(false); tBar.style.width = '0';
   if (TOUR.labels === false) tourLabels(true);   // names come back after the journey
   { const q = document.getElementById('tourquote'); q.classList.remove('on'); q.innerHTML = ''; }
@@ -439,7 +441,7 @@ window.UAS_JOURNEY = function (skipTo) {   // skipTo (ms): start part-way throug
     tourStop(true);
   })().catch(() => {});
 };
-tourBtn.onclick = () => { try { window.UAS_MUSIC_PLAY && window.UAS_MUSIC_PLAY(); } catch (e) {} window.UAS_JOURNEY(); };   // with the soundtrack
+tourBtn.onclick = () => { try { window.UAS_MUSIC_PLAY && window.UAS_MUSIC_PLAY(); } catch (e) {} const r = TOUR.resume; TOUR.resume = 0; tourBtn.title = 'A five-minute guided journey from Earth to the edge of the observable universe'; window.UAS_JOURNEY(r && r < TOUR.total * 0.98 ? r : undefined); };   // with the soundtrack; resumes where you left it   // with the soundtrack
 document.getElementById('tourend').onclick = () => tourStop();
 // drag or click the progress line to jump anywhere in the journey
 { const bar = document.getElementById('tourbar'), tip = bar.querySelector('b');
@@ -483,7 +485,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '974b7e75';
+const UAS_V = 'd37ebf6b';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -493,9 +495,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=974b7e75"></script>
+<script src="../shared/fold.js?v=d37ebf6b"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=974b7e75" data-place="ladder" defer></script>
+<script src="../music/music.js?v=d37ebf6b" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

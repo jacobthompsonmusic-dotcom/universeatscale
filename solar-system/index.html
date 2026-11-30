@@ -365,12 +365,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=974b7e75"></script>
-<script src="../shared/clock.js?v=974b7e75"></script>
-<script src="../shared/fold.js?v=974b7e75"></script>
-<script src="baked/manifest.js?v=974b7e75"></script>
-<script src="../shared/perf.js?v=974b7e75"></script>
-<script src="../shared/galaxy-volume.js?v=974b7e75"></script>
+<script src="../shared/frame.js?v=d37ebf6b"></script>
+<script src="../shared/clock.js?v=d37ebf6b"></script>
+<script src="../shared/fold.js?v=d37ebf6b"></script>
+<script src="baked/manifest.js?v=d37ebf6b"></script>
+<script src="../shared/perf.js?v=d37ebf6b"></script>
+<script src="../shared/galaxy-volume.js?v=d37ebf6b"></script>
 <script>
 (() => {
 'use strict';
@@ -2699,7 +2699,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
 function moonPrep(t, P, m) {   // returns the texture to use, after toning; sets the brightness
   const img = t.image, full = P.desat || P.fill, c = document.createElement('canvas'), w = full ? img.width : 64, h = full ? img.height : 32; c.width = w; c.height = h;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); const im = g.getImageData(0, 0, w, h);
-  const meanLin = moonPix(im.data, w, h, P, full); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * P.A / meanLin)) : 1);
+  const meanLin = moonPix(im.data, w, h, P, full); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * Math.min(P.A, 0.8) / meanLin)) : 1);
   if (!full) return t;
   g.putImageData(im, 0, 0); const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t.dispose(); return ct;
 }
@@ -2726,7 +2726,7 @@ function photoLoad(item) {
   new THREE.TextureLoader().setCrossOrigin('anonymous').load(P.u, t0 => {
     if (item.P && (P.desat || P.fill) && MOONW) {   // the big moon maps: worked on in the worker, then just the upload waits for a quiet moment
       MOONW(t0.image, P).then(r => { const c = document.createElement('canvas'); c.width = r.im.width; c.height = r.im.height; c.getContext('2d').putImageData(r.im, 0, 0);
-        const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t0.dispose(); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * P.A / r.mean)) : 1);
+        const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t0.dispose(); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * Math.min(P.A, 0.8) / r.mean)) : 1);
         whenQuiet(() => done(ct, true)); }, () => whenQuiet(() => done(t0)));
     } else whenQuiet(() => done(t0)); }, undefined, () => { item.state = 3; photoNext(); });
   function done(t, prepped) {
@@ -3109,7 +3109,7 @@ function calibrateAlbedo() {
     const A = albedoOf(o); if (A === undefined) continue; const img = m.map.image; if (!img || !(img.width > 1) || (img.complete === false)) { left++; continue; }
     if (m._albImg === img) continue; m._albImg = img;
     const mean = meanLinOf(img); if (!(mean > 0.002)) continue;
-    m.color.setScalar(Math.max(0.03, Math.min(1.6, MOON_K * Math.min(A, 1) / mean))); IDLE.dirty = (IDLE.dirty || 0) + 1; }
+    m.color.setScalar(Math.max(0.03, Math.min(1.6, MOON_K * Math.min(A, 0.8) / mean))); IDLE.dirty = (IDLE.dirty || 0) + 1; }
   return left;
 }
 let albT = 0; addEventListener('load', () => setTimeout(() => calibrateAlbedo(), 300));
@@ -4087,7 +4087,7 @@ function frame(t) {
   if (simMs > TMAX || simMs < TMIN) { simMs = Math.min(TMAX, Math.max(TMIN, simMs)); CK.set(simMs); playing = false; CK.setPlaying(false); playBtn.textContent = '▶\ufe0e'; }
   // far from the Sun: stay centred on it, and turn the scene from the frame of Earth's orbit to the galaxy's
   { const r0 = camera.position.distanceTo(controls.target) / AUS;
-    if (r0 > 1500 && !fly) { if (focus !== SUN) setFocus(SUN); if (selected && !selected.isSun && selected.kind !== 'probe' && r0 > 4000) select(null); if (controls.target.lengthSq() > 0) { _v1.copy(controls.target).multiplyScalar(0.2); controls.target.sub(_v1); camera.position.sub(_v1); } }
+    if (r0 > 1500 && !fly) { if (focus !== SUN) setFocus(SUN); if (r0 > 4000 && (!selected || (!selected.isSun && selected.kind !== 'probe'))) select(SUN); /* zoomed right out: the Sun is the one picked, so zooming back in comes home */ if (controls.target.lengthSq() > 0) { _v1.copy(controls.target).multiplyScalar(0.2); controls.target.sub(_v1); camera.position.sub(_v1); } }
     deep.t = sstep(Math.log(r0), Math.log(3000), Math.log(60000));
     // the camera turns along with everything, so whatever you're looking at — the band of the Milky Way included — stays where it is on screen
     _qn.copy(Q_ID).slerp(Q_GAL, deep.t);
@@ -4369,7 +4369,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=974b7e75" data-place="info" defer></script>
+<script src="../music/music.js?v=d37ebf6b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
