@@ -350,12 +350,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=d63f1a62"></script>
-<script src="../shared/clock.js?v=d63f1a62"></script>
-<script src="../shared/fold.js?v=d63f1a62"></script>
-<script src="baked/manifest.js?v=d63f1a62"></script>
-<script src="../shared/perf.js?v=d63f1a62"></script>
-<script src="../shared/galaxy-volume.js?v=d63f1a62"></script>
+<script src="../shared/frame.js?v=d13ad530"></script>
+<script src="../shared/clock.js?v=d13ad530"></script>
+<script src="../shared/fold.js?v=d13ad530"></script>
+<script src="baked/manifest.js?v=d13ad530"></script>
+<script src="../shared/perf.js?v=d13ad530"></script>
+<script src="../shared/galaxy-volume.js?v=d13ad530"></script>
 <script>
 (() => {
 'use strict';
@@ -4126,7 +4126,7 @@ if (EMBED) addEventListener('message', e => {
     if (m.name) { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) {
       const D = m.distR ? radiusOf(o) * m.distR : undefined; let dir;
       // keep: fly straight on towards it and stop on the near side, so the view carries on from the last one instead of swinging round
-      if (m.keep) dir = camera.position.clone().sub(o.mesh.getWorldPosition(new THREE.Vector3())).normalize();
+      if (m.keep) dir = camera.position.clone().sub(relOf(o)).normalize();   // (relOf: planets have no mesh of their own here)
       if (m.backlit) dir = backlitMW(o, D || defaultDist(o));
       flyTo(o, D, dir, m.dur); select(o); } } }
   else if (m.cmd === 'opt') { if (opts[m.k] !== m.on) document.querySelector(`.tg[data-k="${m.k}"]`).click(); }
@@ -4244,7 +4244,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=d63f1a62" data-place="info" defer></script>
+<script src="../music/music.js?v=d13ad530" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
