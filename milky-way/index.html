@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=d3b0e04e"></script>
-<script src="../shared/clock.js?v=d3b0e04e"></script>
-<script src="../shared/fold.js?v=d3b0e04e"></script>
-<script src="../shared/perf.js?v=d3b0e04e"></script>
-<script src="../shared/galaxy-volume.js?v=d3b0e04e"></script>
+<script src="../shared/frame.js?v=7ff26d0b"></script>
+<script src="../shared/clock.js?v=7ff26d0b"></script>
+<script src="../shared/fold.js?v=7ff26d0b"></script>
+<script src="../shared/perf.js?v=7ff26d0b"></script>
+<script src="../shared/galaxy-volume.js?v=7ff26d0b"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1495,7 +1495,7 @@ function drawGalaxy3D() {
   if (key !== GX.key) {
     const now = performance.now(), ft = now - GX.last; GX.last = now;   // too slow? draw it a little coarser
     const settle = GX.settle; GX.settle = false;   // the one full-quality redraw after moving: don't let it adjust quality or schedule another
-    if (!settle) { if (ft > 50 && ft < 400) GX.q = Math.max(0.35, GX.q * 0.9); else if (ft < 24) GX.q = Math.min(1, GX.q * 1.03); }
+    if (!settle) { if (ft > 26 && ft < 400) GX.q = Math.max(0.35, GX.q * 0.9); else if (ft < 19) GX.q = Math.min(1, GX.q * 1.03); }   // aims for full frame rate while moving (was: only below 20 fps); a sharp redraw follows when you stop
     const qq = Math.min(MWQ.vol[MWQ.level], GX.q > 0.86 ? 1 : GX.q > 0.64 ? 0.75 : GX.q > 0.47 ? 0.55 : 0.4);   // a few fixed steps, so the resolution doesn't change every frame
     const q = Math.min(1, 1100 / Math.max(Wd, Ht)) * Math.min(dpr, 1.25) * qq * (window.UAS_PERF.tier > 0 ? 0.7 : 1) /* phones: a lighter volume */, w = Math.max(2, Math.round(Wd * q)), h = Math.max(2, Math.round(Ht * q));
     // the canvas stays at its largest size and a lower quality just draws into a corner of it: resizing a WebGL canvas
@@ -4016,7 +4016,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d3b0e04e" data-place="info" defer></script>
+<script src="../music/music.js?v=7ff26d0b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
