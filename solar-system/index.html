@@ -130,6 +130,11 @@
   #dp-ecl .h { flex-basis:100%; text-align:center; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); opacity:0.8; margin-top:2px; }
   #dp-ecl button { height:auto !important; padding:4px 9px !important; font-size:13px !important; line-height:1.25; }
   #dp-ecl button small { display:block; font-size:11px; opacity:0.7; }
+  #dp-ecl button.h { border:0 !important; background:none !important; cursor:pointer; color:var(--muted); font-size:12px !important; letter-spacing:0.08em; text-transform:uppercase; padding:2px 6px !important; }
+  #dp-ecl button.h:hover { color:#ffcf6e; }
+  #dp-ecl button.h i { font-style:normal; display:inline-block; transition:transform .2s; }
+  #dp-ecl.open button.h i { transform:rotate(180deg); }
+  #dp-ecl:not(.open) > :not(.h) { display:none !important; }   /* the eclipses stay folded under their heading until it's clicked */
   #dp-ecl button.seen { border-color:rgba(255,207,110,0.45) !important; color:#f1dfae !important; }
   #skybtn[hidden] { display:none; }
   #skymenu { position:absolute; bottom:calc(100% + 8px); right:0; display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:12px; z-index:3;
@@ -352,12 +357,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=587c7a32"></script>
-<script src="../shared/clock.js?v=587c7a32"></script>
-<script src="../shared/fold.js?v=587c7a32"></script>
-<script src="baked/manifest.js?v=587c7a32"></script>
-<script src="../shared/perf.js?v=587c7a32"></script>
-<script src="../shared/galaxy-volume.js?v=587c7a32"></script>
+<script src="../shared/frame.js?v=8ab3fe29"></script>
+<script src="../shared/clock.js?v=8ab3fe29"></script>
+<script src="../shared/fold.js?v=8ab3fe29"></script>
+<script src="baked/manifest.js?v=8ab3fe29"></script>
+<script src="../shared/perf.js?v=8ab3fe29"></script>
+<script src="../shared/galaxy-volume.js?v=8ab3fe29"></script>
 <script>
 (() => {
 'use strict';
@@ -3144,7 +3149,8 @@ speedIn.oninput = () => { logTarget = +speedIn.value / 1000 * MAXLOG; };
     const Y = +(di.value || '').slice(0, 4) || new Date(simMs).getFullYear(); if (Y === eclY) return; eclY = Y;
     if (Y < 1800 || Y > 2050) { eclBox.innerHTML = ''; return; }
     const L = ECL.year(Y), fmt = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    eclBox.innerHTML = `<div class="h">Eclipses in ${Y}</div>` + (L.length ? '' : '<span>none</span>');
+    eclBox.innerHTML = `<button type="button" class="h" aria-expanded="${eclBox.classList.contains('open')}">Eclipses in ${Y} (${L.length}) <i>▾</i></button>` + (L.length ? '' : '<span>none</span>');
+    eclBox.querySelector('.h').onclick = () => { const o = eclBox.classList.toggle('open'); eclBox.querySelector('.h').setAttribute('aria-expanded', o); };   // folded until asked for
     for (const e of L) {
       const hs = SKY.on ? [SKY.hemi] : ['n', 's'], h = hs.find(k => e.here[k].obsc > 0.0005);
       const b = document.createElement('button'); if (h) b.className = 'seen';
@@ -3162,7 +3168,7 @@ speedIn.oninput = () => { logTarget = +speedIn.value / 1000 * MAXLOG; };
       eclBox.appendChild(b);
     }
   };
-  di.addEventListener('input', eclList); const open0 = open; dEl.onclick = () => { if (box.hidden) { open0(); eclY = null; eclList(); } else box.hidden = true; };
+  di.addEventListener('input', eclList); const open0 = open; dEl.onclick = () => { if (box.hidden) { open0(); eclBox.classList.remove('open'); eclY = null; eclList(); } else box.hidden = true; };
   di.onchange = () => { go(); eclList(); }; ti.onchange = go;
   // a place of your own for See the sky: type "lat, lon" or ask the browser where you are
   const pIn = document.getElementById('dp-p'), setPlace = (lat, lon, name) => { if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90) return;
@@ -4251,7 +4257,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=587c7a32" data-place="info" defer></script>
+<script src="../music/music.js?v=8ab3fe29" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
