@@ -100,7 +100,7 @@
   #tourcap { position: fixed; z-index: 35; left: 50%; bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px)); transform: translateX(-50%); width: min(640px, calc(100vw - 40px)); text-align: center; pointer-events: none;
     opacity: 0; transition: opacity 1.1s ease; text-shadow: 0 1px 3px #000, 0 0 18px rgba(0,0,0,0.9); }
   #tourcap.on { opacity: 1; }
-  #tourcap h2 { margin: 0 0 8px; font: 400 clamp(28px, 3.8vw, 46px)/1 "Abril Fatface", Georgia, serif; text-transform: uppercase; letter-spacing: 0.01em; color: #ece6da;
+  #tourcap h2 { margin: 0 0 8px; font: 400 clamp(28px, 3.8vw, 46px)/1 "Abril Fatface", Georgia, serif; font-family: "Abril Fatface", Georgia, serif !important; letter-spacing: 0.01em !important; text-transform: uppercase; letter-spacing: 0.01em; color: #ece6da;
     transform: scaleX(0.86); text-shadow: 2px 2px 0 #9b3a22, 3px 3px 12px rgba(0,0,0,0.7); }   /* the welcome sign's Cosmos lettering */
   #tourlab { position: fixed; z-index: 36; top: max(16px, env(safe-area-inset-top)); right: calc(max(16px, env(safe-area-inset-right)) + 140px); display: none; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
     background: rgba(12,13,20,0.5); color: #c9cede; padding: 7px 14px; cursor: pointer; font: italic 14px/1 "IM Fell English", Georgia, serif; opacity: 0.7; }
@@ -431,7 +431,7 @@ tDone.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a)
 addEventListener('keydown', e => { if (e.key === 'Escape' && TOUR.on) tourStop(); });
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '2fb1982f';
+const UAS_V = 'eb397b6b';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -441,9 +441,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=2fb1982f"></script>
+<script src="../shared/fold.js?v=eb397b6b"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=2fb1982f" data-place="ladder" defer></script>
+<script src="../music/music.js?v=eb397b6b" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
