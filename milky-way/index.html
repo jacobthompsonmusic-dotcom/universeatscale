@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=d4467c0b"></script>
-<script src="../shared/clock.js?v=d4467c0b"></script>
-<script src="../shared/fold.js?v=d4467c0b"></script>
-<script src="../shared/perf.js?v=d4467c0b"></script>
-<script src="../shared/galaxy-volume.js?v=d4467c0b"></script>
+<script src="../shared/frame.js?v=b6c7b8a3"></script>
+<script src="../shared/clock.js?v=b6c7b8a3"></script>
+<script src="../shared/fold.js?v=b6c7b8a3"></script>
+<script src="../shared/perf.js?v=b6c7b8a3"></script>
+<script src="../shared/galaxy-volume.js?v=b6c7b8a3"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2813,7 +2813,7 @@ void main() {
   vec3 col = base * vec3(pow(mu, 0.3 * uLimb), pow(mu, 0.42 * uLimb), pow(mu, 0.58 * uLimb));
   float gv = uGran * (1.0 - smoothstep(0.25, 0.7, uCell / uR / max(mu, 0.15) * 2.2));   // granules fade out where they'd be under a few pixels
   if (gv > 0.0) { vec2 c = cells(q * uCell + uSeed * 17.0, uTime * 0.6); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x); col *= 1.0 + gv * 0.42 * (g - 0.5); }
-  if (uSpot > 0.0) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.34 * uSpot, 0.2 * uSpot, c.x);
+  if (uSpot > 0.0 && h3(floor(q * 3.2 + uSeed * 31.0) + 0.5).x < 0.12 + 0.45 * uSpot * uSpot) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, c.x);   // only some patches carry spots
     float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, c.x) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, c.x) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
   gl_FragColor = vec4(col * edge, edge); }`;
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -2828,7 +2828,7 @@ void main() {
   // the star's physics → the picture: granule count across the face from gravity and temperature, spots on the cool stars
   S.phys = (T, R) => {
     const L = R * R * Math.pow(T / 5772, 4), M = Math.max(0.08, Math.min(25, R < 3 ? Math.pow(Math.max(L, 1e-4), 1 / 3.6) : Math.pow(L, 0.28))), g = M / (R * R);
-    return { cell: Math.max(3.5, Math.min(900, 535 * g / (T / 5772))), gran: 1 - sstep(T, 6600, 8200), spot: T < 7000 ? 0.35 + 0.65 * sstep(T, 6600, 3200) : 0, limb: 0.55 + 0.9 * sstep(T, 12000, 3500) };
+    return { cell: Math.max(3.5, Math.min(900, 535 * g / (T / 5772))), gran: 1 - sstep(T, 6600, 8200), spot: T < 7000 ? 0.25 + 0.75 * sstep(T, 6000, 3200) : 0, limb: 0.55 + 0.9 * sstep(T, 12000, 3500) };
   };
   // draw one disc into the map's 2D canvas (only the part on screen is rendered), at up to 1.5 device pixels per CSS pixel
   S.draw = (ctx, x, y, rs, rgb, A, t, seed, ob, T, R) => {
@@ -4184,7 +4184,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d4467c0b" data-place="info" defer></script>
+<script src="../music/music.js?v=b6c7b8a3" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
