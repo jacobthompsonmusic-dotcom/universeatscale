@@ -13,7 +13,7 @@ for n, f in [('serif', 'instrument-serif/files/instrument-serif-latin-400-normal
     t = TTFont(FS + f); t.flavor = None; t.save(f'{SRC}/{n}.ttf')
 
 cards = {
-    'home': ('universe-clean', 'Universe at Scale', 'Interactive 3D maps of space, drawn to real scale', 300),
+    'home': ('universe-clean', 'Universe at Scale', 'A map of the entire observable universe, drawn to real scale', 300),
     'universe': ('universe-clean', 'From Earth to the Edge\nof the Universe', 'One continuous true-scale zoom', 300),
     'solar-system': ('solar-system-clean', 'The Solar System\nto Scale', 'Every planet at its real position today', 0),
     'milky-way': ('milky-way-clean', 'The Milky Way in 3D', '9,407 real stars · Gaia & Hipparcos', 200),

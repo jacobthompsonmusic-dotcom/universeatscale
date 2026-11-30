@@ -77,13 +77,13 @@ def head(title, desc, path, graph, og='universe'):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
-<meta property="og:image" content="{SITE}/og/{og}.jpg?v=2">
+<meta property="og:image" content="{SITE}/og/{og}.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{E(title)}">
 <meta name="twitter:description" content="{E(desc)}">
-<meta name="twitter:image" content="{SITE}/og/{og}.jpg?v=2">
+<meta name="twitter:image" content="{SITE}/og/{og}.jpg?v=3">
 <script type="application/ld+json">{json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)}</script>
 {GA}
 {STYLE}

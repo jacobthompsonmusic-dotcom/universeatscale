@@ -25,6 +25,6 @@ def card(src, out, lines, sub):
     d.text((64,y+22),sub,font=F,fill=(200,192,178))
     im.save(out,quality=88,optimize=True)
 CREAM=(236,230,218); AMBER=(240,181,106)
-card('og/home.jpg','/tmp/ogw/home.jpg',[('UNIVERSE',CREAM),('AT SCALE',AMBER)],'Interactive 3D maps of space, drawn to real scale')
+card('og/home.jpg','/tmp/ogw/home.jpg',[('UNIVERSE',CREAM),('AT SCALE',AMBER)],'A map of the entire observable universe, drawn to real scale')
 card('og/home.jpg','/tmp/ogw/universe.jpg',[('UNIVERSE',CREAM),('AT SCALE',AMBER)],'From Earth to the edge of the observable universe')
 print('ok')
