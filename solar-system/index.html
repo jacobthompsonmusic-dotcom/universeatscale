@@ -293,6 +293,7 @@
     <button class="tg on" data-k="labels">Labels</button>
     <button class="tg on" data-k="dots">Planet dots</button>
     <button class="tg on" data-k="faint">Faint rings</button>
+    <button class="tg on" data-k="bgstars" title="The background stars">Stars</button>
     <button class="tg on" data-k="milky">Milky Way</button>
     <button class="tg" data-k="zodiac">Zodiac</button>
     <button class="tg" data-k="constel">Constellations</button>
@@ -351,12 +352,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=5a6107d6"></script>
-<script src="../shared/clock.js?v=5a6107d6"></script>
-<script src="../shared/fold.js?v=5a6107d6"></script>
-<script src="baked/manifest.js?v=5a6107d6"></script>
-<script src="../shared/perf.js?v=5a6107d6"></script>
-<script src="../shared/galaxy-volume.js?v=5a6107d6"></script>
+<script src="../shared/frame.js?v=342335ed"></script>
+<script src="../shared/clock.js?v=342335ed"></script>
+<script src="../shared/fold.js?v=342335ed"></script>
+<script src="baked/manifest.js?v=342335ed"></script>
+<script src="../shared/perf.js?v=342335ed"></script>
+<script src="../shared/galaxy-volume.js?v=342335ed"></script>
 <script>
 (() => {
 'use strict';
@@ -1087,7 +1088,7 @@ const starMat = new THREE.ShaderMaterial({
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
   g.setAttribute('aM', new THREE.BufferAttribute(mag, 1)); g.setAttribute('aOn', new THREE.BufferAttribute(on, 1));
-  const pts = new THREE.Points(g, starMat); pts.frustumCulled = false; skyRoot.add(pts);
+  const pts = new THREE.Points(g, starMat); pts.frustumCulled = false; skyRoot.add(pts); window.UAS_STARPTS = pts;   // (the Stars chip)
 }
 const milky = new THREE.Group(); backdrop.add(milky);
 // the glow of the galactic disc we sit inside: as the band slides out of view on the way out, this faint haze takes over, brighter
@@ -2176,7 +2177,7 @@ function updateHelix(camD) {
     _hp.copy(SUN.abs).addScaledVector(HX.dir, L); pos.setXYZ(0, SUN.abs.x, SUN.abs.y, SUN.abs.z); pos.setXYZ(1, _hp.x, _hp.y, _hp.z); pos.needsUpdate = true;
     HX.ahead.material.dashSize = HX.ahead.material.gapSize = L / 24; HX.ahead.computeLineDistances();
     _hp.sub(origin); if (deep.t > 0) _hp.applyQuaternion(scene.quaternion); _hp.project(camera);
-    const on = _hp.z < 1 && Math.abs(_hp.x) < 1.1 && Math.abs(_hp.y) < 1.1; HX.lab.hidden = !on || SKY.on;
+    const on = opts.labels && _hp.z < 1 && Math.abs(_hp.x) < 1.1 && Math.abs(_hp.y) < 1.1; HX.lab.hidden = !on || SKY.on;   // (a label: goes with Labels off)
     if (on) { HX.lab.textContent = `→ toward Cygnus, ${Math.round(HX.kmS)} km/s`; HX.lab.style.left = ((_hp.x + 1) / 2 * innerWidth + 8) + 'px'; HX.lab.style.top = ((1 - _hp.y) / 2 * innerHeight - 9) + 'px'; } }
 }
 function helixText() {
@@ -3106,8 +3107,8 @@ addEventListener('wheel', e => {
 // ===================================================================
 //  UI
 // ===================================================================
-const opts = { orbits: true, labels: true, dots: true, faint: true, milky: true, zodiac: false, constel: false, mag: false, helix: false };
-document.querySelectorAll('.tg').forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; b.classList.toggle('on', opts[b.dataset.k]); for (const g of GIANTS) g.faint.visible = opts.faint; milky.visible = opts.milky; zodiac.visible = opts.zodiac; constel.visible = opts.constel; if (b.dataset.k === 'mag' && selected) select(selected); if (b.dataset.k === 'helix') setHelix(opts.helix);
+const opts = { orbits: true, labels: true, dots: true, faint: true, bgstars: true, milky: true, zodiac: false, constel: false, mag: false, helix: false };
+document.querySelectorAll('.tg').forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; b.classList.toggle('on', opts[b.dataset.k]); for (const g of GIANTS) g.faint.visible = opts.faint; milky.visible = opts.milky; if (window.UAS_STARPTS) UAS_STARPTS.visible = opts.bgstars; zodiac.visible = opts.zodiac; constel.visible = opts.constel; if (b.dataset.k === 'mag' && selected) select(selected); if (b.dataset.k === 'helix') setHelix(opts.helix);
   if (EMBED && b.dataset.k === 'zodiac') parent.postMessage({ src: 'uas-ss', opt: 'zodiac', on: opts.zodiac }, '*');
   if (EMBED && b.dataset.k === 'helix') parent.postMessage({ src: 'uas-ss', opt: 'orbit', on: opts.helix }, '*'); });   // galactic motion here shows the Sun's orbit on the galaxy map
 const playBtn = document.getElementById('play'), speedIn = document.getElementById('speed');
@@ -4250,7 +4251,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=5a6107d6" data-place="info" defer></script>
+<script src="../music/music.js?v=342335ed" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
