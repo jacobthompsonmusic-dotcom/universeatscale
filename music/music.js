@@ -112,6 +112,7 @@
         var lad = document.getElementById('ladder'), frameInfo = new Map();
         var cardRect = function () {
           if (place === 'info') return lowestCard();
+          if (place === 'ladder') return null;   // the joined page: always right under the Scale list, at every level (the tools grid hangs from here)
           // the topmost map on show (the Solar System sits over the galaxy map), and its card if it has one open
           var top = null; [].forEach.call(document.querySelectorAll('iframe[name="uas-embed"]'), function (f) { var cs = getComputedStyle(f); if (+cs.opacity >= 0.5 && cs.visibility !== 'hidden') top = f; });
           var s = top && frameInfo.get(top.contentWindow); if (!s) return null;
