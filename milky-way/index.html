@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=61ffd753"></script>
-<script src="../shared/clock.js?v=61ffd753"></script>
-<script src="../shared/fold.js?v=61ffd753"></script>
-<script src="../shared/perf.js?v=61ffd753"></script>
-<script src="../shared/galaxy-volume.js?v=61ffd753"></script>
+<script src="../shared/frame.js?v=667da224"></script>
+<script src="../shared/clock.js?v=667da224"></script>
+<script src="../shared/fold.js?v=667da224"></script>
+<script src="../shared/perf.js?v=667da224"></script>
+<script src="../shared/galaxy-volume.js?v=667da224"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1132,11 +1132,15 @@ const LANI = { lines: null };
 function laniBuild() {
   let seed = 4242; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const rg = REGIONS.find(r => r.name === 'Laniakea Supercluster'), A = gpos('Norma'), lines = [], R = rg.r;
+  // streams gather into a few great rivers, as in the flow maps: each starts near one of 16 source regions and shares its swirl
+  const SRC = []; for (let j = 0; j < 16; j++) { const ct = 2 * rnd() - 1, st = Math.sqrt(1 - ct * ct), ph = 6.2831853 * rnd();
+    SRC.push({ dx: st * Math.cos(ph), dy: st * Math.sin(ph), dz: ct, ax: [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], tw: 0.5 + 0.8 * rnd(), sq: 0.65 + 0.5 * rnd() }); }
   for (let i = 0; i < (LITE ? 110 : 300); i++) {
-    const ct = 2 * rnd() - 1, st = Math.sqrt(1 - ct * ct), ph = 6.2831853 * rnd(), rr = R * (0.55 + 0.6 * Math.cbrt(rnd()));
-    const sq = 0.65 + 0.5 * rnd();   // the basin is lopsided: squash it a little, a different way for each stream
-    let p = { x: rg.x + rr * st * Math.cos(ph), y: rg.y + rr * st * Math.sin(ph) * sq, z: rg.z + rr * ct * (1.4 - sq) };
-    const pts = [p], ax = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], tw = 0.6 + 0.9 * rnd(), ph0 = 6.28 * rnd(), wf = 0.15 + 0.2 * rnd();
+    const S = SRC[i % 16], j = 0.32, rr = R * (0.6 + 0.55 * Math.cbrt(rnd()));
+    let ux0 = S.dx + j * (rnd() - 0.5), uy0 = S.dy + j * (rnd() - 0.5), uz0 = S.dz + j * (rnd() - 0.5); const u0 = Math.hypot(ux0, uy0, uz0); ux0 /= u0; uy0 /= u0; uz0 /= u0;
+    const sq = S.sq;   // the basin is lopsided: squash it a little, a different way for each river
+    let p = { x: rg.x + rr * ux0, y: rg.y + rr * uy0 * sq, z: rg.z + rr * uz0 * (1.4 - sq) };
+    const pts = [p], ax = S.ax.map(v => v + 0.12 * (rnd() - 0.5)), tw = S.tw * (0.85 + 0.3 * rnd()), ph0 = 6.28 * rnd(), wf = 0.03 + 0.04 * rnd();
     for (let k = 0; k < 90; k++) {   // drift toward the attractor along a swirling, wandering path, like the streams in Tully's map
       const dx = A.x - p.x, dy = A.y - p.y, dz = A.z - p.z, d = Math.hypot(dx, dy, dz); if (d < 0.12 * R) break;
       const ux = dx / d, uy = dy / d, uz = dz / d;
@@ -4061,7 +4065,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=61ffd753" data-place="info" defer></script>
+<script src="../music/music.js?v=667da224" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
