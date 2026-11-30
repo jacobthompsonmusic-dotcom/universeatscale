@@ -352,12 +352,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=342335ed"></script>
-<script src="../shared/clock.js?v=342335ed"></script>
-<script src="../shared/fold.js?v=342335ed"></script>
-<script src="baked/manifest.js?v=342335ed"></script>
-<script src="../shared/perf.js?v=342335ed"></script>
-<script src="../shared/galaxy-volume.js?v=342335ed"></script>
+<script src="../shared/frame.js?v=dff17f2b"></script>
+<script src="../shared/clock.js?v=dff17f2b"></script>
+<script src="../shared/fold.js?v=dff17f2b"></script>
+<script src="baked/manifest.js?v=dff17f2b"></script>
+<script src="../shared/perf.js?v=dff17f2b"></script>
+<script src="../shared/galaxy-volume.js?v=dff17f2b"></script>
 <script>
 (() => {
 'use strict';
@@ -2197,8 +2197,8 @@ function setHelix(on) {
   // a side-on view: looking along the planets' plane, square to the direction of travel, so the tilt shows
   setFocus(SUN); select(null);
   const side = new THREE.Vector3().crossVectors(HX.dir, new THREE.Vector3(0, 1, 0)).normalize(), D = 9 * AUS;
-  const to = controls.target.clone().addScaledVector(side, D * 0.94).addScaledVector(new THREE.Vector3(0, 1, 0), D * 0.34);
-  HX.tw = { from: camera.position.clone(), to, t0: performance.now(), dur: 1800 };
+  const to = new THREE.Vector3().addScaledVector(side, D * 0.94).addScaledVector(new THREE.Vector3(0, 1, 0), D * 0.34);   // round the Sun itself
+  HX.tw = { from: camera.position.clone(), fromT: controls.target.clone(), to, t0: performance.now(), dur: 2200 };   // the look comes back to the Sun too (from a planet it stayed on the planet's spot)
   if (!playing) { playing = true; playBtn.textContent = '❚❚'; }
   logTarget = Math.log10(20 * 86400); speedIn.value = Math.round(logTarget / MAXLOG * 1000);   // 20 days a second: the inner planets coil round in seconds
 }
@@ -3983,7 +3983,7 @@ function frame(t) {
   if (!SKY.on) ECL.update();   // the Earth's shadow on the Moon, seen from anywhere (from the ground skyPaint does it)
   if (SKY.on) skyCamera();
   else { if (fly) stepFly(t);
-    if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (k >= 1) HX.tw = null; }
+    if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (HX.tw.fromT) controls.target.lerpVectors(HX.tw.fromT, ZERO, e); if (k >= 1) HX.tw = null; }
     controls.autoRotate = !!TOURSPIN && !fly && !HX.tw; controls.autoRotateSpeed = TOURSPIN;
     controls.update(); keepOutside(); }
   { const p = camera.position, q = camera.quaternion, k = p.x + 3 * p.y + 7 * p.z + 11 * q.x + 13 * q.y + 17 * q.z;   // the camera moved (an entry from the galaxy map, a glide, a drag): background work waits
@@ -4251,7 +4251,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=342335ed" data-place="info" defer></script>
+<script src="../music/music.js?v=dff17f2b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
