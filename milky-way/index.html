@@ -196,11 +196,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=2f20be59"></script>
-<script src="../shared/clock.js?v=2f20be59"></script>
-<script src="../shared/fold.js?v=2f20be59"></script>
-<script src="../shared/perf.js?v=2f20be59"></script>
-<script src="../shared/galaxy-volume.js?v=2f20be59"></script>
+<script src="../shared/frame.js?v=24a6eb00"></script>
+<script src="../shared/clock.js?v=24a6eb00"></script>
+<script src="../shared/fold.js?v=24a6eb00"></script>
+<script src="../shared/perf.js?v=24a6eb00"></script>
+<script src="../shared/galaxy-volume.js?v=24a6eb00"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1441,7 +1441,7 @@ function render(t) {
   if (tb.textContent !== lab) tb.textContent = lab;
   const td = Math.round(view.tilt / DEG); document.getElementById('r-tilt').textContent = Math.abs(td) > 90 ? `${td}° (from below)` : td + '°';
   pf('tail');
-  if (EMBED && !following) { const sp = Ht / view.s; if (sp !== render.sp) { render.sp = sp; parent.postMessage({ src: 'uas-mw', span: viewSpan() }, '*'); } }
+  if (EMBED && !following) { const sp = Ht / view.s; if (sp !== render.sp) { render.sp = sp; parent.postMessage({ src: 'uas-mw', span: viewSpan(), far: Math.hypot(view.x - SUNW.x, view.y - SUNW.y, view.z - SUNW.z) }, '*'); } }   // far: how far the view's centre is from the Sun (ly)
 }
 
 // Zoomed in near the Sun you are inside the disc, so it shows only as a faint glow, brighter toward the galactic centre;
@@ -4303,7 +4303,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=2f20be59" data-place="info" defer></script>
+<script src="../music/music.js?v=24a6eb00" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
