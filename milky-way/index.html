@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=fe9069c8"></script>
-<script src="../shared/clock.js?v=fe9069c8"></script>
-<script src="../shared/fold.js?v=fe9069c8"></script>
-<script src="../shared/perf.js?v=fe9069c8"></script>
-<script src="../shared/galaxy-volume.js?v=fe9069c8"></script>
+<script src="../shared/frame.js?v=13fac981"></script>
+<script src="../shared/clock.js?v=13fac981"></script>
+<script src="../shared/fold.js?v=13fac981"></script>
+<script src="../shared/perf.js?v=13fac981"></script>
+<script src="../shared/galaxy-volume.js?v=13fac981"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2420,6 +2420,11 @@ function zoomAnchor(X, Y, f) {
   // wherever the cursor is, as long as it's near the middle to begin with
   if (f < 1 && (!selected || selected.type === 'sun')) { setupView(); const [sx, sy] = proj(SUNW.x, SUNW.y, SUNW.z);
     if (isFinite(sx) && Math.hypot(sx - CXS, sy - CYS) < 0.18 * Math.min(Wd, Ht)) return [sx, sy]; }
+  if (f > 1 && ACEN && ACEN.pos.A && viewSpan() < 0.05) {   // inside Alpha Centauri: zooming in goes toward the sun nearest the cursor (A, B or Proxima), all the way down to it
+    const S = ACEN.sys; if (Math.hypot(view.x - S.x, view.y - S.y, view.z - S.z) < 0.5) { setupView(); let best = null, bd = 1e9;
+      for (const k of ['A', 'B', 'P']) { const q = ACEN.pos[k]; if (!q) continue; const [sx, sy] = proj(q[0], q[1], q[2]); if (!isFinite(sx) || sx < 0 || sx > Wd || sy < 0 || sy > Ht) continue;
+        const d = Math.hypot(sx - X, sy - Y); if (d < bd) { bd = d; best = [sx, sy]; } }
+      if (best) return best; } }
   if (selected) {
     setupView();
     const [sx, sy] = proj(selected.x, selected.y, selected.z || 0);
@@ -4070,7 +4075,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=fe9069c8" data-place="info" defer></script>
+<script src="../music/music.js?v=13fac981" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
