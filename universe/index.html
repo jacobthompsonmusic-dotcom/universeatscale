@@ -215,6 +215,14 @@ function show() {   // which map is on top and takes the mouse
   // phones still hide it, so its graphics memory can be given back
   ssEl.style.visibility = ss || !LAZY_MW ? 'visible' : 'hidden'; ssEl.style.pointerEvents = ss ? 'auto' : 'none'; if (!ss) ssEl.style.opacity = 0;
 }
+// watchdog: never leave a black screen. The Solar System fades in as it reports its zoom; if those reports stop (a lost message, a
+// stalled frame) it could sit invisible on top of a hidden galaxy map. Every second: driver Solar System but faded out while it
+// isn't zoomed out to the hand-over → show it; the journey's black fade left on outside the journey → lift it
+setInterval(() => {
+  try { const L = st.lastSS, q = L && typeof L.q === 'number' ? L.q : 0;
+    if (st.driver === 'ss' && +ssEl.style.opacity < 0.05 && q < 0.5) { if ((st.blk = (st.blk || 0) + 1) >= 2) { ssEl.style.opacity = 1; st.blk = 0; } } else st.blk = 0;
+    if (!TOUR.on && +tFade.style.opacity > 0) tFade.style.opacity = 0; } catch (e) {}
+}, 1000);
 function runPending() { const p = st.pending; if (!p || p.map !== st.driver) return; st.pending = null; (p.map === 'ss' ? toSS : toMW)(p.cmd); }
 function toMap() { st.driver = 'mw'; show(); toSS({ cmd: 'pause' }); toMW({ cmd: 'release' }); runPending();
   if (LAZY_MW) setTimeout(() => { if (st.driver === 'mw') toSS({ cmd: 'free' }); }, 1500); }   // phones: the Solar System gives its graphics memory back while out here
@@ -503,7 +511,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '2034d7da';
+const UAS_V = 'f39451b2';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -517,9 +525,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=2034d7da"></script>
+<script src="../shared/fold.js?v=f39451b2"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', onToggle: () => dispatchEvent(new Event('resize')) });   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=2034d7da" data-place="ladder" defer></script>
+<script src="../music/music.js?v=f39451b2" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

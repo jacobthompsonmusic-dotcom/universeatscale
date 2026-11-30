@@ -201,11 +201,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=2034d7da"></script>
-<script src="../shared/clock.js?v=2034d7da"></script>
-<script src="../shared/fold.js?v=2034d7da"></script>
-<script src="../shared/perf.js?v=2034d7da"></script>
-<script src="../shared/galaxy-volume.js?v=2034d7da"></script>
+<script src="../shared/frame.js?v=f39451b2"></script>
+<script src="../shared/clock.js?v=f39451b2"></script>
+<script src="../shared/fold.js?v=f39451b2"></script>
+<script src="../shared/perf.js?v=f39451b2"></script>
+<script src="../shared/galaxy-volume.js?v=f39451b2"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1208,6 +1208,7 @@ function drawVoids() {
 
 // ---------- view: orthographic camera with yaw (spin about the galactic pole) and tilt (0 = overhead, 90° = edge-on) ----------
 const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+cv.addEventListener('contextrestored', () => draw());   // Chrome can drop a 2D canvas under memory pressure: redraw when it's back
 let Wd = 0, Ht = 0, dpr = 1, CXS = 0, CYS = 0;   // CXS: the view's centre on screen (moved left while an info card covers the middle)
 // when the info card covers the middle of the screen (narrow windows, iPads upright), the view's centre slides to the middle of
 // the uncovered part, so whatever you picked sits beside the card rather than under it; it slides back when the card closes
@@ -1360,7 +1361,10 @@ let raf = 0;
 const draw = () => { if (!raf) raf = requestAnimationFrame(render); };
 const angDiff = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
+const GOOD = {};   // the last view that drew properly: a broken one (a NaN from some edge case) snaps back to it instead of leaving a black screen
 function render(t) {
+  if (![view.x, view.y, view.z, view.s, view.yaw, view.tilt].every(Number.isFinite) || view.s <= 0) { if (GOOD.v) { Object.assign(view, GOOD.v); anim = null; } else { view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = Math.min(innerWidth, innerHeight) / 60; } try { gtag('event', 'uas_view_reset', { view: 'mw' }); } catch (e) {} }
+  else GOOD.v = { x: view.x, y: view.y, z: view.z, s: view.s, yaw: view.yaw, tilt: view.tilt };
   if (LITE && t - (render.lr || 0) < 30) { raf = requestAnimationFrame(render); return; }   // phones: 30 frames a second is plenty, and keeps them cool
   render.lr = t;
   raf = 0; pf(); if (PROF) PROF.n++;
@@ -4315,7 +4319,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=2034d7da" data-place="info" defer></script>
+<script src="../music/music.js?v=f39451b2" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
