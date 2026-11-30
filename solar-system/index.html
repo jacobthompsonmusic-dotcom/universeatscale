@@ -349,12 +349,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=dc1df0e0"></script>
-<script src="../shared/clock.js?v=dc1df0e0"></script>
-<script src="../shared/fold.js?v=dc1df0e0"></script>
-<script src="baked/manifest.js?v=dc1df0e0"></script>
-<script src="../shared/perf.js?v=dc1df0e0"></script>
-<script src="../shared/galaxy-volume.js?v=dc1df0e0"></script>
+<script src="../shared/frame.js?v=2504ca90"></script>
+<script src="../shared/clock.js?v=2504ca90"></script>
+<script src="../shared/fold.js?v=2504ca90"></script>
+<script src="baked/manifest.js?v=2504ca90"></script>
+<script src="../shared/perf.js?v=2504ca90"></script>
+<script src="../shared/galaxy-volume.js?v=2504ca90"></script>
 <script>
 (() => {
 'use strict';
@@ -3723,9 +3723,9 @@ function skyMoons(day) {
     const bright = Math.pow(10, -0.4 * (m.V - 4.6));   // 1 for Ganymede
     const hp = m.host && (m.host.planet || m.host.mesh); let sep = 99;   // how far from the planet on screen: the eye can't split them from its glare until they're a few pixels apart
     if (hp) { hp.getWorldPosition(_skmV); sep = SKYMOON.wp.clone().sub(camera.position).normalize().angleTo(_skmV.sub(camera.position).normalize()) * pxs; }
-    const a = (1 - sstep(discPx, 2, 6)) * (1 - sstep(day, 0.15, 0.5)) * Math.min(1, 0.35 + 0.65 * bright) * sstep(sep, 5, 12);
+    const a = (1 - sstep(discPx, 3, 8)) * (1 - sstep(day, 0.15, 0.5)) * Math.min(1, 0.55 + 0.6 * bright) * sstep(sep, 5, 12);
     if (a < 0.02) continue;
-    m.d.visible = true; m.d.material.opacity = a; m.d.material.size = (1.6 + 2.2 * Math.sqrt(bright)) * Math.min(2, renderer.getPixelRatio());
+    m.d.visible = true; m.d.material.opacity = a; m.d.material.size = (3.2 + 3.4 * Math.sqrt(bright)) * Math.min(2, renderer.getPixelRatio());
   }
 }
 function skyPaint() {
@@ -4213,7 +4213,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=dc1df0e0" data-place="info" defer></script>
+<script src="../music/music.js?v=2504ca90" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
