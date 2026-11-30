@@ -350,12 +350,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/frame.js?v=b65f661d"></script>
-<script src="../shared/clock.js?v=b65f661d"></script>
-<script src="../shared/fold.js?v=b65f661d"></script>
-<script src="baked/manifest.js?v=b65f661d"></script>
-<script src="../shared/perf.js?v=b65f661d"></script>
-<script src="../shared/galaxy-volume.js?v=b65f661d"></script>
+<script src="../shared/frame.js?v=d470d9df"></script>
+<script src="../shared/clock.js?v=d470d9df"></script>
+<script src="../shared/fold.js?v=d470d9df"></script>
+<script src="baked/manifest.js?v=d470d9df"></script>
+<script src="../shared/perf.js?v=d470d9df"></script>
+<script src="../shared/galaxy-volume.js?v=d470d9df"></script>
 <script>
 (() => {
 'use strict';
@@ -3276,9 +3276,12 @@ const skyGround = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE
         alb = mix(alb, vec3(0.150, 0.130, 0.068), dry * (0.55 + 0.3 * n2));                // autumn and early spring: straw-coloured
         alb = mix(alb, vec3(0.080, 0.130, 0.030), bud * 0.6);                             // spring: the new grass
         // seen from above the sward is a mass of upright strands with deep shade between them (two samples so the seam never shows)
-        float sA = vn(vec2((a + 3.14159265) * D * 55.0, D * 1.8)), sB = vn(vec2((atan(-dot(d, east), -dot(d, north)) + 3.14159265) * D * 55.0 + 17.0, D * 1.8));
-        float strand = mix(sB, sA, smoothstep(-0.4, 0.4, dir.y)), sfade = clamp(1.0 / (55.0 * D * pix * 2.5), 0.0, 1.0);
-        float mass = mix(0.62, 1.0, mix(0.6, strand, sfade * smoothstep(2.5, 7.0, D))) * (0.82 + 0.36 * clump) * mix(0.62, 1.0, smoothstep(2.0, 30.0, D));   // close in you look down into it
+        float sfade = clamp(1.0 / (55.0 * D * pix * 2.5), 0.0, 1.0), sw = sfade * smoothstep(2.5, 7.0, D), sm = smoothstep(-0.4, 0.4, dir.y), strand = 0.6;
+        if (sw > 0.0) {   // (each sample only where it shows)
+          float sA = sm > 0.0 ? vn(vec2((a + 3.14159265) * D * 55.0, D * 1.8)) : 0.0, sB = sm < 1.0 ? vn(vec2((atan(-dot(d, east), -dot(d, north)) + 3.14159265) * D * 55.0 + 17.0, D * 1.8)) : 0.0;
+          strand = mix(sB, sA, sm);
+        }
+        float mass = mix(0.62, 1.0, mix(0.6, strand, sw)) * (0.82 + 0.36 * clump) * mix(0.62, 1.0, smoothstep(2.0, 30.0, D));   // close in you look down into it
         alb *= 1.0 + (n3 - 0.5) * 0.35 * fade;
         float g = gust(P), sheen = smoothstep(0.42, 0.85, g);                              // bent grass shows its paler side
         vec3 lit = (amb * 0.9 + sunCol * lightK * (0.35 + 0.65 * max(sunH, 0.0))) * (0.62 + 0.38 * smoothstep(0.0, 0.25, sunH));   // a low Sun leaves the field in shade
@@ -3292,19 +3295,26 @@ const skyGround = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE
         float side = dot(wind, vec2(dir.y, -dir.x));                                       // how much of the wind blows across your line of sight
         float lowSun = smoothstep(-0.03, 0.04, sunH) * (day + dusk) * (1.0 - smoothstep(0.05, 0.5, sunH)), back = pow(toSun, 3.0);
         float shadeK = 0.62 + 0.38 * smoothstep(0.0, 0.25, sunH);
-        for (int i = NL - 1; i >= 0; i--) {
-          float Dl = 1.05 * pow(1.19, float(i));
-          if (h < -1.7 / (Dl * 0.86) || h > -0.75 / (Dl * 1.14) || snow > 0.8) continue;   // this row can't reach this pixel
+        // only the rows that can reach this pixel: a blade stands 0.86–1.14 × its row's distance out and is at most 0.78 m tall, so
+        // row i (at 1.05 × 1.19^i m) shows between h = -1.7 / (0.86 Dl) and -0.92 / (1.14 Dl) — at most six rows, found directly
+        float iTop = min(float(NL - 1), floor(log(1.7 / (0.86 * 1.05 * max(-h, 1e-5))) / 0.17395331)),
+              iBot = max(0.0, ceil(log(0.92 / (1.14 * 1.05 * max(-h, 1e-5))) / 0.17395331));
+        for (int k = 0; k < 7; k++) {
+          float fi = iTop - float(k); if (fi < iBot || snow > 0.8) break;
+          int i = int(fi + 0.5); float Dl = 1.05 * pow(1.19, fi);
           float sp = 0.0105 + 0.0011 * float(i), n = floor(6.2831853 * Dl / sp);
-          float x = (a / 6.2831853 + 0.5) * n, c0 = floor(x), gRow = gust(dir * Dl);
+          float x = (a / 6.2831853 + 0.5) * n, c0 = floor(x), gRow = -9.0;                    // the row's gust: worked out only if a blade here reaches this pixel
           float rowFade = clamp(1.0 - (Dl - 13.0) / 9.0, 0.0, 1.0);
           for (int j = -1; j <= 1; j++) {
-            float ci = mod(c0 + float(j), n), r1 = hash(vec2(ci, float(i) * 7.1)), r2 = hash(vec2(float(i) * 3.3, ci)), r3 = hash(vec2(ci + 9.0, float(i)));
-            if (r3 < snow * 1.25) continue;                                                // snow buries the grass
+            float ci = mod(c0 + float(j), n), r2 = hash(vec2(float(i) * 3.3, ci));
             float seed = 0.0;
-            float Db = Dl * (0.86 + 0.28 * r2), bh = (0.2 + 0.4 * r1) * (0.7 + 0.6 * n1) * (1.0 + 0.55 * seed) * (1.0 - 0.8 * snow);
-            float hb = -1.7 / Db, ht = -(1.7 - bh) / Db;
-            if (h < hb || h > ht) continue;
+            float Db = Dl * (0.86 + 0.28 * r2), hb = -1.7 / Db;
+            if (h < hb) continue;                                                          // below this blade's foot
+            float r1 = hash(vec2(ci, float(i) * 7.1)), bh = (0.2 + 0.4 * r1) * (0.7 + 0.6 * n1) * (1.0 + 0.55 * seed) * (1.0 - 0.8 * snow), ht = -(1.7 - bh) / Db;
+            if (h > ht) continue;                                                          // above its tip
+            float r3 = hash(vec2(ci + 9.0, float(i)));
+            if (r3 < snow * 1.25) continue;                                                // snow buries the grass
+            if (gRow < -1.0) gRow = gust(dir * Dl);
             float f = (h - hb) / (ht - hb);
             float sway = (0.25 * sin(tm * (1.6 + r3) + r3 * 6.28 + Db * 0.8) + 1.1 * gRow - 0.3) * 0.12 * bh / 0.33;
             float lean = (r2 - 0.5) * 0.16 * bh + (clump - 0.5) * 0.08 * bh;                // each clump leans its own way
@@ -4234,7 +4244,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=b65f661d" data-place="info" defer></script>
+<script src="../music/music.js?v=d470d9df" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
