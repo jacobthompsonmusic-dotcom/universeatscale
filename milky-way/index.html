@@ -193,11 +193,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=b6c7b8a3"></script>
-<script src="../shared/clock.js?v=b6c7b8a3"></script>
-<script src="../shared/fold.js?v=b6c7b8a3"></script>
-<script src="../shared/perf.js?v=b6c7b8a3"></script>
-<script src="../shared/galaxy-volume.js?v=b6c7b8a3"></script>
+<script src="../shared/frame.js?v=f9d9f7c5"></script>
+<script src="../shared/clock.js?v=f9d9f7c5"></script>
+<script src="../shared/fold.js?v=f9d9f7c5"></script>
+<script src="../shared/perf.js?v=f9d9f7c5"></script>
+<script src="../shared/galaxy-volume.js?v=f9d9f7c5"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2763,6 +2763,34 @@ var NSUN = (() => {
     ['Achird', 1.04, 5970, B12, { note: 'with an orange dwarf, B, about 70 AU out' }],
     ['Guniibuu', 0.69, 5100, EST, { note: 'a pair of orange dwarfs, with a third star farther out' }],
     ['82 G. Eri', 0.92, 5400, EST],
+    // the bright stars (and their companions): measured where noted, otherwise estimated from type and brightness
+    ['Betelgeuse', 764, 3600, 'stellar models fitted to its pulsations (Joyce et al. 2020)', { note: 'a red supergiant: its surface churns in a few giant convection cells, as interferometers see' }],
+    ['Antares', 680, 3660, 'interferometry (Ohnaka et al. 2013)', { comp: { name: 'Antares B', R: 5.2, T: 18500, src: EST, what: 'a hot blue-white star', sep: 550, per: 1200 } }],
+    ['Rigel', 78.9, 12100, 'interferometry and models (Moravveji et al. 2012)'],
+    ['Deneb', 203, 8525, 'models of its spectrum (Schiller & Przybilla 2008)'],
+    ['Polaris', 37.5, 6015, 'Hubble and interferometry (Evans et al. 2018)', { comp: { name: 'Polaris Ab', R: 1.04, T: 6900, src: EST, what: 'a yellow-white dwarf', sep: 18.8, per: 29.6 } }],
+    ['Canopus', 71, 7350, 'interferometry (Cruzalèbes et al. 2013)'],
+    ['Arcturus', 25.4, 4286, 'interferometry and spectroscopy (Ramírez & Allende Prieto 2011)'],
+    ['Aldebaran', 45.1, 3910, 'lunar occultations (Richichi & Roccatagliata 2005)'],
+    ['Capella', 11.98, 4970, 'interferometry (Torres et al. 2015)', { comp: { name: 'Capella Ab', R: 8.83, T: 5730, src: 'interferometry (Torres et al. 2015)', what: 'a second yellow giant', sep: 0.74, per: 0.285 } }],
+    ['Spica', 7.47, 25300, 'spectroscopy (Tkachenko et al. 2016)', { comp: { name: 'Spica B', R: 3.74, T: 20900, src: 'spectroscopy (Tkachenko et al. 2016)', what: 'a hot blue star, four days round', sep: 0.13, per: 0.011 } }],
+    ['Castor', 2.4, 10286, EST, { note: 'six stars in all: A and B are each a close pair, and C (YY Geminorum) is a pair of red dwarfs', comp: { name: 'Castor B', R: 1.6, T: 8842, src: EST, what: 'a white star (itself a close pair)', sep: 104, per: 445 } }],
+    ['Porrima', 1.4, 7100, EST, { comp: { name: 'Porrima B', R: 1.4, T: 7100, src: EST, what: 'its twin', sep: 43, per: 169 } }],
+    ['Algol', 2.73, 13000, 'eclipsing-binary light curves (Baron et al. 2012)', { note: 'a third star, Algol C, circles the pair every 1.9 years', comp: { name: 'Algol B', R: 3.48, T: 4500, src: 'eclipsing-binary light curves (Baron et al. 2012)', what: 'an orange subgiant that eclipses A every 2.87 days', sep: 0.062, per: 0.00786 } }],
+    ['Mizar', 2.4, 9000, EST, { note: 'Mizar B and Alcor are close by too: six stars in all', comp: { name: 'Mizar Ab', R: 2.4, T: 9000, src: EST, what: 'its twin, 20.5 days round', sep: 0.25, per: 0.056 } }],
+    ['Alphecca', 3.0, 9700, EST, { comp: { name: 'Alphecca B', R: 0.9, T: 5800, src: EST, what: 'a Sun-like star that eclipses it every 17.4 days', sep: 0.2, per: 0.048 } }],
+    ['Izar', 33, 4550, EST, { comp: { name: 'Izar B', R: 2.0, T: 8700, src: EST, what: 'a white star', sep: 185, per: 1000 } }],
+    ['Regulus', 4.16, 12400, 'interferometry (Che et al. 2011)', { ra: 152.093, de: 11.967, Rp: 3.14, Tp: 14520, Te: 11010, inc: 86.3, pa: 258, spin: 'once every 15.9 hours — so fast it bulges at the equator' }],
+    ['Achernar', 9.2, 15000, EST, { note: 'one of the fastest-spinning stars known: its equator bulges far out' }],
+    ['Denebola', 1.73, 8500, 'interferometry (Akeson et al. 2009)'],
+    ['Rasalhague', 2.6, 8050, 'interferometry (Zhao et al. 2009)'],
+    ['Alderamin', 2.5, 7700, 'interferometry (Zhao et al. 2009)'],
+    ['Caph', 3.5, 7100, 'interferometry (Che et al. 2011)'],
+    ['Menkent', 11, 4980, EST], ['Hamal', 14.9, 4480, EST], ['Gacrux', 84, 3626, EST], ['Alpheratz', 2.7, 13800, EST], ['Eltanin', 48, 3930, EST],
+    ['Alphard', 50.5, 4120, EST], ['Peacock', 4.8, 17700, EST], ['Mirach', 100, 3842, EST], ['Nunki', 4.5, 18890, EST], ['Schedar', 42, 4530, EST],
+    ['Bellatrix', 5.75, 21800, EST], ['Mimosa', 8.4, 27000, EST], ['Mira', 350, 3000, EST, { note: 'it swells and shrinks every 332 days; the width changes by ~20%' }],
+    ['Acrux', 7.8, 28000, EST, { note: 'two bright blue stars, themselves pairs' }], ['Almach', 80, 4250, EST, { note: 'with a triple of blue-white stars beside it' }],
+    ['Rasalgethi', 284, 3155, EST], ['Zeta Ophiuchi', 8.5, 34000, EST, { note: 'a runaway star, spinning so fast it is close to flying apart' }], ['Hadar', 8.6, 25000, EST], ['Atria', 130, 4150, EST],
   ];
   const trueRGB = T => FRM.starRGB(T).map(c => Math.round(255 - (255 - c) / 1.4));   // the eye's colour: the photographic boost taken out
   const list = [];
@@ -2771,6 +2799,7 @@ var NSUN = (() => {
     if (!o) { fi = fname.indexOf(name); if (fi < 0) continue; o = fieldObj(fi); }
     const st = { name, o, fi, R, T: T || 5000, src, rgb: trueRGB(T || 5000), seed: list.length * 1.618 % 1, ...x };
     if (x.ra !== undefined) st.sky = frameAt(x.ra, x.de);
+    else if (x.comp) st.sky = frameAt(st.seed * 360, (st.seed * 7 % 1) * 120 - 60);   // (a companion's direction, where only its distance is known: illustrative)
     if (x.Rp) { const pa = x.pa * DEG, i = x.inc * DEG; st.pole = norm3(st.sky([Math.sin(i) * Math.cos(pa), Math.sin(i) * Math.sin(pa), Math.cos(i)])); st.rgbP = trueRGB(x.Tp); st.rgbE = trueRGB(x.Te); }
     if (x.comp) { x.comp.rgb = trueRGB(x.comp.T); if (!x.comp.orb) { const a = st.seed * 6.2832; x.comp.dir = norm3(st.sky([Math.cos(a), Math.sin(a), 0.3 * Math.sin(3 * a)])); } }
     o.ns = st; list.push(st);
@@ -4184,7 +4213,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=b6c7b8a3" data-place="info" defer></script>
+<script src="../music/music.js?v=f9d9f7c5" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
