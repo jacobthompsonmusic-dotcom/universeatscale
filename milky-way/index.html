@@ -196,11 +196,11 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/frame.js?v=c9944196"></script>
-<script src="../shared/clock.js?v=c9944196"></script>
-<script src="../shared/fold.js?v=c9944196"></script>
-<script src="../shared/perf.js?v=c9944196"></script>
-<script src="../shared/galaxy-volume.js?v=c9944196"></script>
+<script src="../shared/frame.js?v=2f20be59"></script>
+<script src="../shared/clock.js?v=2f20be59"></script>
+<script src="../shared/fold.js?v=2f20be59"></script>
+<script src="../shared/perf.js?v=2f20be59"></script>
+<script src="../shared/galaxy-volume.js?v=2f20be59"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1978,7 +1978,7 @@ function cmbDraw(X, Y, Rr) {
 
 function drawGalaxies() {
   for (const o of GALAXIES) {
-    if (!o.sprite) continue;
+    if (!o.sprite || (HIDE.has(legKey(o)) && o !== selected)) continue;
     const [X, Y, , pf] = proj(o.x, o.y, o.z), D = o.diam * view.s * pf;
     if (!isFinite(X) || D < 3 || X + D < 0 || X - D > Wd || Y + D < 0 || Y - D > Ht) continue;
     // A galaxy far behind what you're looking at (the Sagittarius Dwarf, behind the galactic centre) would swell past the screen
@@ -2242,7 +2242,7 @@ function drawNebulae() {
   if (DIAGM.mwPhotos) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const o of OBJ) {
-    const e = NEB[o.name]; if (!e || e.fill) continue;
+    const e = NEB[o.name]; if (!e || e.fill || (HIDE.has(legKey(o)) && o !== selected)) continue;
     const [X, Y, , f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
     const px = e.w * view.s * f; if (px < 14) continue;
     const half = px * 0.75; if (X + half < 0 || X - half > Wd || Y + half < 0 || Y - half > Ht) continue;
@@ -3345,7 +3345,7 @@ function qsoScan() {   // before the veil: how far inside a quasar you are
 }
 function qsoDraw() {   // after the veil: the quasars' layers; returns the one whose black hole is big enough to ray-trace
   const yr = CK.year(); let bhq = null;
-  for (const q of QSO.list) { const a = drawQSO(q, yr); q.vis = a; if (a >= 1) bhq = q; }
+  for (const q of QSO.list) { if (q.o && HIDE.has('quasar') && q.o !== selected) { q.vis = 0; continue; } const a = drawQSO(q, yr); q.vis = a; if (a >= 1) bhq = q; }
   drawCross();
   return bhq;
 }
@@ -3535,7 +3535,7 @@ function drawPulsar(p, yr, t) {
   return shown;
 }
 function psrScan() { let best = null, bin = 0; for (const p of PSR.list) { const i = psrIn(p); if (i > bin) { bin = i; best = p; } } PSR.IN = bin; PSR.active = bin > 0.3 ? best : null; }
-function psrDraw() { const yr = PSR.yr, t = performance.now() / 1000; for (const p of PSR.list) p.vis = drawPulsar(p, yr, t); }
+function psrDraw() { const yr = PSR.yr, t = performance.now() / 1000; for (const p of PSR.list) p.vis = p.o && HIDE.has(legKey(p.o)) && p.o !== selected ? 0 : drawPulsar(p, yr, t); }   // (hidden from the key: no pulses either)
 // a binary's orbit plays out in about twenty seconds while you're watching it
 function psrClock() {
   const p = PSR.active, oPx = p && p.bin ? p.bin.a * PSR.KM * view.s : 0; if (!p || !p.bin || PSR.IN < 0.5 || oPx < 30) { CK.unboost('psr'); return null; }
@@ -4303,7 +4303,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=c9944196" data-place="info" defer></script>
+<script src="../music/music.js?v=2f20be59" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
