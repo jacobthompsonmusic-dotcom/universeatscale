@@ -185,6 +185,10 @@
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
   #controls > .uas-fold { position: absolute !important; top: 1px !important; right: 2px !important; width: 18px !important; height: 18px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; font: 14px/18px sans-serif !important; color: #8d93a8 !important; z-index: 2; } #controls:not(.uas-folded) { padding-top: 18px !important; }
   #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
+
+  /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
+  a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
+  #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -206,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=c062ec1e"></script>
-<script src="../shared/frame.js?v=c062ec1e"></script>
-<script src="../shared/clock.js?v=c062ec1e"></script>
-<script src="../shared/fold.js?v=c062ec1e"></script>
-<script src="../shared/perf.js?v=c062ec1e"></script>
-<script src="../shared/galaxy-volume.js?v=c062ec1e"></script>
+<script src="../shared/commons.js?v=f70d7379"></script>
+<script src="../shared/frame.js?v=f70d7379"></script>
+<script src="../shared/clock.js?v=f70d7379"></script>
+<script src="../shared/fold.js?v=f70d7379"></script>
+<script src="../shared/perf.js?v=f70d7379"></script>
+<script src="../shared/galaxy-volume.js?v=f70d7379"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -290,7 +294,7 @@ void main() {
 </script>
 
 <div id="top" class="panel">
-  <a class="homelink" href="../index.html">← Universe at Scale</a>
+  <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Milky Way</h1>
   <p>Every star sits where its measured parallax puts it. <b>Drag</b> to tilt and spin (one finger on touch moves), <b>Shift-drag or right-drag</b> to move (two fingers on touch tilt and spin), <b>scroll or pinch</b> to zoom — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. Click anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
   <div class="searchrow">
@@ -4344,7 +4348,8 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=c062ec1e" data-place="info" defer></script>
+<script src="../music/music.js?v=f70d7379" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
 </html>
