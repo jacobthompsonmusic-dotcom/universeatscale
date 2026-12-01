@@ -319,7 +319,10 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     if (location.hash !== '#universe') history.pushState(null, '', '#universe');   // Back brings the sign back; a reload goes straight in
   }
   const howto = document.getElementById('howto');
-  function showHowto() { howto.hidden = false; document.getElementById('howto-go').focus({ preventScroll: true }); howto.querySelector('.card').scrollTop = 0; }
+  function showHowto() {   // open at the title: phones skip focusing the button (iOS scrolls to it, ignoring preventScroll)
+    howto.hidden = false; const c = howto.querySelector('.card'), top = () => { c.scrollTop = 0; howto.scrollTop = 0; };
+    if (!matchMedia('(pointer: coarse)').matches) document.getElementById('howto-go').focus({ preventScroll: true });
+    top(); requestAnimationFrame(top); setTimeout(top, 120); }
   function hideHowto() { howto.hidden = true; try { localStorage.setItem('uas-howto', '1'); } catch (e) {} try { uni.focus(); } catch (e) {} }
   document.getElementById('howto-go').onclick = hideHowto;
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
