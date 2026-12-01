@@ -205,12 +205,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=f1ab13af"></script>
-<script src="../shared/frame.js?v=f1ab13af"></script>
-<script src="../shared/clock.js?v=f1ab13af"></script>
-<script src="../shared/fold.js?v=f1ab13af"></script>
-<script src="../shared/perf.js?v=f1ab13af"></script>
-<script src="../shared/galaxy-volume.js?v=f1ab13af"></script>
+<script src="../shared/commons.js?v=5f7afafb"></script>
+<script src="../shared/frame.js?v=5f7afafb"></script>
+<script src="../shared/clock.js?v=5f7afafb"></script>
+<script src="../shared/fold.js?v=5f7afafb"></script>
+<script src="../shared/perf.js?v=5f7afafb"></script>
+<script src="../shared/galaxy-volume.js?v=5f7afafb"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1218,9 +1218,12 @@ let Wd = 0, Ht = 0, dpr = 1, CXS = 0, CYS = 0;   // CXS: the view's centre on sc
 // when the info card covers the middle of the screen (narrow windows, iPads upright), the view's centre slides to the middle of
 // the uncovered part, so whatever you picked sits beside the card rather than under it; it slides back when the card closes
 function freeShift(W, H, sky) {   // where the view's centre should move ({x: px left, y: px down}) so a picked object isn't under the info card
+  if (W <= 760 && !sky) { const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect();   // phones: an open search panel pushes the pick into the space below it
+    if (t && t.height > 120 && !tp.classList.contains('uas-folded') && t.bottom > H * 0.3) return { x: 0, y: Math.max(0, (t.bottom + H - 70) / 2 - H / 2) };
+  }
   const el = document.getElementById('info'); if (!el || sky) return { x: 0, y: 0 };
   const r = el.getBoundingClientRect(); if (!(r.width > 200 && r.height > 80) || getComputedStyle(el).display === 'none') return { x: 0, y: 0 };
-  if (W <= 760) { if (el.classList.contains('uas-folded') || r.top > H * 0.8) return { x: 0, y: 0 };   // phones: the card sits low — keep the pick in the middle of the space above it
+  if (W <= 760) {    if (el.classList.contains('uas-folded') || r.top > H * 0.8) return { x: 0, y: 0 };   // phones: the card sits low — keep the pick in the middle of the space above it
     return { x: 0, y: Math.min(0, (64 + r.top) / 2 - H / 2) }; }
   const cx = W / 2, cy = H / 2, m = 0.12 * Math.min(W, H); if (r.left > cx + m || r.bottom < cy - m) return { x: 0, y: 0 };   // the middle (where a picked object is framed) is clear already
   const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect(), tOn = t && t.width > 200 && t.height > 120;
@@ -2346,7 +2349,7 @@ function drawObjects() {
         ctx.globalAlpha = dimO;
       }
     }
-    ctx.drawImage(glowSprite(c), X - 14, Y - 14, 28, 28);   // the soft glow round each object, drawn once per colour and reused
+    if (!LITE) ctx.drawImage(glowSprite(c), X - 14, Y - 14, 28, 28);   // (not on phones: speed) the soft glow round each object, drawn once per colour and reused
     if (o.type === 'bh') {
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(X, Y, 4, 0, 7); ctx.fill();
       ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, 7); ctx.stroke();
@@ -4340,7 +4343,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=f1ab13af" data-place="info" defer></script>
+<script src="../music/music.js?v=5f7afafb" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
