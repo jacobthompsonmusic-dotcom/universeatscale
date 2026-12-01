@@ -205,12 +205,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=53517501"></script>
-<script src="../shared/frame.js?v=53517501"></script>
-<script src="../shared/clock.js?v=53517501"></script>
-<script src="../shared/fold.js?v=53517501"></script>
-<script src="../shared/perf.js?v=53517501"></script>
-<script src="../shared/galaxy-volume.js?v=53517501"></script>
+<script src="../shared/commons.js?v=f1ab13af"></script>
+<script src="../shared/frame.js?v=f1ab13af"></script>
+<script src="../shared/clock.js?v=f1ab13af"></script>
+<script src="../shared/fold.js?v=f1ab13af"></script>
+<script src="../shared/perf.js?v=f1ab13af"></script>
+<script src="../shared/galaxy-volume.js?v=f1ab13af"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2519,7 +2519,7 @@ function diveToSun() {   // fly to the Sun, then hand over to the Solar System (
   flyTo(SUNW.x, SUNW.y, SUNW.z, 5.4, { raw: true, through: true, done: rate => handOver(M / 5.4, true, rate) });
 }
 const zoomTo = (X, Y, f, viaWheel) => {
-  if (f > 1 && !anim) {   // zooming in on something far beyond this view (Triangulum from among the nearest stars), picked or just under the cursor: fly there
+  if (f > 1 && !anim && !nearGCAt(X, Y)) {   // zooming in on something far beyond this view (Triangulum from among the nearest stars), picked or just under the cursor: fly there
     const h = selected || pick(X, Y); if (h && h.type !== 'sun' && h !== GCO && !(h.type === 'region' && (!h.d || h.cmb)) && Math.hypot(h.x - view.x, h.y - view.y, (h.z || 0) - view.z) > 3 * viewSpan()) {
       if (selected !== h) select(h); flyTo(h.x, h.y, h.z || 0, spanFor(h)); return; } }
   if (f > 1 && selected && steerIn(X, Y, f, viaWheel)) return;
@@ -2528,7 +2528,11 @@ const zoomTo = (X, Y, f, viaWheel) => {
 // With something selected, zooming in heads for it — even from far off, or with it off screen — gliding it to the middle as you
 // close in (as in the Solar System). Over another object, the wheel zooms there instead.
 let wheelHover = null, lastWheel = 0;
+function nearGCAt(X, Y) {   // zooming in close by Sagittarius A*: its own approach (gcSteer) wins over flights to far things behind it on screen
+  setupView(); const [sx, sy, , spG] = gcScale(); return spG <= 80 && sx >= 0 && sx <= Wd && sy >= 0 && sy <= Ht && (Math.hypot(sx - X, sy - Y) <= 150 || selected === GC);
+}
 function steerIn(X, Y, f, viaWheel) {
+  if (o !== GC && nearGCAt(X, Y)) return gcSteer(X, Y, f);
   if (viaWheel) { const now = performance.now(); if (now - lastWheel > 280) wheelHover = pick(X, Y); lastWheel = now; if (wheelHover && wheelHover !== selected) return false; }
   const o = selected; if (o.type === 'region' && (!o.d || o.cmb)) return false;
   if ((o.type === 'sun' && sunDive(CXS, CYS, f)) || (o === GCO && gcSteer(CXS, CYS, f))) return true;   // their own approaches (hand-over; down to the black hole)
@@ -4336,7 +4340,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=53517501" data-place="info" defer></script>
+<script src="../music/music.js?v=f1ab13af" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
