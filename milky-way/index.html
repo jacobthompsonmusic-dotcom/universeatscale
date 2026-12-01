@@ -165,7 +165,7 @@
     #top { width: calc(100% - 32px); }
     body.embed #top { width: calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
     #orbpanel:not(.uas-folded) { top: 110px; left: 16px; right: 16px; width: auto; transform: none; }   /* below the tab rows */
-    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 52px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
+    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 104px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     #readout, #note { display: none; }
     #t1panel, #acpanel, #qpanel, #ppanel { left: 16px; right: 84px; width: auto; bottom: 64px; max-height: 42vh; overflow-y: auto; }
@@ -206,12 +206,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=b8e1a152"></script>
-<script src="../shared/frame.js?v=b8e1a152"></script>
-<script src="../shared/clock.js?v=b8e1a152"></script>
-<script src="../shared/fold.js?v=b8e1a152"></script>
-<script src="../shared/perf.js?v=b8e1a152"></script>
-<script src="../shared/galaxy-volume.js?v=b8e1a152"></script>
+<script src="../shared/commons.js?v=c062ec1e"></script>
+<script src="../shared/frame.js?v=c062ec1e"></script>
+<script src="../shared/clock.js?v=c062ec1e"></script>
+<script src="../shared/fold.js?v=c062ec1e"></script>
+<script src="../shared/perf.js?v=c062ec1e"></script>
+<script src="../shared/galaxy-volume.js?v=c062ec1e"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4344,7 +4344,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=b8e1a152" data-place="info" defer></script>
+<script src="../music/music.js?v=c062ec1e" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
