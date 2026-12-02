@@ -2,6 +2,11 @@
 // by: the name the sender asked for (or 'Universe at Scale'); note: one line about what's in it; date: when the picture was taken.
 // Sent-in pictures arrive in Jacob's Drive through the Google Form; add approved ones here (newest last).
 window.UAS_GALLERY = [
+  { src: 'earth-night-side.jpg', thumb: 'earth-night-side-t.jpg', w: 1920, h: 1640, title: "Earth's night side", note: "The Americas and Europe lit by cities, the Sun just past the edge of the planet and the Milky Way behind.", date: 'Nov 2026' },
+  { src: 'saturn-enceladus.jpg', thumb: 'saturn-enceladus-t.jpg', w: 1920, h: 985, title: 'Saturn and Enceladus', note: "Saturn's rings almost edge-on, with the icy moon Enceladus venting its plume from the south pole.", date: 'Nov 2026' },
+  { src: 'jupiter-magnetic-field.jpg', thumb: 'jupiter-magnetic-field-t.jpg', w: 1920, h: 989, title: "Jupiter's magnetic field", note: "The field lines of the Solar System's biggest magnet, with the Milky Way rising behind.", date: 'Nov 2026' },
+  { src: 'double-pulsar.jpg', thumb: 'double-pulsar-t.jpg', w: 1920, h: 989, title: 'The Double Pulsar', note: 'Two neutron stars circling each other every 2.45 hours, one sweeping its beams round as it spins.', date: 'Nov 2026' },
+  { src: 'kuiper-belt.jpg', thumb: 'kuiper-belt-t.jpg', w: 1920, h: 989, title: 'The Kuiper Belt', note: 'The Sun, the outer planets and the icy dwarf worlds beyond Neptune, against the Milky Way.', date: 'Nov 2026' },
   { src: 'jupiter-north-pole.jpg', thumb: 'jupiter-north-pole-t.jpg', w: 1920, h: 947, title: "Jupiter's north pole", note: "The ring of cyclones round the pole, from NASA's Juno spacecraft, with the Milky Way behind.", date: 'Nov 2026' },
   { src: 'earth-dusk.jpg', thumb: 'earth-dusk-t.jpg', w: 1920, h: 947, title: 'Night falls on Europe', note: "City lights come on along the day–night line; Earth's place and tilt are today's.", date: 'Nov 2026' },
   { src: 'crab-nebula-pulsar.jpg', thumb: 'crab-nebula-pulsar-t.jpg', w: 1920, h: 947, title: 'The Crab Pulsar', note: "A spinning neutron star sweeps its beams through the wreck of the supernova seen in 1054.", date: 'Nov 2026' },
