@@ -11,7 +11,9 @@
   const UW = () => { try { return uni.contentWindow; } catch (e) { return null; } };
   const UD = () => { try { return uni.contentDocument; } catch (e) { return null; } };
   const SD = () => { try { const f = UD() && UD().getElementById('ss'); return f && f.contentDocument; } catch (e) { return null; } };
-  const u = q => { const d = UD(); return d && d.querySelector(q); }, s = q => { const d = SD(); return d && d.querySelector(q); };
+  const ssOn = () => { const f = UD() && UD().getElementById('ss'); return !!f && f.style.pointerEvents !== 'none'; };   // the Solar System is the view on screen (not the galaxy map)
+  const MD = () => { try { const f = UD() && UD().getElementById('mw'); return f && f.contentDocument; } catch (e) { return null; } };
+  const u = q => { const d = UD(); return d && d.querySelector(q); }, s = q => { const d = ssOn() && SD(); return d && d.querySelector(q); }, m = q => { const d = !ssOn() && MD(); return d && d.querySelector(q); };
   const gt = (n, p) => { try { window.gtag && gtag('event', n, p || {}); } catch (e) {} };
 
   // where an element sits on this page, through the frames it lives in
@@ -46,15 +48,18 @@
       p: (touch ? 'The same as pinching. ' : 'The same as your scroll wheel. ') +
          'Keep zooming out past Neptune and you leave the Solar System behind: the nearest stars, then the Milky Way, then the whole observable universe.' },
     { t: 'Change your angle', k: 'Navigation', dim: 0.12, el: () => [s('#p-top'), s('#p-edge')],
-      prep: () => { if (!rectOf(s('#p-top')) && !STATE.more) { const m = s('#p-more'); if (m) { m.click(); STATE.more = true; } } },   // phones: TOP/SIDE VIEW live behind ⋯ (open it once)
+      prep: () => { try { SD().defaultView.UAS_KEEPMORE = true; STATE.keepMore = true; } catch (e) {}
+        if (!rectOf(s('#p-top')) && !STATE.more) { const mb = s('#p-more'); if (mb) { mb.click(); STATE.more = true; } } },   // phones: TOP/SIDE VIEW live behind ⋯ (open it once)
       p: '<b>TOP VIEW</b> looks straight down on the planets’ orbits; <b>SIDE VIEW</b> looks along them. Watch.',
       demo: [[1100, () => { press(s('#p-top')); reMore(); }], [5200, () => { press(s('#p-edge')); reMore(); }]] },
-    { t: 'Home', k: 'Navigation', dim: 0.42, el: () => [s('#p-home')],
-      p: 'Lost? <b>HOME</b> flies you back to Earth from anywhere, even from the edge of the universe.' },
     { t: 'Jump between scales', k: 'Navigation', dim: 0.42, el: () => [u('#ladder')],
-      p: 'The <b>Scale</b> list leaps straight to any level, from Earth out to the whole universe. The lit name shows where you are now.' },
-    { t: 'Layers', k: 'Layers', dim: 0.15, el: () => [s('#legend .toggles')],
-      p: 'Switch parts of the picture on and off: orbits, names, the stars behind, constellations, magnetic fields. ' +
+      p: 'The <b>Scale</b> list leaps straight to any level, from Earth out to the whole universe. The lit name shows where you are now. Watch: off to the Milky Way.',
+      demo: [[1600, () => { const g = u('#ladder button[data-go="milky-way"]'); if (g) { g.click(); pulse(); } }]] },
+    { t: 'Home', k: 'Navigation', dim: 0.42, el: () => [ssOn() ? s('#p-home') : m('#gohome')], wait: 20000,
+      p: 'Lost? <b>HOME</b> flies you back to Earth from anywhere, even from the edge of the universe. Watch it bring us home.',
+      demo: [[2200, () => press(ssOn() ? s('#p-home') : m('#gohome'))]] },
+    { t: 'Layers', k: 'Layers', dim: 0.15, el: () => [s('#legend .toggles')], wait: 45000,
+      p: 'Switch parts of the picture on and off: orbits, names, the stars behind, magnetic fields. ' +
          'New layers appear as you zoom out, like the Milky Way’s spiral arms, the cosmic web and the afterglow of the Big Bang.',
       demo: [[1300, () => { if (isOn('orbits')) { press(s('#legend .tg[data-k="orbits"]')); STATE.orbitsOff = true; } }],
              [2900, () => { if (STATE.orbitsOff && !isOn('orbits')) press(s('#legend .tg[data-k="orbits"]')); STATE.orbitsOff = false; }]] },
@@ -83,7 +88,7 @@
       p: 'For the full experience, sit back for a five-minute guided flight from Earth to the edge of the observable universe: past Saturn’s rings, ' +
          'into the black hole at the heart of the Milky Way, and out to the oldest light there is.' },
   ];
-  const STATE = { i: -1, on: false, timers: [], helixMine: false, orbitsOff: false, raf: 0, area: null, tries: 0, t0: 0 };
+  const STATE = { keepMore: false, i: -1, on: false, timers: [], helixMine: false, orbitsOff: false, raf: 0, area: null, tries: 0, t0: 0 };
 
   // ---------- the overlay ----------
   const css = document.createElement('style');
@@ -166,7 +171,7 @@
   }
   function show(i, dir) {
     if (i < 0 || i >= STEPS.length) return;
-    clearTimers(); STATE.i = i; STATE.tries = 0; STATE.t0 = performance.now(); STATE.dir = dir || 1;
+    clearTimers(); keepMoreOff(); STATE.i = i; STATE.tries = 0; STATE.t0 = performance.now(); STATE.dir = dir || 1;
     const st = STEPS[i];
     if (STATE.orbitsOff && !isOn('orbits')) { const b = s('#legend .tg[data-k="orbits"]'); b && b.click(); } STATE.orbitsOff = false;
     helixWant(st.helix !== undefined, st.helix);
@@ -182,6 +187,8 @@
     gt('tutorial_step', { step: i, name: st.t });
     try { $('.nx').focus({ preventScroll: true }); } catch (e) {}
   }
+  function keepMoreOff() { if (!STATE.keepMore) return; STATE.keepMore = false;
+    try { const d = SD(); d.defaultView.UAS_KEEPMORE = false; const c = d.getElementById('controls'), mb = d.getElementById('p-more'); if (c) c.classList.remove('more'); if (mb) mb.setAttribute('aria-expanded', false); } catch (e) {} }
   function stepEls() { const st = STEPS[STATE.i]; return st && st.el ? st.el().filter(Boolean) : []; }
   function tick() {
     if (!STATE.on) return; STATE.raf = requestAnimationFrame(tick);
@@ -220,7 +227,9 @@
     const tw = tip.offsetWidth, th = tip.offsetHeight, g = 18;
     const fit = (x, y) => x >= m && y >= m && x + tw <= W - m && y + th <= H - m;
     const cx = Math.min(Math.max(b.x + b.w / 2 - tw / 2, m), W - m - tw), cy = Math.min(Math.max(b.y + b.h / 2 - th / 2, m), H - m - th);
-    const opts = narrow() ? [[cx, b.y - g - th], [cx, b.y + b.h + g]] : [[b.x - g - tw, cy], [b.x + b.w + g, cy], [cx, b.y - g - th], [cx, b.y + b.h + g]];
+    // phones: pinned to the top or bottom edge (the far one from the lit button first), over the tabs and panels there rather than the map's middle
+    const clear = (oy) => oy + th + g <= b.y || oy >= b.y + b.h + g, edges = b.y + b.h / 2 > H / 2 ? [m, H - m - th] : [H - m - th, m];
+    const opts = narrow() ? edges.filter(clear).map(oy => [cx, oy]).concat([[cx, b.y - g - th], [cx, b.y + b.h + g]]) : [[b.x - g - tw, cy], [b.x + b.w + g, cy], [cx, b.y - g - th], [cx, b.y + b.h + g]];
     let x, y; for (const [ox, oy] of opts) if (fit(ox, oy)) { x = ox; y = oy; break; }
     if (x === undefined) { x = cx; y = b.y + b.h / 2 > H / 2 ? m : H - m - th; }   // nowhere free: the far side of the screen
     tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; tip.classList.add('on');
@@ -238,7 +247,7 @@
     gt('tutorial_start');
   }
   function end(how) {
-    if (!STATE.on) return; STATE.on = false; clearTimers(); cancelAnimationFrame(STATE.raf);
+    if (!STATE.on) return; STATE.on = false; clearTimers(); keepMoreOff(); cancelAnimationFrame(STATE.raf);
     helixWant(false); if (STATE.orbitsOff && !isOn('orbits')) { const b = s('#legend .tg[data-k="orbits"]'); b && b.click(); }
     root.hidden = true; root.classList.remove('lit'); tip.classList.remove('on');
     gt('tutorial_end', { how, step: STATE.i });
