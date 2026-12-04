@@ -397,13 +397,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=927f4ca3"></script>
-<script src="../shared/frame.js?v=927f4ca3"></script>
-<script src="../shared/clock.js?v=927f4ca3"></script>
-<script src="../shared/fold.js?v=927f4ca3"></script>
-<script src="baked/manifest.js?v=927f4ca3"></script>
-<script src="../shared/perf.js?v=927f4ca3"></script>
-<script src="../shared/galaxy-volume.js?v=927f4ca3"></script>
+<script src="../shared/commons.js?v=2b9b83ec"></script>
+<script src="../shared/frame.js?v=2b9b83ec"></script>
+<script src="../shared/clock.js?v=2b9b83ec"></script>
+<script src="../shared/fold.js?v=2b9b83ec"></script>
+<script src="baked/manifest.js?v=2b9b83ec"></script>
+<script src="../shared/perf.js?v=2b9b83ec"></script>
+<script src="../shared/galaxy-volume.js?v=2b9b83ec"></script>
 <script>
 (() => {
 'use strict';
@@ -2288,7 +2288,10 @@ function helixText() {
 }
 function setHelix(on) {
   HX.on = on; document.getElementById('helixpanel').hidden = !on;
-  if (!on) { if (HX.lab) HX.lab.hidden = true; return; }
+  if (!on) { if (HX.lab) HX.lab.hidden = true;
+    // back to today at real-time speed, playing or paused as before Galactic motion went on: otherwise the 20 days a second keeps Earth whirling
+    if (HX.clk) { CK.set(Date.now()); simMs = CK.now(); logTarget = logCur = 0; speedIn.value = 0; playing = HX.clk.playing; CK.setPlaying(playing); playBtn.textContent = playing ? '❚❚' : '▶\ufe0e'; HX.clk = null; }
+    return; }
   document.getElementById('hx-txt').innerHTML = matchMedia('(max-width:760px)').matches
     ? `The Sun carries the planets round the galaxy at <b>${Math.round(HX.kmS)} km/s</b>; their tilted orbits trace slanted corkscrews.`
     : `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
@@ -2299,6 +2302,7 @@ function setHelix(on) {
   const side = new THREE.Vector3().crossVectors(HX.dir, new THREE.Vector3(0, 1, 0)).normalize(), D = 9 * AUS;
   const to = new THREE.Vector3().addScaledVector(side, D * 0.94).addScaledVector(new THREE.Vector3(0, 1, 0), D * 0.34);   // round the Sun itself
   HX.tw = { from: camera.position.clone(), fromT: controls.target.clone(), to, t0: performance.now(), dur: 2200 };   // the look comes back to the Sun too (from a planet it stayed on the planet's spot)
+  if (!HX.clk) HX.clk = { playing };   // (how the clock was, for when Galactic motion goes off)
   if (!playing) { playing = true; playBtn.textContent = '❚❚'; }
   logTarget = Math.log10(20 * 86400); speedIn.value = Math.round(logTarget / MAXLOG * 1000);   // 20 days a second: the inner planets coil round in seconds
 }
@@ -4459,7 +4463,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=927f4ca3" data-place="info" defer></script>
+<script src="../music/music.js?v=2b9b83ec" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
