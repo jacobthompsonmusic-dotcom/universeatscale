@@ -179,6 +179,12 @@
   #hx-true { background:none; border:1px solid var(--line); border-radius:999px; color:var(--text); padding:4px 10px; font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
   #hx-true.on { border-color:rgba(255,207,110,0.6); color:#ffcf6e; }
   #hx-note { opacity:0.72; font-size:12.5px !important; }
+  @media (max-width:760px) {   /* phones: one short line + the slider, below the top tabs (Planets / Scale / Tools) */
+    #helixpanel { top:150px; width:calc(100vw - 24px); padding:7px 10px 4px; }
+    #helixpanel p { font-size:13px; margin-bottom:3px; } #helixpanel .hx-t { font-size:14px; margin-bottom:2px; }
+    #helixpanel .hx-row { margin:2px 0 4px; gap:8px; } #helixpanel input[type=range] { width:110px; }
+    #hx-note { display:none; }
+  }
   #hx-dir { position:fixed; z-index:2; pointer-events:none; font:italic 14px "IM Fell English", Georgia, serif; color:#ffcf6e; text-shadow:0 0 6px #000, 0 0 3px #000; white-space:nowrap; }
   #skypanel .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
   #skypanel .seg button, #sky-exit { background:none; border:0; color:var(--text); padding:5px 10px; font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
@@ -205,7 +211,11 @@
   #zw-cn { margin:8px 2px 0; padding-top:7px; border-top:1px solid var(--line); font-size:13.5px; color:#e9d9b0; text-align:center; }
   #zw-cn small { display:block; font-size:11px; color:rgba(232,226,212,0.6); margin-top:2px; }
   #zw-note { margin:6px 2px 0; font-size:11.5px; line-height:1.4; color:rgba(232,226,212,0.6); }
-  @media (max-width:760px) { #zodwheel { right:12px; width:min(78vw, 300px); } #zw-c { width:100%; height:auto; } body.embed #zodwheel { top:68px; right:12px; } }   /* joined page: below its Scale tab */
+  @media (max-width:760px) { #zodwheel { right:12px; width:min(78vw, 300px); } #zw-c { width:100%; height:auto; }
+    body.embed #zodwheel { top:64px; left:16px; right:auto; }
+    body.embed #zodwheel:not(.uas-folded) { top:110px; }   /* open: below the two-row sky bar */   /* joined page: a second row on the left, under the Planets tab (the right side holds the Scale and Tools tabs) */
+    body.embed.sky #info.uas-folded { top:112px; }   /* the sky: a folded card's tab steps down under the Zodiac tab */
+    body.embed.sky:has(#zodwheel:not(.uas-folded)) #info.uas-folded { display:none !important; } }
   #datepick label { display:flex; gap:6px; align-items:center; }
   #datepick input { background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:7px; color:var(--text); font:italic 14px "IM Fell English", Georgia, serif; padding:5px 7px; color-scheme:dark; }
   #scale { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); text-align:center; font-size:13.5px; color:var(--muted); pointer-events:none; z-index:1; font-variant-numeric:tabular-nums; text-shadow:0 1px 2px #000; }
@@ -219,11 +229,13 @@
   @media (min-width: 761px) { body.embed #info { right:var(--rr, 140px); } body.embed #controls { z-index:2; } }
   @media (max-width: 760px) {
     #top { width:calc(100% - 32px); }
+    body.embed #top { width:calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
+    body.embed.sky #skypanel { left:112px; right:104px; transform:none; max-width:none; }   /* the sky bar fits between the Planets and Scale tabs */
     #controls:not(.more) #p-all, #controls:not(.more) #p-top, #controls:not(.more) #p-edge, #controls:not(.more) #p-far, #controls:not(.more) #p-back { display:none; }
     #p-back { font-size:10px !important; letter-spacing:0 !important; }
     #p-more { display:block !important; font-size:20px !important; letter-spacing:0 !important; }
     body.sky #p-more { display:none !important; }
-    #info { top:auto; bottom:62px; left:16px; right:92px; width:auto; max-height:52px; padding:12px 16px; z-index:5; }   /* a slim card: only the name at first, scroll for the rest — the map keeps the screen */
+    #info { top:auto; bottom:62px; left:16px; right:92px; width:auto; max-height:104px; padding:12px 16px; z-index:5; }   /* a slim card: only the name at first, scroll for the rest — the map keeps the screen */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     body:has(#time:not(.uas-folded)) #legend.uas-folded { display: none !important; }   /* clock open: the Layers tab steps aside (it sat on the clock) */
     #time:not(.uas-folded) { right: 104px !important; }   /* clear of the Zoom tab */
@@ -245,8 +257,13 @@
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
   body.diag-nolab .lab, body.diag-nolab .mark { display: none !important; }
+  #controls > .uas-fold { position: absolute !important; top: 1px !important; right: 2px !important; width: 18px !important; height: 18px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; font: 14px/18px sans-serif !important; color: #8d93a8 !important; z-index: 2; } #controls:not(.uas-folded) { padding-top: 18px !important; }
   #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
   .brk { display: none; }
+
+  /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
+  a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
+  #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -270,7 +287,7 @@
 <div id="loading">Placing the planets…</div>
 
 <div id="top" class="panel">
-  <a class="homelink" href="../index.html">← Universe at Scale</a>
+  <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Solar System</h1>
   <p>The Sun, the planets, the dwarf planets and their moons where they really are right now, calculated from NASA JPL orbital data. Everything is drawn to true size and distance, so from out here the planets are far too small to see: the dots show where they are. <b>Drag</b> to turn, <b>scroll</b> over a planet to dive into its rings and moons, <b>right-drag</b> to pan. Keep scrolling <b>out</b> past Neptune for the Kuiper belt, the Oort cloud and the way to the stars.<span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, from Earth out to the edge of the universe.</span></p>
   <div class="switch" role="tablist">
@@ -380,13 +397,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=bc8bccb8"></script>
-<script src="../shared/frame.js?v=bc8bccb8"></script>
-<script src="../shared/clock.js?v=bc8bccb8"></script>
-<script src="../shared/fold.js?v=bc8bccb8"></script>
-<script src="baked/manifest.js?v=bc8bccb8"></script>
-<script src="../shared/perf.js?v=bc8bccb8"></script>
-<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
+<script src="../shared/commons.js?v=44241a36"></script>
+<script src="../shared/frame.js?v=44241a36"></script>
+<script src="../shared/clock.js?v=44241a36"></script>
+<script src="../shared/fold.js?v=44241a36"></script>
+<script src="baked/manifest.js?v=44241a36"></script>
+<script src="../shared/perf.js?v=44241a36"></script>
+<script src="../shared/galaxy-volume.js?v=44241a36"></script>
 <script>
 (() => {
 'use strict';
@@ -1168,17 +1185,22 @@ const SPH = (r, w, h) => new THREE.SphereGeometry(r, LITE ? Math.max(16, w >> 1)
 const R0_LY = FR.R0_LY, cTHm = Math.cos(MW_TH), sTHm = Math.sin(MW_TH), _g3 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _q3 = new THREE.Quaternion();
 const sceneToGal = (v, out) => out.set(v.dot(GXs), v.dot(GYs), v.dot(GZs));
 const galToMap = (gv, out, point) => { const x0 = gv.x - (point ? R0_LY : 0), xg = x0 * cTHm + gv.z * sTHm, zg = -x0 * sTHm + gv.z * cTHm; return out.set(-gv.y, -xg, zg); };
-// standing on Earth at night: the real Milky Way, from ESO's all-sky photograph (S. Brunier, GigaGalaxy Zoom, CC BY 4.0) —
+// standing on Earth at night: the real Milky Way, an all-sky map —
 // an equirectangular map in galactic coordinates, longitude 0 (the galactic centre) in the middle, increasing to the left
-const SKYPHOTO = { ready: false, url: LITE ? 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/1920px-ESO_-_Milky_Way.jpg' : 'https://upload.wikimedia.org/wikipedia/commons/6/60/ESO_-_Milky_Way.jpg' };   // desktop: the full 6000 × 3000 original
+// Since Nov 30 2026: NASA/GSFC SVS "Deep Star Maps 2020" (Hipparcos-2, Tycho-2, Gaia DR2), galactic, tone-matched to the ESO photo it
+// replaced (tools/sky/make.py). Exactly centred on l = 0 (the ESO mosaic sat ~3° off) and far sharper: 8192 × 4096 first, then on
+// desktop the full 16384 × 8192 as two 8192² halves (sky/mw16_0 = left = l 0…180°, sky/mw16_1 = right)
+const SKYPHOTO = { ready: false, url: LITE ? '/sky/mw2k.jpg?c=2' : '/sky/mw8k.jpg?c=2' };
 SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true,
-  uniforms: { map: { value: null }, GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs }, up: { value: new THREE.Vector3(0, 1, 0) }, a: { value: 1 }, gnd: { value: 1 }, bp: { value: 0.035 }, gam: { value: 1.15 }, gain: { value: 1.05 } },
+  uniforms: { map: { value: null }, mapA: { value: null }, mapB: { value: null }, tiled: { value: 0 }, GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs }, up: { value: new THREE.Vector3(0, 1, 0) }, a: { value: 1 }, gnd: { value: 1 }, bp: { value: 0.035 }, gam: { value: 1.15 }, gain: { value: 1.05 } },
   vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D map; uniform vec3 GX; uniform vec3 GY; uniform vec3 GZ; uniform vec3 up; uniform float a, gnd, bp, gam, gain; varying vec3 vD;
+  fragmentShader: `uniform sampler2D map, mapA, mapB; uniform float tiled; uniform vec3 GX; uniform vec3 GY; uniform vec3 GZ; uniform vec3 up; uniform float a, gnd, bp, gam, gain; varying vec3 vD;
     void main() {
       vec3 n = normalize(vD); float l = atan(dot(n, GY), dot(n, GX)), b = asin(clamp(dot(n, GZ), -1.0, 1.0));
-      vec3 c = texture2D(map, vec2(fract(0.5 - l / 6.2831853), 0.5 + b / 3.14159265)).rgb;
+      vec2 uv = vec2(fract(0.5 - l / 6.2831853), 0.5 + b / 3.14159265); vec3 c;
+      if (tiled > 0.5) c = uv.x < 0.5 ? texture2D(mapA, vec2(uv.x * 2.0, uv.y)).rgb : texture2D(mapB, vec2(uv.x * 2.0 - 1.0, uv.y)).rgb;
+      else c = texture2D(map, uv).rgb;
       c = pow(max(c - bp, 0.0) / (1.0 - bp), vec3(gam)) * gain;          // a truly dark sky between the stars
       float h = dot(n, up);
       c *= mix(1.0, mix(0.25, 1.0, smoothstep(-0.02, 0.35, h)), gnd);     // on the ground: dimmer through the thick air near the horizon
@@ -1190,7 +1212,18 @@ function skyPhotoLoad() {
     t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping;   // no mipmaps: no seam where the map wraps round
     SKYPHOTO.mesh.material.uniforms.map.value = t; SKYPHOTO.ready = true; gpuUp(t); IDLE.dirty++;
     if (MWV.mat) { MWV.mat.uniforms.uSky.value = t; MWV.mat.uniforms.uSkyMix.value = 1; MWV.ready = true; MWV.key = ''; }   // in space too: the band is the photograph out here (see galaxy-volume.js)
+    skyPhotoHi();
   }, undefined, () => { SKYPHOTO.loading = false; });
+}
+// desktop: swap in the full-resolution sky (2 × 8192²) once it has arrived — the 8k picture stays for the volume shader
+function skyPhotoHi() {
+  if (LITE || (window.UAS_PERF && UAS_PERF.tier > 0) || renderer.capabilities.maxTextureSize < 8192 || SKYPHOTO.hiLoading) return;
+  SKYPHOTO.hiLoading = true; const L = new THREE.TextureLoader().setCrossOrigin('anonymous'), got = [];
+  ['/sky/mw16_0.jpg?c=2', '/sky/mw16_1.jpg?c=2'].forEach((u, i) => L.load(u, t => {
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; got[i] = t;
+    if (got[0] && got[1]) whenQuiet(() => { const m = SKYPHOTO.mesh.material.uniforms; gpuUp(got[0]); gpuUp(got[1]);
+      m.mapA.value = got[0]; m.mapB.value = got[1]; m.tiled.value = 1; IDLE.dirty++; });
+  }));
 }
 if (!LITE) setTimeout(skyPhotoLoad, 400);   // the Milky Way as photographed, for the whole Solar System (not just the sky view)
 function updateMWV() {
@@ -1349,9 +1382,10 @@ SUN.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eqToScene(vec
 SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,240,200,0.9)'], [0.18, 'rgba(255,220,160,0.55)'], [0.45, 'rgba(255,200,130,0.12)'], [1, 'rgba(255,190,120,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
 SUN.corona.scale.set(SUN.R * 6, SUN.R * 6, 1); SUN.root.add(SUN.corona);
 // the glare picture is uploaded and blended premultiplied: some iPhones/iPads garbled its faint outer colours into cyan flecks when
-// un-premultiplying the canvas (found with ?diag=1, Nov 2026)
-SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: true }));
-SUN.glare.material.map.premultiplyAlpha = true;
+// un-premultiplying the canvas (found with ?diag=1, Nov 2026). Phones/tablets only: desktop keeps the original look (Jacob preferred it)
+const GLARE_PM = LITE || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: GLARE_PM }));
+SUN.glare.material.map.premultiplyAlpha = GLARE_PM;
 SUN.root.add(SUN.glare);
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
@@ -2242,7 +2276,7 @@ function updateHelix(camD) {
     HX.ahead.material.dashSize = HX.ahead.material.gapSize = L / 24; HX.ahead.computeLineDistances();
     _hp.sub(origin); if (deep.t > 0) _hp.applyQuaternion(scene.quaternion); _hp.project(camera);
     const on = opts.labels && _hp.z < 1 && Math.abs(_hp.x) < 1.1 && Math.abs(_hp.y) < 1.1; HX.lab.hidden = !on || SKY.on;   // (a label: goes with Labels off)
-    if (on) { HX.lab.textContent = `→ toward Cygnus, ${Math.round(HX.kmS)} km/s`; HX.lab.style.left = ((_hp.x + 1) / 2 * innerWidth + 8) + 'px'; HX.lab.style.top = ((1 - _hp.y) / 2 * innerHeight - 9) + 'px'; } }
+    if (on) { HX.lab.textContent = innerWidth <= 760 ? '→ Cygnus' : `→ toward Cygnus, ${Math.round(HX.kmS)} km/s`; HX.lab.style.left = ((_hp.x + 1) / 2 * innerWidth + 8) + 'px'; HX.lab.style.top = ((1 - _hp.y) / 2 * innerHeight - 9) + 'px'; } }
 }
 function helixText() {
   const s = HX.slow, real = s === 1;
@@ -2255,7 +2289,9 @@ function helixText() {
 function setHelix(on) {
   HX.on = on; document.getElementById('helixpanel').hidden = !on;
   if (!on) { if (HX.lab) HX.lab.hidden = true; return; }
-  document.getElementById('hx-txt').innerHTML = `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
+  document.getElementById('hx-txt').innerHTML = matchMedia('(max-width:760px)').matches
+    ? `The Sun carries the planets round the galaxy at <b>${Math.round(HX.kmS)} km/s</b>; their tilted orbits trace slanted corkscrews.`
+    : `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
   helixText();
   if (SKY.on) return;
   // a side-on view: looking along the planets' plane, square to the direction of travel, so the tilt shows
@@ -3168,8 +3204,8 @@ function updateLabels() {
       { const hh = `<span class="arr" style="transform:rotate(${ang.toFixed(0)}deg)"><svg class="arrsvg" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 3.9h7.4V1.2L13.2 5 8.4 8.8V6.1H1z" fill="currentColor"/></svg></span>Sun`; if (o.el._h !== hh) { o.el._h = hh; o.el.innerHTML = hh; } }
       o.el.classList.add('edge'); o.el.style.display = 'block'; o.el._d = 'block';
       let lx = Math.min(W - 90, Math.max(8, ex - 30)), ly = Math.min(ey, H - 100);   // clear of the clock bar's band
-      for (const id of ['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel']) {
-        const pn = document.getElementById(id); if (!pn) continue; const r = pn.getBoundingClientRect(); if (!r.width) continue;
+      for (const r of [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()]) {   // + the joined page's Scale list and tools
+        if (!r.width && !(r.right > r.left)) continue;
         if (lx + 80 > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + 40 < W / 2) ? r.right + 10 : r.left - 90; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
       }
       o.el.style.transform = `translate(${lx}px, ${ly}px) translateY(-50%)`; o.onScreen = false; continue;
@@ -3648,7 +3684,7 @@ function drawChinese() {
   el.innerHTML = `Chinese zodiac: Year of the ${e} ${CN_ANIMALS[k]} <span lang="zh">${CN_GLYPH[k]}</span>` + (ny && nx ? `<small>${f(ny)} – ${f(nx - 86400000)}</small>` : '');
 }
 document.querySelectorAll('#zodwheel [data-zw]').forEach(b => b.onclick = () => { ZW.mode = b.dataset.zw; document.querySelectorAll('#zodwheel [data-zw]').forEach(x => x.classList.toggle('on', x === b)); drawZodiac(); });
-{ const zf = UAS_FOLD.foldable(document.getElementById('zodwheel'), { title: 'Zodiac', arrow: '▾' }); if (innerWidth > 760 && innerWidth < 1500) zf.set(true); }   // narrower windows: the wheel waits as a tab so it doesn't cover the sky
+{ const zf = UAS_FOLD.foldable(document.getElementById('zodwheel'), { title: 'Zodiac', arrow: '▾', group: 'top' }); if (innerWidth > 760 && innerWidth < 1500) zf.set(true); }   // narrower windows: the wheel waits as a tab so it doesn't cover the sky
 function skyWhere() {
   const lat = skyLatDeg(), lon = skyLonDeg(), P = SKY.place;
   document.getElementById('sky-where').textContent = `From ${Math.abs(+lat.toFixed(1))}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(+lon.toFixed(1))}° ${lon >= 0 ? 'E' : 'W'}` + (P ? (P.name ? ` (${P.name})` : '') : ' (your time zone)');
@@ -3936,7 +3972,7 @@ function skyPaint() {
   SUN.glare.visible = SUN.corona.visible = SKY.lifted || !behindSkyline(relOf(SUN));   // the glare is drawn over everything: hide it once the Sun has set
   if (constel) constel.visible = opts.constel && day < 0.55 && ob < 0.9;
   if (performance.now() - ZW.last > 150) { ZW.last = performance.now(); drawZodiac(); drawChinese();
-    const zr = document.getElementById('zodwheel').getBoundingClientRect(); document.getElementById('info').style.top = (zr.bottom + 10) + 'px'; }
+    const zr = document.getElementById('zodwheel').getBoundingClientRect(); document.getElementById('info').style.top = UAS_FOLD.phone.matches ? '' : (zr.bottom + 10) + 'px'; }   // phones: the card keeps its own spot
   // compass points round the horizon
   const W = innerWidth, H = innerHeight;
   skyDirs.forEach((el, i) => { const a = i * 45 * DEG, d = SKY.north.clone().multiplyScalar(Math.cos(a)).addScaledVector(SKY.east, Math.sin(a)).addScaledVector(SKY.up, 0.012);
@@ -3982,7 +4018,7 @@ const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.text
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
-var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾' });   // starts put away on a phone
+var topFold = UAS_FOLD.foldable(topPanel, { title: 'Planets', arrow: '▾', group: 'top' });   // starts put away on a phone
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
@@ -4139,7 +4175,7 @@ function frame(t) {
   if (simMs > TMAX || simMs < TMIN) { simMs = Math.min(TMAX, Math.max(TMIN, simMs)); CK.set(simMs); playing = false; CK.setPlaying(false); playBtn.textContent = '▶\ufe0e'; }
   // far from the Sun: stay centred on it, and turn the scene from the frame of Earth's orbit to the galaxy's
   { const r0 = camera.position.distanceTo(controls.target) / AUS;
-    if (r0 > 1500 && !fly) { if (focus !== SUN) setFocus(SUN); if (r0 > 4000 && (!selected || (!selected.isSun && selected.kind !== 'probe'))) select(SUN); /* zoomed right out: the Sun is the one picked, so zooming back in comes home */ if (controls.target.lengthSq() > 0) { _v1.copy(controls.target).multiplyScalar(0.2); controls.target.sub(_v1); camera.position.sub(_v1); } }
+    if (r0 > 1500 && !fly) { if (focus !== SUN) setFocus(SUN); if (r0 > 4000 && (!selected || (!selected.isSun && selected.kind !== 'probe'))) { const open = document.getElementById('info').style.display === 'block' && !(infoFold && infoFold.folded()); select(SUN); if (!open && infoFold) infoFold.set(true); }   /* (a card you'd closed stays closed) */ /* zoomed right out: the Sun is the one picked, so zooming back in comes home */ if (controls.target.lengthSq() > 0) { _v1.copy(controls.target).multiplyScalar(0.2); controls.target.sub(_v1); camera.position.sub(_v1); } }
     deep.t = sstep(Math.log(r0), Math.log(3000), Math.log(60000));
     // the camera turns along with everything, so whatever you're looking at — the band of the Milky Way included — stays where it is on screen
     _qn.copy(Q_ID).slerp(Q_GAL, deep.t);
@@ -4423,7 +4459,8 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
+<script src="../music/music.js?v=44241a36" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
 </html>

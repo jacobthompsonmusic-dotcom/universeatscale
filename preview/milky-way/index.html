@@ -163,7 +163,9 @@
   @media (max-width: 760px) {
     #gohome { font-size: 10.5px !important; letter-spacing: 0 !important; }
     #top { width: calc(100% - 32px); }
-    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 52px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
+    body.embed #top { width: calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
+    #orbpanel:not(.uas-folded) { top: 110px; left: 16px; right: 16px; width: auto; transform: none; }   /* below the tab rows */
+    #info { top: auto; bottom: 62px; left: 16px; right: 92px; width: auto; max-height: 104px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* slim: only the name at first, scroll for the rest */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     #readout, #note { display: none; }
     #t1panel, #acpanel, #qpanel, #ppanel { left: 16px; right: 84px; width: auto; bottom: 64px; max-height: 42vh; overflow-y: auto; }
@@ -181,7 +183,12 @@
   .homelink:hover, .homelink:focus-visible { color:var(--accent); }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
+  #controls > .uas-fold { position: absolute !important; top: 1px !important; right: 2px !important; width: 18px !important; height: 18px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; font: 14px/18px sans-serif !important; color: #8d93a8 !important; z-index: 2; } #controls:not(.uas-folded) { padding-top: 18px !important; }
   #controls.uas-folded { display: block !important; } #controls.uas-folded > :not(.uas-tab) { display: none !important; } #controls > .uas-tab { width: auto !important; height: auto !important; border: 0 !important; background: none !important; font: italic 15px "IM Fell English", Georgia, serif !important; letter-spacing: 0.02em !important; }
+
+  /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
+  a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
+  #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
@@ -203,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=bc8bccb8"></script>
-<script src="../shared/frame.js?v=bc8bccb8"></script>
-<script src="../shared/clock.js?v=bc8bccb8"></script>
-<script src="../shared/fold.js?v=bc8bccb8"></script>
-<script src="../shared/perf.js?v=bc8bccb8"></script>
-<script src="../shared/galaxy-volume.js?v=bc8bccb8"></script>
+<script src="../shared/commons.js?v=44241a36"></script>
+<script src="../shared/frame.js?v=44241a36"></script>
+<script src="../shared/clock.js?v=44241a36"></script>
+<script src="../shared/fold.js?v=44241a36"></script>
+<script src="../shared/perf.js?v=44241a36"></script>
+<script src="../shared/galaxy-volume.js?v=44241a36"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -287,7 +294,7 @@ void main() {
 </script>
 
 <div id="top" class="panel">
-  <a class="homelink" href="../index.html">← Universe at Scale</a>
+  <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Milky Way</h1>
   <p>Every star sits where its measured parallax puts it. <b>Drag</b> to tilt and spin (one finger on touch moves), <b>Shift-drag or right-drag</b> to move (two fingers on touch tilt and spin), <b>scroll or pinch</b> to zoom — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. Click anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
   <div class="searchrow">
@@ -1216,9 +1223,12 @@ let Wd = 0, Ht = 0, dpr = 1, CXS = 0, CYS = 0;   // CXS: the view's centre on sc
 // when the info card covers the middle of the screen (narrow windows, iPads upright), the view's centre slides to the middle of
 // the uncovered part, so whatever you picked sits beside the card rather than under it; it slides back when the card closes
 function freeShift(W, H, sky) {   // where the view's centre should move ({x: px left, y: px down}) so a picked object isn't under the info card
+  if (W <= 760 && !sky) { const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect();   // phones: an open search panel pushes the pick into the space below it
+    if (t && t.height > 120 && !tp.classList.contains('uas-folded') && t.bottom > H * 0.3) return { x: 0, y: Math.max(0, (t.bottom + H - 70) / 2 - H / 2) };
+  }
   const el = document.getElementById('info'); if (!el || sky) return { x: 0, y: 0 };
   const r = el.getBoundingClientRect(); if (!(r.width > 200 && r.height > 80) || getComputedStyle(el).display === 'none') return { x: 0, y: 0 };
-  if (W <= 760) { if (el.classList.contains('uas-folded') || r.top > H * 0.8) return { x: 0, y: 0 };   // phones: the card sits low — keep the pick in the middle of the space above it
+  if (W <= 760) {    if (el.classList.contains('uas-folded') || r.top > H * 0.8) return { x: 0, y: 0 };   // phones: the card sits low — keep the pick in the middle of the space above it
     return { x: 0, y: Math.min(0, (64 + r.top) / 2 - H / 2) }; }
   const cx = W / 2, cy = H / 2, m = 0.12 * Math.min(W, H); if (r.left > cx + m || r.bottom < cy - m) return { x: 0, y: 0 };   // the middle (where a picked object is framed) is clear already
   const tp = document.getElementById('top'), t = tp && tp.getBoundingClientRect(), tOn = t && t.width > 200 && t.height > 120;
@@ -1489,7 +1499,7 @@ function gxInit() {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.activeTexture(gl.TEXTURE0); GX.sky = true; GX.key = ''; gxWarm(); draw(); };
-    im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6000 ? 'https://upload.wikimedia.org/wikipedia/commons/6/60/ESO_-_Milky_Way.jpg' : 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/3840px-ESO_-_Milky_Way.jpg'; }   // the same file as the Solar System's, so it comes from the cache
+    im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 ? '/sky/mw8k.jpg?c=2' : '/sky/mw2k.jpg?c=2'; }   // the same file as the Solar System's, so it comes from the cache
 }
 // the first draw with a new shader or texture is slow (the driver compiles the shader and copies the 6000-px photo to the GPU only
 // then): ~130 ms that used to land on the very frame the Solar System handed over. Do it while the map is still out of sight:
@@ -2344,7 +2354,7 @@ function drawObjects() {
         ctx.globalAlpha = dimO;
       }
     }
-    ctx.drawImage(glowSprite(c), X - 14, Y - 14, 28, 28);   // the soft glow round each object, drawn once per colour and reused
+    if (!LITE) ctx.drawImage(glowSprite(c), X - 14, Y - 14, 28, 28);   // (not on phones: speed) the soft glow round each object, drawn once per colour and reused
     if (o.type === 'bh') {
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(X, Y, 4, 0, 7); ctx.fill();
       ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, 7); ctx.stroke();
@@ -2517,7 +2527,7 @@ function diveToSun() {   // fly to the Sun, then hand over to the Solar System (
   flyTo(SUNW.x, SUNW.y, SUNW.z, 5.4, { raw: true, through: true, done: rate => handOver(M / 5.4, true, rate) });
 }
 const zoomTo = (X, Y, f, viaWheel) => {
-  if (f > 1 && !anim) {   // zooming in on something far beyond this view (Triangulum from among the nearest stars), picked or just under the cursor: fly there
+  if (f > 1 && !anim && !nearGCAt(X, Y)) {   // zooming in on something far beyond this view (Triangulum from among the nearest stars), picked or just under the cursor: fly there
     const h = selected || pick(X, Y); if (h && h.type !== 'sun' && h !== GCO && !(h.type === 'region' && (!h.d || h.cmb)) && Math.hypot(h.x - view.x, h.y - view.y, (h.z || 0) - view.z) > 3 * viewSpan()) {
       if (selected !== h) select(h); flyTo(h.x, h.y, h.z || 0, spanFor(h)); return; } }
   if (f > 1 && selected && steerIn(X, Y, f, viaWheel)) return;
@@ -2526,7 +2536,11 @@ const zoomTo = (X, Y, f, viaWheel) => {
 // With something selected, zooming in heads for it — even from far off, or with it off screen — gliding it to the middle as you
 // close in (as in the Solar System). Over another object, the wheel zooms there instead.
 let wheelHover = null, lastWheel = 0;
+function nearGCAt(X, Y) {   // zooming in close by Sagittarius A*: its own approach (gcSteer) wins over flights to far things behind it on screen
+  setupView(); const [sx, sy, , spG] = gcScale(); return spG <= 80 && sx >= 0 && sx <= Wd && sy >= 0 && sy <= Ht && (Math.hypot(sx - X, sy - Y) <= 150 || selected === GC);
+}
 function steerIn(X, Y, f, viaWheel) {
+  if (selected !== GC && nearGCAt(X, Y)) return gcSteer(X, Y, f);
   if (viaWheel) { const now = performance.now(); if (now - lastWheel > 280) wheelHover = pick(X, Y); lastWheel = now; if (wheelHover && wheelHover !== selected) return false; }
   const o = selected; if (o.type === 'region' && (!o.d || o.cmb)) return false;
   if ((o.type === 'sun' && sunDive(CXS, CYS, f)) || (o === GCO && gcSteer(CXS, CYS, f))) return true;   // their own approaches (hand-over; down to the black hole)
@@ -4207,7 +4221,7 @@ if (EMBED) {
       [5, 60, 2500].forEach((sp, i) => setTimeout(() => { if (WARM.tok === tok && !following && !anim) { view.s = Math.min(Wd, Ht) / sp; draw(); } }, 350 * i));
       setTimeout(() => { if (WARM.tok === tok && !following && !anim) { Object.assign(view, keep); draw(); } }, 1400); }
     else if (m.cmd === 'follow') { WARM.tok = 0; following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
-    else if (m.cmd === 'release') { following = false; render.sp = 0; if (!selected) { const sun = findHere('Sun'); if (sun) select(sun); } draw(); }   // out of the Solar System: the Sun stays picked, so zooming back in comes home to it
+    else if (m.cmd === 'release') { following = false; render.sp = 0; if (!selected) { const sun = findHere('Sun'); if (sun) select(sun); } if (m.card === false && selected && infoFold) infoFold.set(true); draw(); }   // (its card stays closed if it was closed in the Solar System)   // out of the Solar System: the Sun stays picked, so zooming back in comes home to it
     else if (m.cmd === 'dive') diveToSun();
     else if (m.cmd === 'diag') { if (m.k === 'mwStars') opts.stars = m.on; else if (m.k === 'mwTwinkle') { if (TW.cv) TW.cv.style.visibility = m.on ? '' : 'hidden'; } else DIAGM[m.k] = !m.on; GX.key = ''; draw(); }
     else if (m.cmd === 'prefetch') {   // the journey's sights, readied quietly in the background: their photos, the black hole, the CMB
@@ -4318,15 +4332,15 @@ setCollapsed(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: j
 // on a phone, each menu gets a × and folds to a small tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
-  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
+  const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold], ...['t1panel', 'acpanel', 'qpanel', 'ppanel'].map(id => { const el = document.getElementById(id); return [el, () => el && el._fold]; })].filter(p => p[0]), was = new Map();   // the system side panels sit down here too
   const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
   const mo = new MutationObserver(() => { for (const [el] of P) { const o = isOpen(el); if (o && !was.get(el)) for (const [ot, f] of P) if (ot !== el && isOpen(ot) && f()) f().set(true); }
     for (const [el] of P) was.set(el, isOpen(el)); });
   for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
 }
 if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
-UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾' });   // on a phone the search panel starts put away too
-for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details' }); }
+UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too
+for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined }); }
 
 addEventListener('resize', resize);
 resize();
@@ -4334,7 +4348,8 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=bc8bccb8" data-place="info" defer></script>
+<script src="../music/music.js?v=44241a36" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
 </html>

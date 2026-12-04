@@ -98,9 +98,14 @@
   #howto .t { display: none; }
   #howto .k { display: block; }
   @media (pointer: coarse) { #howto .m { display: none !important; } #howto .t { display: inline; } }
-  @media (max-width: 480px) { #howto li { grid-template-columns: 1fr; gap: 0; } #howto ul { gap: 8px; font-size: 14px; line-height: 1.38; } #howto .card { padding: 20px 18px 18px; } #howto h2 { font-size: 30px; margin-bottom: 12px; } #howto .k { line-height: 1.6; } #howto-go { margin-top: 16px; font-size: 21px; } }
-  #howto-go { display: block; margin: 22px auto 0; font: 400 24px/1 var(--display); color: #16110a; background: var(--amber); border: 0; border-radius: 999px; padding: 12px 30px; cursor: pointer; }
-  #howto-go:hover, #howto-go:focus-visible { background: #f6c886; outline: none; }
+  @media (max-width: 480px) { #howto li { grid-template-columns: 1fr; gap: 0; } #howto ul { gap: 8px; font-size: 14px; line-height: 1.38; } #howto .card { padding: 20px 18px 18px; } #howto h2 { font-size: 30px; margin-bottom: 12px; } #howto .k { line-height: 1.6; } #howto-tour, #howto-go { font-size: 21px; padding: 11px 22px; } .howto-btns { margin-top: 16px; } }
+  .howto-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+  #howto-tour, #howto-go { font: 400 24px/1 var(--display); border-radius: 999px; padding: 12px 28px; cursor: pointer; }
+  #howto-tour { color: #16110a; background: var(--amber); border: 0; }
+  #howto-tour:hover, #howto-tour:focus-visible { background: #f6c886; outline: none; }
+  #howto-go { color: var(--ink); background: none; border: 1px solid rgba(240, 181, 106, 0.45); }
+  #howto-go:hover, #howto-go:focus-visible { border-color: var(--amber); color: #fff; outline: none; }
+  .howto-sub { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
   .linkish { display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer; font: 500 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
   .linkish:hover, .linkish:focus-visible { color: var(--amber); outline: none; }
   #enter:focus-visible { box-shadow: 0 0 0 2px var(--sky), 0 0 0 3px rgba(240, 181, 106, 0.7); }
@@ -137,6 +142,8 @@
   /* Ko-fi's panel only comes in white; turned dark here (inverted, with the hues turned back so colours and photos look right) */
   #kofi iframe { filter: invert(0.93) hue-rotate(180deg) saturate(0.9); margin-top: -110px; height: 650px; }   /* the banner and photo (which the colour flip would spoil) sit above the panel's top edge */
   #kofi iframe { display: block; width: 100%; height: 540px; border: 0; }   /* fits the tip form; the card-payment step scrolls inside it */
+  #kofi { height: 400px; }   /* the panel's last line ("Your payment goes directly to…") sits below this edge */
+  #kofi.after { height: auto; } #kofi.after iframe { filter: none; margin-top: 0; }   /* Ko-fi's thank-you page (a fresh page load): shown as Ko-fi draws it, so the photo isn't colour-flipped */
   .give:hover, .give:focus-visible { background: rgba(240, 181, 106, 0.1); border-color: var(--amber); }
 
   footer { border-top: 1px solid var(--rule); padding: 20px 0 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13.5px; color: var(--dim); }
@@ -152,7 +159,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=bc8bccb8" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=44241a36" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -167,8 +174,10 @@
       <li><b class="k">Stand on Earth</b><span><b>See the sky</b> puts you on the ground under that moment's sky.</span></li>
       <li><b class="k">Picture</b><span>The <b>camera</b> saves a clean shot of the view, without the menus or names.</span></li>
       <li><b class="k">Listen</b><span>The <b>♪</b> plays or pauses the soundtrack.</span></li>
+      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge of the universe.</span></li>
     </ul>
-    <button id="howto-go" type="button">Start exploring</button>
+    <div class="howto-btns"><button id="howto-tour" type="button">Show me around</button><button id="howto-go" type="button">Start exploring</button></div>
+    <p class="howto-sub">The tour lights up each control in turn and shows it working.</p>
   </div>
 </div>
 
@@ -221,6 +230,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
+<script src="shared/tutorial.js?v=44241a36" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
@@ -235,7 +245,7 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     document.getElementById('support').hidden = false;
     const give = document.getElementById('give'), box = document.getElementById('kofi');
     const load = () => {   // Ko-fi's own tip panel, right here on the page; it loads once the map has, so it never slows the map
-      if (!box.firstChild) { const f = document.createElement('iframe'); f.title = 'Leave a tip on Ko-fi'; f.src = DONATE_URL + '/?hidefeed=true&widget=true&embed=true&preview=true'; box.appendChild(f); }
+      if (!box.firstChild) { const f = document.createElement('iframe'); f.title = 'Leave a tip on Ko-fi'; f.src = DONATE_URL + '/?hidefeed=true&widget=true&embed=true&preview=true'; let n = 0; f.addEventListener('load', () => { if (++n > 1) box.classList.add('after'); }); box.appendChild(f); }
       box.hidden = false; give.setAttribute('aria-expanded', 'true');
     };
     give.onclick = () => { load(); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); };
@@ -293,7 +303,8 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
         for (const f of fr) { const w = f && f.contentWindow; if (!w || !w.UAS_LOADSTATE) { total += 30; continue; } if (!(kicked & (f.id === 'ss' ? 1 : 2)) && w.UAS_PRELOAD) { w.UAS_PRELOAD(); kicked |= f.id === 'ss' ? 1 : 2; } const s = w.UAS_LOADSTATE(); done += s.done; total += s.total; } } catch (e) {}
       const pct = total ? Math.min(100, Math.round(100 * done / total)) : 0;
       if (pct >= 100 || Date.now() - t0 > 90000) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
-      status.textContent = `Gathering the universe… ${pct}%`; setTimeout(tick, 400);
+      const LINES = ['Gathering the universe', 'Polishing Saturn’s rings', 'Charting 9,407 nearby stars', 'Painting the Milky Way', 'Lighting the Sun', 'Placing the planets where they are today', 'Folding in the Oort cloud', 'Tuning the black hole', 'Measuring the distance to Andromeda', 'Hanging the nebulae', 'Counting galaxies', 'Warming up the Big Bang’s afterglow'];
+      status.textContent = `${LINES[Math.floor((Date.now() - t0) / 3200) % LINES.length]}… ${pct}%`; setTimeout(tick, 400);
     })();
   }
   // behind the sign the view shows on its own, its panels put away; they come back as you enter
@@ -316,9 +327,13 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     if (location.hash !== '#universe') history.pushState(null, '', '#universe');   // Back brings the sign back; a reload goes straight in
   }
   const howto = document.getElementById('howto');
-  function showHowto() { howto.hidden = false; document.getElementById('howto-go').focus({ preventScroll: true }); howto.querySelector('.card').scrollTop = 0; }
+  function showHowto() {   // open at the title: phones skip focusing the button (iOS scrolls to it, ignoring preventScroll)
+    howto.hidden = false; const c = howto.querySelector('.card'), top = () => { c.scrollTop = 0; howto.scrollTop = 0; };
+    if (!matchMedia('(pointer: coarse)').matches) document.getElementById('howto-tour').focus({ preventScroll: true });
+    top(); requestAnimationFrame(top); setTimeout(top, 120); }
   function hideHowto() { howto.hidden = true; try { localStorage.setItem('uas-howto', '1'); } catch (e) {} try { uni.focus(); } catch (e) {} }
   document.getElementById('howto-go').onclick = hideHowto;
+  document.getElementById('howto-tour').onclick = () => { hideHowto(); if (window.UAS_TUTORIAL) UAS_TUTORIAL(); };   // the guided tour (shared/tutorial.js)
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
   howto.addEventListener('click', e => { if (e.target === howto) hideHowto(); });
   addEventListener('keydown', e => { if (!howto.hidden && e.key === 'Escape') hideHowto(); });
@@ -343,4 +358,4 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2026-11-30T19:35:01Z from e42644d -->
+<!-- preview built 2026-12-04T13:27:08Z from 666d52a -->

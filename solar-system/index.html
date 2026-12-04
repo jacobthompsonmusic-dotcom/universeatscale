@@ -179,6 +179,12 @@
   #hx-true { background:none; border:1px solid var(--line); border-radius:999px; color:var(--text); padding:4px 10px; font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
   #hx-true.on { border-color:rgba(255,207,110,0.6); color:#ffcf6e; }
   #hx-note { opacity:0.72; font-size:12.5px !important; }
+  @media (max-width:760px) {   /* phones: one short line + the slider, below the top tabs (Planets / Scale / Tools) */
+    #helixpanel { top:150px; width:calc(100vw - 24px); padding:7px 10px 4px; }
+    #helixpanel p { font-size:13px; margin-bottom:3px; } #helixpanel .hx-t { font-size:14px; margin-bottom:2px; }
+    #helixpanel .hx-row { margin:2px 0 4px; gap:8px; } #helixpanel input[type=range] { width:110px; }
+    #hx-note { display:none; }
+  }
   #hx-dir { position:fixed; z-index:2; pointer-events:none; font:italic 14px "IM Fell English", Georgia, serif; color:#ffcf6e; text-shadow:0 0 6px #000, 0 0 3px #000; white-space:nowrap; }
   #skypanel .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
   #skypanel .seg button, #sky-exit { background:none; border:0; color:var(--text); padding:5px 10px; font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
@@ -391,13 +397,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=1f79e9db"></script>
-<script src="../shared/frame.js?v=1f79e9db"></script>
-<script src="../shared/clock.js?v=1f79e9db"></script>
-<script src="../shared/fold.js?v=1f79e9db"></script>
-<script src="baked/manifest.js?v=1f79e9db"></script>
-<script src="../shared/perf.js?v=1f79e9db"></script>
-<script src="../shared/galaxy-volume.js?v=1f79e9db"></script>
+<script src="../shared/commons.js?v=44241a36"></script>
+<script src="../shared/frame.js?v=44241a36"></script>
+<script src="../shared/clock.js?v=44241a36"></script>
+<script src="../shared/fold.js?v=44241a36"></script>
+<script src="baked/manifest.js?v=44241a36"></script>
+<script src="../shared/perf.js?v=44241a36"></script>
+<script src="../shared/galaxy-volume.js?v=44241a36"></script>
 <script>
 (() => {
 'use strict';
@@ -2270,7 +2276,7 @@ function updateHelix(camD) {
     HX.ahead.material.dashSize = HX.ahead.material.gapSize = L / 24; HX.ahead.computeLineDistances();
     _hp.sub(origin); if (deep.t > 0) _hp.applyQuaternion(scene.quaternion); _hp.project(camera);
     const on = opts.labels && _hp.z < 1 && Math.abs(_hp.x) < 1.1 && Math.abs(_hp.y) < 1.1; HX.lab.hidden = !on || SKY.on;   // (a label: goes with Labels off)
-    if (on) { HX.lab.textContent = `→ toward Cygnus, ${Math.round(HX.kmS)} km/s`; HX.lab.style.left = ((_hp.x + 1) / 2 * innerWidth + 8) + 'px'; HX.lab.style.top = ((1 - _hp.y) / 2 * innerHeight - 9) + 'px'; } }
+    if (on) { HX.lab.textContent = innerWidth <= 760 ? '→ Cygnus' : `→ toward Cygnus, ${Math.round(HX.kmS)} km/s`; HX.lab.style.left = ((_hp.x + 1) / 2 * innerWidth + 8) + 'px'; HX.lab.style.top = ((1 - _hp.y) / 2 * innerHeight - 9) + 'px'; } }
 }
 function helixText() {
   const s = HX.slow, real = s === 1;
@@ -2283,7 +2289,9 @@ function helixText() {
 function setHelix(on) {
   HX.on = on; document.getElementById('helixpanel').hidden = !on;
   if (!on) { if (HX.lab) HX.lab.hidden = true; return; }
-  document.getElementById('hx-txt').innerHTML = `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
+  document.getElementById('hx-txt').innerHTML = matchMedia('(max-width:760px)').matches
+    ? `The Sun carries the planets round the galaxy at <b>${Math.round(HX.kmS)} km/s</b>; their tilted orbits trace slanted corkscrews.`
+    : `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
   helixText();
   if (SKY.on) return;
   // a side-on view: looking along the planets' plane, square to the direction of travel, so the tilt shows
@@ -4451,7 +4459,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=1f79e9db" data-place="info" defer></script>
+<script src="../music/music.js?v=44241a36" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

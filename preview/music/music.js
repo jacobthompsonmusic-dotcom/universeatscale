@@ -53,7 +53,7 @@
     '.uas-mu-toast{position:fixed;right:16px;bottom:84px;z-index:60;max-width:300px;padding:12px 14px;border-radius:12px;background:rgba(12,13,20,.94);border:1px solid rgba(255,207,110,.35);color:#d9dce6;font:italic 14px/1.4 "IM Fell English",Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}',
     '.uas-mu-toast p{margin:0 0 9px}.uas-mu-toast b{color:#ffcf6e;font-weight:normal}.uas-mu-toast div{display:flex;gap:8px;align-items:center}',
     '.uas-mu-toast .go{font:inherit;font-style:italic;color:#14100a;background:#ffcf6e;border:0;border-radius:999px;padding:5px 12px;cursor:pointer;text-decoration:none}',
-    '.uas-mu-toast .no{font:inherit;color:#8d93a8;background:none;border:0;cursor:pointer}',
+    '.uas-mu-toast{position:fixed}.uas-mu-toast .no{position:absolute;top:4px;right:8px;font-family:inherit;font-size:18px;line-height:1;color:#8d93a8;background:none;border:0;cursor:pointer;padding:4px}.uas-mu-toast p{padding-right:18px}',
     '@media (prefers-reduced-motion:reduce){.uas-mu-btn.invite,.uas-mu-btn.invite.arrive{animation:none;box-shadow:0 0 8px rgba(255,207,110,.15)}}',
     '.uas-mu-btn.playing .n{animation:uasmu 1.6s ease-in-out infinite}',
     '@keyframes uasmu{50%{opacity:.35}}',
@@ -207,17 +207,17 @@
     if (toldPreview) return; toldPreview = true;
     toast = document.createElement('div'); toast.className = 'uas-mu-toast';
     if (retried) {
-      toast.innerHTML = '<p>Still 30-second previews: this browser keeps your Spotify login away from other sites. <b>Open the album in Spotify</b> to hear it whole.</p>' +
-        '<div><a class="go" href="' + SPOTIFY + '" target="_blank" rel="noopener">Open in Spotify</a><button class="no" type="button">Not now</button></div>';
+      toast.innerHTML = '<p>Still 30-second previews: this browser keeps your Spotify login away from other sites. Open the album in Spotify to hear it whole.</p>' +
+        '<div><a class="go" href="' + SPOTIFY + '" target="_blank" rel="noopener">Open in Spotify</a><button class="no" type="button" aria-label="Close">×</button></div>';
       document.body.appendChild(toast); toast.querySelector('.no').onclick = function () { toast.remove(); }; return;
     }
-    toast.innerHTML = '<p>You\'re hearing 30-second previews. <b>Log in to Spotify</b> to hear the whole album — and every listen counts.</p>' +
-      '<div><a class="go" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Log in to Spotify</a><button class="no" type="button">Not now</button></div>';
+    toast.innerHTML = '<p>You\'re hearing 30-second previews. Log in to Spotify to hear the whole album.</p>' +
+      '<div><a class="go" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Keep Listening</a><button class="no" type="button" aria-label="Close">×</button></div>';
     document.body.appendChild(toast);
     toast.querySelector('.no').onclick = function () { toast.remove(); };
     toast.querySelector('.go').addEventListener('click', function () {
-      toast.querySelector('p').innerHTML = 'Logged in? <b>Tap to start the music again</b> with the full tracks.';
-      var d = toast.querySelector('div'); d.innerHTML = '<button class="go" type="button">Start the music again</button><button class="no" type="button">×</button>';
+      toast.querySelector('p').innerHTML = 'Logged in? Tap to start the music again with the full tracks.';
+      var d = toast.querySelector('div'); d.innerHTML = '<button class="go" type="button">Start the music again</button><button class="no" type="button" aria-label="Close">×</button>';
       d.querySelector('.no').onclick = function () { toast.remove(); };
       d.querySelector('.go').onclick = function () { toast.remove(); toldPreview = false; retried = true; var fr = pop.querySelector('.frame'); fr.innerHTML = ''; window.__uasPlayer = null; startPlayer(fr, true); };
     });
