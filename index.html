@@ -98,9 +98,14 @@
   #howto .t { display: none; }
   #howto .k { display: block; }
   @media (pointer: coarse) { #howto .m { display: none !important; } #howto .t { display: inline; } }
-  @media (max-width: 480px) { #howto li { grid-template-columns: 1fr; gap: 0; } #howto ul { gap: 8px; font-size: 14px; line-height: 1.38; } #howto .card { padding: 20px 18px 18px; } #howto h2 { font-size: 30px; margin-bottom: 12px; } #howto .k { line-height: 1.6; } #howto-go { margin-top: 16px; font-size: 21px; } }
-  #howto-go { display: block; margin: 22px auto 0; font: 400 24px/1 var(--display); color: #16110a; background: var(--amber); border: 0; border-radius: 999px; padding: 12px 30px; cursor: pointer; }
-  #howto-go:hover, #howto-go:focus-visible { background: #f6c886; outline: none; }
+  @media (max-width: 480px) { #howto li { grid-template-columns: 1fr; gap: 0; } #howto ul { gap: 8px; font-size: 14px; line-height: 1.38; } #howto .card { padding: 20px 18px 18px; } #howto h2 { font-size: 30px; margin-bottom: 12px; } #howto .k { line-height: 1.6; } #howto-tour, #howto-go { font-size: 21px; padding: 11px 22px; } .howto-btns { margin-top: 16px; } }
+  .howto-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+  #howto-tour, #howto-go { font: 400 24px/1 var(--display); border-radius: 999px; padding: 12px 28px; cursor: pointer; }
+  #howto-tour { color: #16110a; background: var(--amber); border: 0; }
+  #howto-tour:hover, #howto-tour:focus-visible { background: #f6c886; outline: none; }
+  #howto-go { color: var(--ink); background: none; border: 1px solid rgba(240, 181, 106, 0.45); }
+  #howto-go:hover, #howto-go:focus-visible { border-color: var(--amber); color: #fff; outline: none; }
+  .howto-sub { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
   .linkish { display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer; font: 500 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
   .linkish:hover, .linkish:focus-visible { color: var(--amber); outline: none; }
   #enter:focus-visible { box-shadow: 0 0 0 2px var(--sky), 0 0 0 3px rgba(240, 181, 106, 0.7); }
@@ -154,7 +159,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=6edb93ea" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=000419b5" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -169,8 +174,10 @@
       <li><b class="k">Stand on Earth</b><span><b>See the sky</b> puts you on the ground under that moment's sky.</span></li>
       <li><b class="k">Picture</b><span>The <b>camera</b> saves a clean shot of the view, without the menus or names.</span></li>
       <li><b class="k">Listen</b><span>The <b>♪</b> plays or pauses the soundtrack.</span></li>
+      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge of the universe.</span></li>
     </ul>
-    <button id="howto-go" type="button">Start exploring</button>
+    <div class="howto-btns"><button id="howto-tour" type="button">Show me around</button><button id="howto-go" type="button">Start exploring</button></div>
+    <p class="howto-sub">The tour lights up each control in turn and shows it working.</p>
   </div>
 </div>
 
@@ -223,6 +230,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
+<script src="shared/tutorial.js?v=000419b5" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
@@ -321,10 +329,11 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   const howto = document.getElementById('howto');
   function showHowto() {   // open at the title: phones skip focusing the button (iOS scrolls to it, ignoring preventScroll)
     howto.hidden = false; const c = howto.querySelector('.card'), top = () => { c.scrollTop = 0; howto.scrollTop = 0; };
-    if (!matchMedia('(pointer: coarse)').matches) document.getElementById('howto-go').focus({ preventScroll: true });
+    if (!matchMedia('(pointer: coarse)').matches) document.getElementById('howto-tour').focus({ preventScroll: true });
     top(); requestAnimationFrame(top); setTimeout(top, 120); }
   function hideHowto() { howto.hidden = true; try { localStorage.setItem('uas-howto', '1'); } catch (e) {} try { uni.focus(); } catch (e) {} }
   document.getElementById('howto-go').onclick = hideHowto;
+  document.getElementById('howto-tour').onclick = () => { hideHowto(); if (window.UAS_TUTORIAL) UAS_TUTORIAL(); };   // the guided tour (shared/tutorial.js)
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
   howto.addEventListener('click', e => { if (e.target === howto) hideHowto(); });
   addEventListener('keydown', e => { if (!howto.hidden && e.key === 'Escape') hideHowto(); });
