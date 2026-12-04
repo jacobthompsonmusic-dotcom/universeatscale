@@ -99,6 +99,9 @@
   #howto .k { display: block; }
   @media (pointer: coarse) { #howto .m { display: none !important; } #howto .t { display: inline; } }
   @media (max-width: 480px) { #howto li { grid-template-columns: 1fr; gap: 0; } #howto ul { gap: 8px; font-size: 14px; line-height: 1.38; } #howto .card { padding: 20px 18px 18px; } #howto h2 { font-size: 30px; margin-bottom: 12px; } #howto .k { line-height: 1.6; } #howto-tour, #howto-go { font-size: 21px; padding: 11px 22px; } .howto-btns { margin-top: 16px; } }
+  #howto-x { position: sticky; top: 0; float: right; margin: -14px -16px 0 8px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(240, 181, 106, 0.3); background: rgba(12, 13, 20, 0.9); color: var(--amber); font: 400 24px/1 var(--display); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 2px; z-index: 1; }
+  #howto-x:hover, #howto-x:focus-visible { border-color: var(--amber); color: #fff; outline: none; }
+  @media (max-width: 480px) { #howto-x { margin: -10px -8px 0 6px; } }
   .howto-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
   #howto-tour, #howto-go { font: 400 24px/1 var(--display); border-radius: 999px; padding: 12px 28px; cursor: pointer; }
   #howto-tour { color: #16110a; background: var(--amber); border: 0; }
@@ -163,6 +166,7 @@
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
+    <button id="howto-x" type="button" aria-label="Close" title="Close">×</button>
     <h2 id="howto-h">How to explore</h2>
     <ul>
       <li><b class="k">Zoom</b><span><span class="m">Scroll to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span><span class="t">Pinch to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span></span></li>
@@ -332,7 +336,7 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     if (!matchMedia('(pointer: coarse)').matches) document.getElementById('howto-tour').focus({ preventScroll: true });
     top(); requestAnimationFrame(top); setTimeout(top, 120); }
   function hideHowto() { howto.hidden = true; try { localStorage.setItem('uas-howto', '1'); } catch (e) {} try { uni.focus(); } catch (e) {} }
-  document.getElementById('howto-go').onclick = hideHowto;
+  document.getElementById('howto-go').onclick = hideHowto; document.getElementById('howto-x').onclick = hideHowto;
   document.getElementById('howto-tour').onclick = () => { hideHowto(); if (window.UAS_TUTORIAL) UAS_TUTORIAL(); };   // the guided tour (shared/tutorial.js)
   window.UAS_HOWTO = showHowto;   // the ? button by the map's tools brings it back any time
   howto.addEventListener('click', e => { if (e.target === howto) hideHowto(); });
@@ -358,4 +362,4 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2026-12-04T13:32:34Z from ffecf22 -->
+<!-- preview built 2026-12-04T13:34:23Z from f18f2cf -->
