@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=000419b5"></script>
-<script src="../shared/frame.js?v=000419b5"></script>
-<script src="../shared/clock.js?v=000419b5"></script>
-<script src="../shared/fold.js?v=000419b5"></script>
-<script src="../shared/perf.js?v=000419b5"></script>
-<script src="../shared/galaxy-volume.js?v=000419b5"></script>
+<script src="../shared/commons.js?v=3908bfca"></script>
+<script src="../shared/frame.js?v=3908bfca"></script>
+<script src="../shared/clock.js?v=3908bfca"></script>
+<script src="../shared/fold.js?v=3908bfca"></script>
+<script src="../shared/perf.js?v=3908bfca"></script>
+<script src="../shared/galaxy-volume.js?v=3908bfca"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4221,7 +4221,7 @@ if (EMBED) {
       [5, 60, 2500].forEach((sp, i) => setTimeout(() => { if (WARM.tok === tok && !following && !anim) { view.s = Math.min(Wd, Ht) / sp; draw(); } }, 350 * i));
       setTimeout(() => { if (WARM.tok === tok && !following && !anim) { Object.assign(view, keep); draw(); } }, 1400); }
     else if (m.cmd === 'follow') { WARM.tok = 0; following = true; anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = m.s; view.yaw = m.yaw; view.tilt = m.tilt; draw(); }
-    else if (m.cmd === 'release') { following = false; render.sp = 0; if (!selected) { const sun = findHere('Sun'); if (sun) select(sun); } draw(); }   // out of the Solar System: the Sun stays picked, so zooming back in comes home to it
+    else if (m.cmd === 'release') { following = false; render.sp = 0; if (!selected) { const sun = findHere('Sun'); if (sun) select(sun); } if (m.card === false && selected && infoFold) infoFold.set(true); draw(); }   // (its card stays closed if it was closed in the Solar System)   // out of the Solar System: the Sun stays picked, so zooming back in comes home to it
     else if (m.cmd === 'dive') diveToSun();
     else if (m.cmd === 'diag') { if (m.k === 'mwStars') opts.stars = m.on; else if (m.k === 'mwTwinkle') { if (TW.cv) TW.cv.style.visibility = m.on ? '' : 'hidden'; } else DIAGM[m.k] = !m.on; GX.key = ''; draw(); }
     else if (m.cmd === 'prefetch') {   // the journey's sights, readied quietly in the background: their photos, the black hole, the CMB
@@ -4348,7 +4348,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=000419b5" data-place="info" defer></script>
+<script src="../music/music.js?v=3908bfca" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
