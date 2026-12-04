@@ -239,14 +239,16 @@
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; }   /* the name is the first line */
     body:has(#time:not(.uas-folded)) #legend.uas-folded { display: none !important; }   /* clock open: the Layers tab steps aside (it sat on the clock) */
     #time:not(.uas-folded) { right: 104px !important; }   /* clear of the Zoom tab */
-    #time .brk { display: block; flex-basis: 100%; height: 0; }   /* rows: speed controls · rate · −date+ · buttons */
+    #time .brk { display: none; }   /* rows: speed controls · rate · −date+ · buttons (the full-width rate and date make the breaks; a break element added an empty row's gap) */
     #top.collapsed .switch { display:none; }
     #legend { bottom:150px; max-height:50vh; overflow-y:auto; }   /* above the time bar */
     body:has(#time.uas-folded) #legend { bottom:62px; }
     body:has(#time.uas-folded) #legend.uas-folded { bottom:16px; left:96px; }   /* clock put away: the Layers tab sits beside its tab */
     #time { left:16px; right:84px; transform:none; flex-wrap:wrap; justify-content:center; }
     #time input[type=range] { flex:1 1 40px; min-width:0; width:auto; height:28px; }
-    #time .date { flex:1 1 auto; min-width:0; font-size:14px; }
+    #time .date { flex:0 0 calc(100% - 68px); min-width:0; font-size:13px; padding:6px 4px; overflow:hidden; text-overflow:ellipsis; }   /* − date + on one row */
+    #time:not(.uas-folded) { gap:6px; padding:7px 8px; }
+    #time .spd { flex-basis:100%; text-align:center; min-width:0; font-size:12.5px; line-height:1; margin:-2px 0 -1px; }   /* the rate: a slim caption under the slider, not a row of its own */
     #scale { bottom:168px; }   /* above the clock bar, which wraps to three rows on a phone */
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
     #info.uas-folded { top:64px; bottom:auto; left:16px; right:auto; }   /* a folded card's tab sits up under the Planets tab, clear of the bottom row */
@@ -397,13 +399,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=bb932f6f"></script>
-<script src="../shared/frame.js?v=bb932f6f"></script>
-<script src="../shared/clock.js?v=bb932f6f"></script>
-<script src="../shared/fold.js?v=bb932f6f"></script>
-<script src="baked/manifest.js?v=bb932f6f"></script>
-<script src="../shared/perf.js?v=bb932f6f"></script>
-<script src="../shared/galaxy-volume.js?v=bb932f6f"></script>
+<script src="../shared/commons.js?v=ef80e7ef"></script>
+<script src="../shared/frame.js?v=ef80e7ef"></script>
+<script src="../shared/clock.js?v=ef80e7ef"></script>
+<script src="../shared/fold.js?v=ef80e7ef"></script>
+<script src="baked/manifest.js?v=ef80e7ef"></script>
+<script src="../shared/perf.js?v=ef80e7ef"></script>
+<script src="../shared/galaxy-volume.js?v=ef80e7ef"></script>
 <script>
 (() => {
 'use strict';
@@ -4464,7 +4466,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=bb932f6f" data-place="info" defer></script>
+<script src="../music/music.js?v=ef80e7ef" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
