@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=62ac5c68"></script>
-<script src="../shared/frame.js?v=62ac5c68"></script>
-<script src="../shared/clock.js?v=62ac5c68"></script>
-<script src="../shared/fold.js?v=62ac5c68"></script>
-<script src="../shared/perf.js?v=62ac5c68"></script>
-<script src="../shared/galaxy-volume.js?v=62ac5c68"></script>
+<script src="../shared/commons.js?v=1eb21cb8"></script>
+<script src="../shared/frame.js?v=1eb21cb8"></script>
+<script src="../shared/clock.js?v=1eb21cb8"></script>
+<script src="../shared/fold.js?v=1eb21cb8"></script>
+<script src="../shared/perf.js?v=1eb21cb8"></script>
+<script src="../shared/galaxy-volume.js?v=1eb21cb8"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1421,7 +1421,7 @@ function render(t) {
   drawLaniakea(); pf('lani');
   drawVoids();
   pf('voids');
-  drawGalaxies();
+  NEBCOV.length = 0; drawGalaxies();
   drawBubble();
   drawOort();
   if (opts.zodiac) drawZodiac();
@@ -2003,7 +2003,7 @@ function cmbDraw(X, Y, Rr) {
 function drawGalaxies() {
   for (const o of GALAXIES) {
     if (!o.sprite || (HIDE.has(legKey(o)) && o !== selected)) continue;
-    const [X, Y, , pf] = proj(o.x, o.y, o.z), D = o.diam * view.s * pf;
+    const [X, Y, gz, pf] = proj(o.x, o.y, o.z), D = o.diam * view.s * pf;
     if (!isFinite(X) || D < 3 || X + D < 0 || X - D > Wd || Y + D < 0 || Y - D > Ht) continue;
     // A galaxy far behind what you're looking at (the Sagittarius Dwarf, behind the galactic centre) would swell past the screen
     // in the flat close-up projection: fade it out once it's bigger than the view. Dwarf galaxies are very faint: keep them dim.
@@ -2016,7 +2016,8 @@ function drawGalaxies() {
       ctx.restore();
     }
     if (pa > 0.01) { const P = e.w * view.s * pf, H = P * ph.height / ph.width;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.95 * pa * big; ctx.drawImage(ph, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H); ctx.restore(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.95 * pa * big; ctx.drawImage(ph, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H); ctx.restore();
+      nebCover(o.name, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H, 0.95 * pa * big, gz, o.diam * 0.5); }
   }
   ctx.globalAlpha = 1;
   for (const rg of REGIONS) {
@@ -2171,6 +2172,7 @@ function drawField() {
     let f = 1; if (PD !== Infinity) { const den = PD - (ry * ST + dz * CT); if (den < PD * 0.01) continue; f = PD / den; }
     const X = CXS + (dx * CY - dy * SY) * s * f, Y = CYS + (ry * CT - dz * ST) * s * f;
     if (X < -10 || X > Wd + 10 || Y < -10 || Y > Ht + 10) continue;
+    if (NEBCOV.length && (!selected || selected.fi !== i) && nebCovered(X, Y, ry * ST + dz * CT)) continue;   // behind a photographed cloud
     const fv = fmag[i] > 6.5 ? (LITE ? 0 : faint) : 1;   // phones: only stars you could see by eye
     if (fv <= 0) continue;
     if (ACEN.show > 0 && (i === ACEN.ST.B.fi || i === ACEN.ST.P.fi)) continue;   // drawn with their system
@@ -2250,7 +2252,7 @@ function nebImg(name) {
     g.globalCompositeOperation = 'destination-in'; g.translate(cx * W, cy * H); g.scale(rx / ry, 1);
     const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48), 0, 0, ry); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(-ry * W / rx, -H, 2 * ry * W / rx + 2 * W, 3 * H);
-    st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.ready = true; draw(); };
+    st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.mk = nebMask(c); st.ready = true; draw(); };
   im.onerror = () => { st.failed = true; };   // (a picture that won't load doesn't hold up the welcome sign's count)
   im.src = e.u; return null;
 }
@@ -2270,7 +2272,7 @@ function drawNebulae() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const o of OBJ) {
     const e = NEB[o.name]; if (!e || e.fill || (HIDE.has(legKey(o)) && o !== selected)) continue;
-    const [X, Y, , f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
+    const [X, Y, nz, f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
     const px = e.w * view.s * f; if (px < 14) continue;
     const half = px * 0.75; if (X + half < 0 || X - half > Wd || Y + half < 0 || Y - half > Ht) continue;
     let a = sstep(px, 14, 80) * (1 - sstep(px, 1.2 * Math.max(Wd, Ht), 3.5 * Math.max(Wd, Ht)));
@@ -2284,15 +2286,30 @@ function drawNebulae() {
     if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * a; }   // solid cloud, plus a little glow
     else ctx.globalAlpha = 0.92 * a;
     ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
+    nebCover(o.name, X - px / 2, Y - h / 2, px, h, a, nz, e.w * 0.5);
   }
   ctx.restore();
+}
+// The photographed clouds and galaxies hide what lies behind them: a star, object or name farther away than a picture, where the
+// picture is thick (a coarse map of where it's solid), isn't drawn or named. Things inside the cloud (the Crab's pulsar) stay.
+const NEBCOV = [], NMK = 40;
+function nebMask(c) { try { const o = document.createElement('canvas'); o.width = o.height = NMK; const g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, NMK, NMK);
+  const d = g.getImageData(0, 0, NMK, NMK).data, m = new Float32Array(NMK * NMK);
+  for (let i = 0; i < m.length; i++) { const k = i * 4; m[i] = Math.min(1, Math.max(0, (Math.max(d[k], d[k + 1], d[k + 2]) - 10) / 70)) * d[k + 3] / 255; }
+  return m; } catch (e) { return null; } }
+function nebCover(name, x0, y0, w, h, a, z, th) { const st = NEBI[name]; if (!st || !st.mk || a < 0.4 || !isFinite(z)) return; NEBCOV.push({ x0, y0, w, h, a, z, th, mk: st.mk }); }
+function nebCovered(X, Y, z) {
+  for (const c of NEBCOV) { if (z > c.z - c.th) continue;   // in front of it, or part of it
+    const u = (X - c.x0) / c.w, v = (Y - c.y0) / c.h; if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+    if (c.mk[(v * NMK | 0) * NMK + (u * NMK | 0)] * c.a > 0.45) return true; }
+  return false;
 }
 // ---------- labels: every layer queues its labels here; once a frame they're placed most important first, ----------
 // and anything that would crowd a label already placed is left out, so the clutter thins out as you zoom out
 const LBL = { q: [], placed: [], PX: 9, PY: 4 }, SNAP = { id: null };
 const lblW = (font, s) => { ctx.font = font; return ctx.measureText(s).width; };
 // pr: lower = more important (selected −10, hovered −9); boxes: [x, y, w, h] or a list of them, screen px from the top-left; fn draws it
-function lbl(pr, boxes, fn) { if (typeof boxes[0] === 'number') boxes = [boxes]; LBL.q.push({ pr, boxes, fn, i: LBL.q.length }); }
+function lbl(pr, boxes, fn, d = 0) { if (typeof boxes[0] === 'number') boxes = [boxes]; LBL.q.push({ pr, boxes, fn, d, i: LBL.q.length }); }   // d: between equals, the lower (nearer) one wins
 // the joined page's own buttons over this map (the Scale list, the camera and the soundtrack note), measured where they really are
 const hostRects = (() => { let at = -1e9, out = [];
   return () => { const now = performance.now(); if (now - at < 250) return out; at = now; out = [];
@@ -2300,7 +2317,7 @@ const hostRects = (() => { let at = -1e9, out = [];
       if (r.width && !e.hidden) out.push({ left: r.left - 8, right: r.right + 8, top: r.top - 6, bottom: r.bottom + 6 }); } } catch (e) {}
     return out; }; })();
 function lblFlush() {
-  const q = LBL.q.sort((a, b) => a.pr - b.pr || a.i - b.i), P = LBL.placed = [], px = LBL.PX, py = LBL.PY;
+  const q = LBL.q.sort((a, b) => a.pr - b.pr || a.d - b.d || a.i - b.i), P = LBL.placed = [], px = LBL.PX, py = LBL.PY;
   const pan = [];   // the panels: labels (other than the picked or hovered one) keep out from under them
   for (const id of ['top', 'legend', 'controls', 'info', 'acpanel', 't1panel', 'qpanel', 'orbpanel']) { const e = document.getElementById(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (r.width) pan.push([r.left, r.top, r.width, r.height]); }
   for (const r of hostRects()) pan.push([r.left, r.top, r.right - r.left, r.bottom - r.top]);   // the joined page's Scale list, camera and note
@@ -2334,6 +2351,7 @@ function drawObjects() {
     if (!isFinite(X) || X < -40 || X > Wd + 40 || Y < -40 || Y > Ht + 40) continue;
     if (NSUN.occ.length && nsHidden(X, Y, o)) continue;   // behind a near star's disc
     const lk = legKey(o); seen.add(lk); if (HIDE.has(lk) && o !== selected) continue;
+    if (NEBCOV.length && o !== selected && o !== hover && nebCovered(X, Y, dep)) continue;   // behind a photographed cloud or galaxy
     vis.push({ o, X, Y, dep });
   }
   legendZone(seen);
@@ -2374,7 +2392,7 @@ function drawObjects() {
   }
   ctx.globalAlpha = 1;
   if (!opts.labels) return;
-  const put = (name, X, Y, big, color, off, pr, sub) => {
+  const put = (name, X, Y, big, color, off, pr, sub, d = 0) => {
     const font = (big ? '600 14.5px' : '500 13.5px') + ' "IM Fell English", Georgia, serif', w = lblW(font, name), h = big ? 15 : 14, bx = X + off;
     const boxes = [[bx, Y - h / 2, w, h]];
     if (sub) boxes.push([bx, Y + 7, 72, 14]);
@@ -2383,13 +2401,13 @@ function drawObjects() {
       ctx.fillStyle = 'rgba(4,5,10,0.65)'; ctx.fillText(name, bx + 1, Y + 1);
       ctx.fillStyle = color; ctx.fillText(name, bx, Y);
       if (sub) { ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 13.5px "IM Fell English", Georgia, serif'; ctx.fillStyle = 'rgba(255,226,122,0.7)'; ctx.fillText(sub, bx, Y + 14); }
-    });
+    }, d);
   };
-  for (const { o, X, Y } of screenPts) {
+  for (const { o, X, Y, dep } of screenPts) {
     if (o.type === 'magnetar' && o !== selected && o !== hover && viewSpan() > 20000) continue;   // magnetars are named once you zoom into the disc
     const big = o.pr <= 1, pr = o === selected ? -10 : o === hover ? -9 : o.pr;
     const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : 10;
-    put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null);
+    put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null, -(dep || 0));   // (dep grows toward you)
   }
   // named background stars once you're close in
   if (viewSpan() < (LITE ? 120 : 320)) {   // phones: names only close in, and only for the brightest stars
@@ -4244,7 +4262,7 @@ if (EMBED) {
     addEventListener('keydown', e => { if ((e.code === 'Space' || e.key === ' ') && !e.repeat && !typing(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ src: 'uas-mw', playtoggle: 1 }, '*'); } }, true); }
   (window.requestIdleCallback || setTimeout)(() => { try { if (!WEB.pts) webBuild(); if (!LANI.lines) laniBuild(); } catch (e) {} }, { timeout: 6000 });   // the cosmic web and Laniakea's streams: built now (~70 ms), not on the way out to them   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
 }
-if (/[?&]debug=1/.test(location.search)) window.__mw = { GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
+if (/[?&]debug=1/.test(location.search)) window.__mw = { NEBCOV, nebCovered, get screenPts() { return screenPts; }, GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -4348,7 +4366,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=62ac5c68" data-place="info" defer></script>
+<script src="../music/music.js?v=1eb21cb8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
