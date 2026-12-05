@@ -129,12 +129,6 @@
   #legend .row.off { color: #6b6f7c; }
   #legend .row.off .dot { background: #4a4d57 !important; box-shadow: none !important; }
   #legend .toggles { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; max-width: 260px; }
-  @media (min-width: 1700px) and (min-height: 700px) {   /* big desktop windows: the key and layers spread out along the bottom (clear of the read-out bar) instead of stacking up */
-    #legend:not(.uas-folded) { max-width: calc(50% - 250px); }
-    #legend-rows { display: grid; grid-template-columns: repeat(5, max-content); gap: 0 18px; }   /* at most five across, then the next row */
-    #legend .toggles { max-width: none; display: grid; grid-template-columns: repeat(5, 1fr); }
-    #info { width: 440px; }   /* and the info card has room to breathe */
-  }
   .tg { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: none;
     color: var(--muted); font: italic 15px "IM Fell English", Georgia, serif; cursor: pointer; }
   .tg.on { color: var(--text); background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); }
@@ -216,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=d3f66ed5"></script>
-<script src="../shared/frame.js?v=d3f66ed5"></script>
-<script src="../shared/clock.js?v=d3f66ed5"></script>
-<script src="../shared/fold.js?v=d3f66ed5"></script>
-<script src="../shared/perf.js?v=d3f66ed5"></script>
-<script src="../shared/galaxy-volume.js?v=d3f66ed5"></script>
+<script src="../shared/commons.js?v=b43ce4c4"></script>
+<script src="../shared/frame.js?v=b43ce4c4"></script>
+<script src="../shared/clock.js?v=b43ce4c4"></script>
+<script src="../shared/fold.js?v=b43ce4c4"></script>
+<script src="../shared/perf.js?v=b43ce4c4"></script>
+<script src="../shared/galaxy-volume.js?v=b43ce4c4"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4379,7 +4373,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d3f66ed5" data-place="info" defer></script>
+<script src="../music/music.js?v=b43ce4c4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
