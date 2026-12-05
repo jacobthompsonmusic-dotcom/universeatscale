@@ -56,7 +56,7 @@
       p: 'The <b>Scale</b> list leaps straight to any level, from Earth out to the whole universe. The lit name shows where you are now. Watch: off to the Milky Way.',
       demo: [[1600, () => { const g = u('#ladder button[data-go="milky-way"]'); if (g) { g.click(); pulse(); } }]] },
     { t: 'Home', k: 'Navigation', dim: 0.42, el: () => [ssOn() ? s('#p-home') : m('#gohome')], wait: 20000,
-      p: 'Lost? <b>HOME</b> flies you back to Earth from anywhere, even from the edge of the universe. Watch it bring us home.',
+      p: 'Lost? <b>HOME</b>, always at the foot of this column, flies you back to Earth from anywhere, even from the edge of the universe. Watch it bring us home.',
       demo: [[2200, () => press(ssOn() ? s('#p-home') : m('#gohome'))]] },
     { t: 'Layers', k: 'Layers', dim: 0.15, el: () => [s('#legend .toggles')], wait: 45000,
       p: 'Switch parts of the picture on and off: orbits, names, the stars behind, magnetic fields. ' +
