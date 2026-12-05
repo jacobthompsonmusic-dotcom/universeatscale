@@ -216,12 +216,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=8c4c27b6"></script>
-<script src="../shared/frame.js?v=8c4c27b6"></script>
-<script src="../shared/clock.js?v=8c4c27b6"></script>
-<script src="../shared/fold.js?v=8c4c27b6"></script>
-<script src="../shared/perf.js?v=8c4c27b6"></script>
-<script src="../shared/galaxy-volume.js?v=8c4c27b6"></script>
+<script src="../shared/commons.js?v=efe9b698"></script>
+<script src="../shared/frame.js?v=efe9b698"></script>
+<script src="../shared/clock.js?v=efe9b698"></script>
+<script src="../shared/fold.js?v=efe9b698"></script>
+<script src="../shared/perf.js?v=efe9b698"></script>
+<script src="../shared/galaxy-volume.js?v=efe9b698"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2922,6 +2922,13 @@ vec2 cells(vec3 p, float t) { vec3 i = floor(p), f = fract(p); float d1 = 9.0, d
     vec3 g = vec3(float(x), float(y), float(z)), h = h3(i + g), r = g + 0.5 + 0.38 * sin(t * (0.5 + 0.5 * h) + 6.2832 * h) - f; float d = dot(r, r);
     if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
   return vec2(sqrt(d1), sqrt(d2)); }
+// distance to the nearest spot centre: only some cells carry a spot, and each spot is judged by its own cell (judging by the cell
+// the pixel sits in cut spots off square where they crossed into a spotless one)
+float spotD(vec3 p, float t, float thr) { vec3 i = floor(p), f = fract(p); float d1 = 9.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec3 g = vec3(float(x), float(y), float(z)); if (h3(i + g + 0.5).x >= thr) continue;
+    vec3 h = h3(i + g), r = g + 0.5 + 0.38 * sin(t * (0.5 + 0.5 * h) + 6.2832 * h) - f; d1 = min(d1, dot(r, r)); }
+  return sqrt(d1); }
 void main() {
   vec2 p = (gl_FragCoord.xy - uC) / uR; float ca = cos(uAng), sa = sin(uAng); p = vec2(ca * p.x + sa * p.y, -sa * p.x + ca * p.y); p.y /= uQ;
   float r = length(p), edge = clamp((1.0 - r) * uR * uQ + 0.5, 0.0, 1.0);
@@ -2949,8 +2956,8 @@ void main() {
   if (gv > 0.0) { vec2 c = cells(q * uCell * mix(1.0, 0.55, uSoft) + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
     if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 1.5 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.9 * (1.0 - smoothstep(0.0, 0.85, c.x)) + 0.15 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // only a handful of huge patches   // a supergiant: a few huge, soft-edged plumes
     col *= 1.0 + gv * mix(0.42, 0.7, uSoft) * (g - 0.5); }
-  if (uSpot > 0.0 && h3(floor(q * 3.2 + uSeed * 31.0) + 0.5).x < 0.12 + 0.45 * uSpot * uSpot) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, c.x);   // only some patches carry spots
-    float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, c.x) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, c.x) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
+  if (uSpot > 0.0) { float sd = spotD(q * 3.2 + uSeed * 31.0, uTime * 0.01, 0.12 + 0.45 * uSpot * uSpot); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, sd);   // only some patches carry spots
+    float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, sd) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, sd) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
   col *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.9, r), uSoft);   // the photosphere's edge fades into that atmosphere
   col += uHot * flare * 1.4 + promC * prom * 0.5 * (1.0 - mu);
   gl_FragColor = vec4(col * edge + uCol * vec3(1.0, 0.72, 0.5) * atm * (1.0 - edge), max(edge, atm)); }`;
@@ -4268,7 +4275,7 @@ if (EMBED) {
     addEventListener('keydown', e => { if ((e.code === 'Space' || e.key === ' ') && !e.repeat && !typing(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ src: 'uas-mw', playtoggle: 1 }, '*'); } }, true); }
   (window.requestIdleCallback || setTimeout)(() => { try { if (!WEB.pts) webBuild(); if (!LANI.lines) laniBuild(); } catch (e) {} }, { timeout: 6000 });   // the cosmic web and Laniakea's streams: built now (~70 ms), not on the way out to them   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
 }
-if (/[?&]debug=1/.test(location.search)) window.__mw = { NEBCOV, nebCovered, get screenPts() { return screenPts; }, GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
+if (/[?&]debug=1/.test(location.search)) window.__mw = { STARGL, NEBCOV, nebCovered, get screenPts() { return screenPts; }, GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -4372,7 +4379,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=8c4c27b6" data-place="info" defer></script>
+<script src="../music/music.js?v=efe9b698" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
