@@ -84,6 +84,7 @@
 
   #labels { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
   .lab { position:absolute; left:0; top:0; transform:translate(10px,-50%); white-space:nowrap; font:italic 15px "IM Fell English", Georgia, serif; color:rgba(235,230,222,0.85); text-shadow:0 0 3px rgba(0,0,0,0.55); pointer-events:auto; cursor:pointer; padding:2px 4px; border-radius:5px; }
+  .lab.cull { visibility:hidden !important; }   /* lost its place to a more important (or nearer) name: see declutter() */
   .lab.big { font-weight:600; font-size:13px; color:#fff6e6; }
   .lab.site { font-size:12px; color:rgba(255,226,170,0.92); pointer-events:auto; cursor:pointer; transform:none; }
   .lab.site.sel { color:#fff3d6; font-size:13px; text-shadow:0 0 6px rgba(0,0,0,.9); }
@@ -399,13 +400,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=ef80e7ef"></script>
-<script src="../shared/frame.js?v=ef80e7ef"></script>
-<script src="../shared/clock.js?v=ef80e7ef"></script>
-<script src="../shared/fold.js?v=ef80e7ef"></script>
-<script src="baked/manifest.js?v=ef80e7ef"></script>
-<script src="../shared/perf.js?v=ef80e7ef"></script>
-<script src="../shared/galaxy-volume.js?v=ef80e7ef"></script>
+<script src="../shared/commons.js?v=62ac5c68"></script>
+<script src="../shared/frame.js?v=62ac5c68"></script>
+<script src="../shared/clock.js?v=62ac5c68"></script>
+<script src="../shared/fold.js?v=62ac5c68"></script>
+<script src="baked/manifest.js?v=62ac5c68"></script>
+<script src="../shared/perf.js?v=62ac5c68"></script>
+<script src="../shared/galaxy-volume.js?v=62ac5c68"></script>
 <script>
 (() => {
 'use strict';
@@ -1553,7 +1554,7 @@ function updateProbes(camD) {
   for (const P of PROBES) {
     const q = probeAU(P, simMs), on = opts.orbits && !HX.on && q;
     const near = q ? camera.position.distanceTo(relOf(P, _pp)) : 1e9, mpx = P.R / near * pxs0;   // the craft's own size on screen
-    P.model.visible = !!q && mpx > 0.4;
+    P.model.visible = !!q && mpx > 0.4; P.dist = near;
     // the dot and name: in the overview, and up close for the one you're visiting until the craft itself is big enough to see
     const R = (q ? Math.hypot(...q) : 100) * AUS / camD * pxs0, a = on ? Math.max(sstep(R, 25, 70) * (1 - sstep(R, 9000, 20000)), (focus === P || selected === P ? 1 : 0) * (1 - sstep(mpx, 1.5, 4))) : 0;
     P.line.visible = P.dot.visible = a > 0.01; P.au = q;
@@ -3149,6 +3150,30 @@ function updateSites() {
     if (on !== (s.el.style.display !== 'none')) s.el.style.display = on ? 'block' : 'none';
   }
 }
+// One rule for every name on screen: where two would overlap, the more important one keeps its place, and between equals the nearer.
+// Order: the picked object, the Sun, planets, dwarf planets and spacecraft, landing sites, big moons, regions and distance rings,
+// small moons, the nearest stars. Pointers pinned to the screen's edge (Sun, Galactic centre) always stay. Boxes are the real
+// on-screen boxes; a name that has been hidden needs a little extra room before it comes back, so names don't flicker as things move.
+function declutter() {
+  const L = [], add = (el, rank, dist) => { if (!el || el.style.display === 'none') return; if (+(el.style.opacity || 1) < 0.3) rank += 10; L.push({ el, rank, dist: dist || 0 }); };
+  if (opts.labels) {
+    for (const o of LIST) add(o.el, o === selected ? -10 : o.isSun ? (o.el.classList.contains('edge') ? -20 : 0) : o.kind === 'moon' ? 3.5 + Math.max(0, o.pr - 2) * 1.5 : o.kind === 'dwarf' ? 2.5 : 1, o.dist);
+    for (const P of PROBES) add(P.el, P === selected ? -10 : 2.5, P.dist);
+    if (SITES.list) for (const s of SITES.list) add(s.el, s.site === selected ? -10 : 3, 0);
+    for (const m of MARKS) add(m.el, 4.5, m.r);
+    for (const s of NEAR) add(s.el, 6, 0);
+  }
+  add(gcEl, gcEl.classList.contains('edge') ? -20 : 6, 0);
+  for (const it of L) it.r = it.el.getBoundingClientRect();
+  L.sort((a, b) => a.rank - b.rank || a.dist - b.dist);
+  const kept = [];
+  for (const it of L) {
+    const r = it.r, m = it.el._cull ? 9 : 3, mv = m * 0.4;
+    const hit = it.rank > -20 && r.width > 0 && kept.some(k => r.left - m < k.right && r.right + m > k.left && r.top - mv < k.bottom && r.bottom + mv > k.top);
+    if (!hit && r.width > 0) kept.push(r);
+    if (hit !== !!it.el._cull) { it.el._cull = hit; it.el.classList.toggle('cull', hit); }
+  }
+}
 // Brightness by measured albedo for the painted bodies (the photo maps do this themselves with MOON_K): lit square-on, a surface shows
 // about 1.3 × its albedo, so dark Himalia stays charcoal and icy Hydra bright but never burnt out. Geometric albedos: JPL SSD
 // planetary satellite physical parameters; Pluto's small moons Weaver 2016; Haumea Ortiz 2017; Makemake Ortiz 2012; Eris Sicardy 2011.
@@ -3219,9 +3244,8 @@ function updateLabels() {
     }
     if (o.isSun && o.el.textContent !== 'Sun') { o.el.classList.remove('edge'); o.el.textContent = 'Sun'; o.el._h = ''; }   // (only when it changes: rewriting it every frame cost a layout)
     if (o.belowH) { o.el.style.display = 'none'; o.el._d = 'none'; continue; }
-    let show = o.onScreen && opts.labels && o.px < 160;   // labels off means every name, the picked one included
+    const show = o.onScreen && opts.labels && o.px < 160;   // labels off means every name, the picked one included
     const sx = o.ax + Math.max(0, o.px - 4);
-    if (show) { const w = o.name.length * 7 + 18, bx = sx + 6, by = o.ay - 9; if (boxes.some(b => bx < b[0] + b[2] && bx + w > b[0] && by < b[1] + b[3] && by + 18 > b[1])) show = false; else boxes.push([bx, by, w, 18]); }
     const dsp = show ? 'block' : 'none'; if (o.el._d !== dsp) { o.el._d = dsp; o.el.style.display = dsp; }   // DOM writes only when something changed
     if (show) { const tf = `translate(${(sx + 10).toFixed(1)}px, ${o.ay.toFixed(1)}px) translateY(-50%)`; if (o.el._t !== tf) { o.el._t = tf; o.el.style.transform = tf; } }
     const sl = o === selected; if (o.el._s !== sl) { o.el._s = sl; o.el.classList.toggle('sel', sl); }
@@ -4285,7 +4309,7 @@ function frame(t) {
   renderer.clearDepth();
   updateProbes(camD); spf('probes');
   cullTiny(); spf('cull'); renderer.render(scene, camera); spf('r-scene');
-  updateLabels(); spf('labels'); updateMarks(camD); updateGC(); updateNear(); updateSites(); spf('marks');
+  updateLabels(); spf('labels'); updateMarks(camD); updateGC(); updateNear(); updateSites(); declutter(); spf('marks');
   if (SNAP.id !== null) snapNow();   // the camera button (same task as the render, so the picture is still there to copy)
   }
   camera.position.copy(camNom); camera.fov = 40; camera.updateProjectionMatrix();
@@ -4466,7 +4490,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=ef80e7ef" data-place="info" defer></script>
+<script src="../music/music.js?v=62ac5c68" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
