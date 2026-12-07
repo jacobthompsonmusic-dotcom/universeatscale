@@ -400,13 +400,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=b3426ae6"></script>
-<script src="../shared/frame.js?v=b3426ae6"></script>
-<script src="../shared/clock.js?v=b3426ae6"></script>
-<script src="../shared/fold.js?v=b3426ae6"></script>
-<script src="baked/manifest.js?v=b3426ae6"></script>
-<script src="../shared/perf.js?v=b3426ae6"></script>
-<script src="../shared/galaxy-volume.js?v=b3426ae6"></script>
+<script src="../shared/commons.js?v=4d8407c4"></script>
+<script src="../shared/frame.js?v=4d8407c4"></script>
+<script src="../shared/clock.js?v=4d8407c4"></script>
+<script src="../shared/fold.js?v=4d8407c4"></script>
+<script src="baked/manifest.js?v=4d8407c4"></script>
+<script src="../shared/perf.js?v=4d8407c4"></script>
+<script src="../shared/galaxy-volume.js?v=4d8407c4"></script>
 <script>
 (() => {
 'use strict';
@@ -2584,11 +2584,11 @@ function holdZoom(btn, step) {
 holdZoom(document.getElementById('zin'), dt => { if (SKY.on) skyZoom(Math.pow(0.7, dt / 800)); else dolly(Math.pow(0.6, dt / 900)); bumpIdle(); });
 holdZoom(document.getElementById('zout'), dt => { if (SKY.on) skyZoom(Math.pow(1 / 0.7, dt / 800)); else dolly(Math.pow(1.7, dt / 900)); bumpIdle(); });
 // the opening view (and ALL): the whole Solar System, with the bright heart of the Milky Way — Sagittarius, its dust lanes and star
-// clouds — running down the left side ([stated] Dec 7 2026: preferred it to the side). The camera looks 34° to the right of the galactic
-// centre (the core sits just past the left edge) and 18° down onto the planets' plane.
+// clouds — running down the left side ([stated] Dec 7 2026: preferred it to the side). The camera looks 41.8° to the right of the galactic
+// centre (the core sits just past the left edge) and 17.4° down onto the planets' plane, ~450 AU out — fitted to his screenshot.
 function openDir() {
-  const Y = new THREE.Vector3(0, 1, 0), h = galToScene(1, 0, 0, new THREE.Vector3()); h.y = 0; h.normalize().applyAxisAngle(Y, -34 * DEG);
-  return h.multiplyScalar(Math.cos(18 * DEG)).addScaledVector(Y, -Math.sin(18 * DEG)).negate().normalize();   // from the Sun out to the camera
+  const Y = new THREE.Vector3(0, 1, 0), h = galToScene(1, 0, 0, new THREE.Vector3()); h.y = 0; h.normalize().applyAxisAngle(Y, -41.8 * DEG);
+  return h.multiplyScalar(Math.cos(17.4 * DEG)).addScaledVector(Y, -Math.sin(17.4 * DEG)).negate().normalize();   // from the Sun out to the camera
 }
 document.getElementById('p-all').onclick = () => flyTo(SUN, 1.1e7, openDir());
 document.getElementById('p-home').onclick = () => { if (SKY.on) { SKY.track = null; SKY.az = SKY.hemi === 's' ? 0 : 180; SKY.alt = 22; SKY.fov = 75; return; }   /* in the sky: back to the opening look */ const e = byKey('earth'); flyTo(e); select(e); };   // HOME: back to Earth from anywhere in the Solar System
@@ -4470,7 +4470,7 @@ function init() {
   buildFields();
   makeLabels();
   for (const g of GIANTS) g.faint.visible = opts.faint;
-  const d = openDir().multiplyScalar(7.2e7);   // [stated] opens farther out (~480 AU): the Kuiper belt, heliopause and Voyagers in view
+  const d = openDir().multiplyScalar(6.7e7);   // [stated] opens farther out (~480 AU): the Kuiper belt, heliopause and Voyagers in view
   camera.position.copy(d); controls.target.set(0, 0, 0); controls.update();
   updateWorld();
   const h = location.hash.slice(1); if (byKey(h) && byKey(h).isPlanet) setTimeout(() => flyTo(byKey(h)), 400);
@@ -4492,7 +4492,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=b3426ae6" data-place="info" defer></script>
+<script src="../music/music.js?v=4d8407c4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
