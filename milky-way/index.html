@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=bba9c7e2"></script>
-<script src="../shared/frame.js?v=bba9c7e2"></script>
-<script src="../shared/clock.js?v=bba9c7e2"></script>
-<script src="../shared/fold.js?v=bba9c7e2"></script>
-<script src="../shared/perf.js?v=bba9c7e2"></script>
-<script src="../shared/galaxy-volume.js?v=bba9c7e2"></script>
+<script src="../shared/commons.js?v=c52463dd"></script>
+<script src="../shared/frame.js?v=c52463dd"></script>
+<script src="../shared/clock.js?v=c52463dd"></script>
+<script src="../shared/fold.js?v=c52463dd"></script>
+<script src="../shared/perf.js?v=c52463dd"></script>
+<script src="../shared/galaxy-volume.js?v=c52463dd"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2936,6 +2936,9 @@ float spotD(vec3 p, float t, float thr) { vec3 i = floor(p), f = fract(p); float
     vec3 g = vec3(float(x), float(y), float(z)); if (h3(i + g + 0.5).x >= thr) continue;
     vec3 h = h3(i + g), r = g + 0.5 + 0.38 * sin(t * (0.5 + 0.5 * h) + 6.2832 * h) - f; d1 = min(d1, dot(r, r)); }
   return sqrt(d1); }
+float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i).x, h3(i + vec3(1, 0, 0)).x, f.x), mix(h3(i + vec3(0, 1, 0)).x, h3(i + vec3(1, 1, 0)).x, f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)).x, h3(i + vec3(1, 0, 1)).x, f.x), mix(h3(i + vec3(0, 1, 1)).x, h3(i + vec3(1, 1, 1)).x, f.x), f.y), f.z); }
 void main() {
   vec2 p = (gl_FragCoord.xy - uC) / uR; float ca = cos(uAng), sa = sin(uAng); p = vec2(ca * p.x + sa * p.y, -sa * p.x + ca * p.y); p.y /= uQ;
   float r = length(p), edge = clamp((1.0 - r) * uR * uQ + 0.5, 0.0, 1.0);
@@ -2963,8 +2966,24 @@ void main() {
   if (gv > 0.0) { vec2 c = cells(q * uCell * mix(1.0, 0.55, uSoft) + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
     if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 1.5 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.9 * (1.0 - smoothstep(0.0, 0.85, c.x)) + 0.15 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // only a handful of huge patches   // a supergiant: a few huge, soft-edged plumes
     col *= 1.0 + gv * mix(0.42, 0.7, uSoft) * (g - 0.5); }
-  if (uSpot > 0.0) { float sd = spotD(q * 3.2 + uSeed * 31.0, uTime * 0.01, 0.12 + 0.45 * uSpot * uSpot); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, sd);   // only some patches carry spots
-    float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, sd) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, sd) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
+  // starspots as on the Sun: clustered in a few active regions along the activity belts (wider on active red dwarfs), each group a
+  // scatter of ragged spots of different sizes — a dim, reddish umbra (cooler gas, not black) inside a lighter, streaky penumbra —
+  // with bright faculae around them that show best toward the limb
+  if (uSpot > 0.0) {
+    float lat = abs(q.y), belt = exp(-pow((lat - mix(0.3, 0.42, uSpot)) / mix(0.12, 0.3, uSpot), 2.0));
+    vec3 sq = q + uSeed * 13.0;
+    float grp = smoothstep(0.5, 0.78, vn(sq * 2.6)) * belt;
+    if (grp > 0.0) {
+      vec3 wq = sq * 7.5 + 0.45 * vec3(vn(sq * 11.0), vn(sq * 11.0 + 5.2), vn(sq * 11.0 + 9.7)) - 0.225;   // warped: ragged outlines
+      float sz = 0.55 + 0.9 * h3(floor(wq) + 3.1).y;   // spots of different sizes
+      float sd = spotD(wq, uTime * 0.004, 0.62) / sz, ru = (0.11 + 0.15 * uSpot) * grp, rp = ru * 2.3;
+      float um = smoothstep(ru, ru * 0.5, sd), pe = smoothstep(rp, rp * 0.72, sd) * (1.0 - um);
+      pe *= 0.72 + 0.56 * vn(wq * 9.0 + vec3(0.0, uTime * 0.01, 0.0));   // streaks in the penumbra
+      vec3 umC = vec3(0.34, 0.25, 0.2), peC = vec3(0.8, 0.74, 0.68);
+      col *= mix(vec3(1.0), mix(peC, umC, um / max(um + pe, 1e-3)), clamp(um + pe, 0.0, 1.0));
+      col += base * 0.12 * grp * smoothstep(0.55, 0.12, mu) * (0.6 + 0.4 * vn(sq * 20.0));   // faculae
+    }
+  }
   col *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.9, r), uSoft);   // the photosphere's edge fades into that atmosphere
   col += uHot * flare * 1.4 + promC * prom * 0.5 * (1.0 - mu);
   gl_FragColor = vec4(col * edge + uCol * vec3(1.0, 0.72, 0.5) * atm * (1.0 - edge), max(edge, atm)); }`;
@@ -4625,7 +4644,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=bba9c7e2" data-place="info" defer></script>
+<script src="../music/music.js?v=c52463dd" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
