@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=23621248"></script>
-<script src="../shared/frame.js?v=23621248"></script>
-<script src="../shared/clock.js?v=23621248"></script>
-<script src="../shared/fold.js?v=23621248"></script>
-<script src="../shared/perf.js?v=23621248"></script>
-<script src="../shared/galaxy-volume.js?v=23621248"></script>
+<script src="../shared/commons.js?v=ad09616f"></script>
+<script src="../shared/frame.js?v=ad09616f"></script>
+<script src="../shared/clock.js?v=ad09616f"></script>
+<script src="../shared/fold.js?v=ad09616f"></script>
+<script src="../shared/perf.js?v=ad09616f"></script>
+<script src="../shared/galaxy-volume.js?v=ad09616f"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2948,14 +2948,14 @@ void main() {
   // plasma arching off the limb, each swelling and fading over a few seconds, and now and then a flare brightening the disc beneath one
   float prom = 0.0, flare = 0.0;
   if (uAct > 0.0) { float th = atan(p.y, p.x);
-    for (int i = 0; i < 6; i++) { float fi = float(i); vec3 hh = h3(vec3(fi, uSeed * 9.0, floor(uTime / 9.0 + fi * 0.37)));
+    for (int i = 0; i < 3; i++) { float fi = float(i); vec3 hh = h3(vec3(fi, uSeed * 9.0, floor(uTime / 9.0 + fi * 0.37)));
       float life = fract(uTime / 9.0 + fi * 0.37), on = sin(3.14159 * life); on *= on;
       float a = hh.x * 6.2832, w = 0.05 + 0.08 * hh.y, h = (0.04 + 0.1 * hh.z) * (0.6 + 0.6 * uAct) * (0.5 + 0.5 * on);
       float d = th - a; d = mod(d + 3.14159, 6.2832) - 3.14159; if (abs(d) > w) continue;
       float arch = 1.0 + h * sin(3.14159 * (d + w) / (2.0 * w)), dr = abs(r - arch), core = exp(-dr * dr / (0.00012 + 0.0008 * h));
       prom += core * on * smoothstep(0.995, 1.01, r) * (0.55 + 0.45 * hh.y);
-      if (hh.z > 0.72) flare += on * on * exp(-pow(r - 0.97, 2.0) * 900.0) * exp(-d * d / (w * w * 0.25)); }
-    prom *= uAct; flare *= uAct; }
+      if (hh.z > 0.9) flare += on * on * exp(-pow(r - 0.97, 2.0) * 900.0) * exp(-d * d / (w * w * 0.25)); }
+    prom *= 0.5 * uAct; flare *= 0.4 * uAct; }
   vec3 promC = mix(uCol, vec3(1.0, 0.42, 0.3), 0.55) * 1.6;
   if (edge <= 0.0) { float a2 = clamp(atm + prom * 0.85, 0.0, 1.0); if (a2 < 0.004) discard; gl_FragColor = vec4(uCol * vec3(1.0, 0.72, 0.5) * atm + promC * prom * 0.85, a2); return; }
   vec3 n = vec3(p, sqrt(max(0.0, 1.0 - r * r))); float mu = n.z;
@@ -2973,16 +2973,16 @@ void main() {
   if (uSpot > 0.0) {
     float lat = abs(q.y), belt = exp(-pow((lat - mix(0.3, 0.42, uSpot)) / mix(0.12, 0.3, uSpot), 2.0));
     vec3 sq = q + uSeed * 13.0;
-    float grp = smoothstep(0.5, 0.78, vn(sq * 2.6)) * belt;
+    float grp = smoothstep(0.7, 0.9, vn(sq * 2.6)) * belt * 0.8;   // only now and then an active region, as on the Sun most days
     if (grp > 0.0) {
       vec3 wq = sq * 7.5 + 0.45 * vec3(vn(sq * 11.0), vn(sq * 11.0 + 5.2), vn(sq * 11.0 + 9.7)) - 0.225;   // warped: ragged outlines
       float sz = 0.55 + 0.9 * h3(floor(wq) + 3.1).y;   // spots of different sizes
-      float sd = spotD(wq, uTime * 0.004, 0.62) / sz, ru = (0.11 + 0.15 * uSpot) * grp, rp = ru * 2.3;
+      float sd = spotD(wq, uTime * 0.004, 0.35) / sz, ru = (0.07 + 0.07 * uSpot) * grp, rp = ru * 2.1;
       float um = smoothstep(ru, ru * 0.5, sd), pe = smoothstep(rp, rp * 0.72, sd) * (1.0 - um);
       pe *= 0.72 + 0.56 * vn(wq * 9.0 + vec3(0.0, uTime * 0.01, 0.0));   // streaks in the penumbra
-      vec3 umC = vec3(0.34, 0.25, 0.2), peC = vec3(0.8, 0.74, 0.68);
+      vec3 umC = vec3(0.5, 0.4, 0.33), peC = vec3(0.88, 0.83, 0.78);
       col *= mix(vec3(1.0), mix(peC, umC, um / max(um + pe, 1e-3)), clamp(um + pe, 0.0, 1.0));
-      col += base * 0.12 * grp * smoothstep(0.55, 0.12, mu) * (0.6 + 0.4 * vn(sq * 20.0));   // faculae
+      col += base * 0.06 * grp * smoothstep(0.55, 0.12, mu) * (0.6 + 0.4 * vn(sq * 20.0));   // faculae
     }
   }
   col *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.9, r), uSoft);   // the photosphere's edge fades into that atmosphere
@@ -3059,11 +3059,29 @@ function starEstimate(i) {
 const NSMOT = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = mulberry32(7);
   for (let k = 0; k < 900; k++) { const x = r() * N, y = r() * N, s = 2 + r() * 6, q = g.createRadialGradient(x, y, 0, x, y, s); q.addColorStop(0, `rgba(255,255,255,${0.25 + 0.4 * r()})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x - s, y - s, 2 * s, 2 * s); }
   return c; })();
+// each star glows the way the Sun does in the Solar System view: a corona three radii out and a glare that grows as the star gets
+// brighter on the screen, then fades as you come right up to it. Same picture as the Sun's sprites, measured in the star's own radii
+// (the Sun seen from d AU looks like any star seen from d × its radius), and the glare scaled by how bright its surface is (∝ T²)
+const SGLOW = {};
+function starGlowSprite(rgb, kind) {
+  const key = kind + rgb.map(c => c >> 3).join(','); if (SGLOW[key]) return SGLOW[key];
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+  const w = f => rgb.map(c => Math.round(c + (255 - c) * f)).join(',');
+  if (kind === 'c') { gr.addColorStop(0, `rgba(${w(0.4)},0.9)`); gr.addColorStop(0.18, `rgba(${w(0.3)},0.55)`); gr.addColorStop(0.45, `rgba(${w(0.15)},0.12)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
+  else { gr.addColorStop(0, `rgba(${w(0.6)},0.8)`); gr.addColorStop(0.08, `rgba(${w(0.45)},0.6)`); gr.addColorStop(0.25, `rgba(${w(0.25)},0.16)`); gr.addColorStop(0.6, `rgba(${w(0.15)},0.035)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
+  g.fillStyle = gr; g.fillRect(0, 0, N, N); return (SGLOW[key] = cv);
+}
+function starGlow(x, y, rs, rgb, A, T) {
+  const dEq = 0.0064 * Ht / rs, b = Math.pow((T || 5772) / 5772, 2);   // how far off the Sun would be to look this size; surface brightness vs the Sun's
+  const gR = 0.687 * Ht * (Math.min(0.6, 2.4 * b / dEq) + 0.04) * 0.5, ga = A * sstep(rs, 0.7, 6) * Math.min(1, Math.max(0, (dEq - 0.01) / 0.05));
+  ctx.globalCompositeOperation = 'lighter';
+  if (ga > 0.01) { ctx.globalAlpha = Math.min(1, ga); ctx.drawImage(starGlowSprite(rgb, 'g'), x - gR, y - gR, 2 * gR, 2 * gR); }
+  const cR = rs * 3 + 4; ctx.globalAlpha = Math.min(1, A); ctx.drawImage(starGlowSprite(rgb, 'c'), x - cR, y - cR, 2 * cR, 2 * cR);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function sunDisc(x, y, rs, rgb, A, t, seed, ob, T, R) {
   const col = rgb.join(','), hot = rgb.map(c => Math.round(c + (255 - c) * 0.35)).join(','), limb = [rgb[0] * 0.6, rgb[1] * 0.54, rgb[2] * 0.5].map(Math.round).join(',');
-  const gr = rs * 2.6 + 7, h = ctx.createRadialGradient(x, y, rs * 0.6, x, y, gr);
-  h.addColorStop(0, `rgba(${col},${0.5 * A})`); h.addColorStop(0.3, `rgba(${col},${0.14 * A})`); h.addColorStop(1, `rgba(${col},0)`);
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, gr, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  starGlow(x, y, rs, rgb, A, T);
   if (T && R && rs > 12 && STARGL.ok && !LITE) { STARGL.draw(ctx, x, y, rs, rgb, A, t, seed, ob, T, R); return; }   // close up: the full surface, as the Sun's
   ctx.save(); ctx.translate(x, y); if (ob) { ctx.rotate(ob.ang); ctx.scale(1, ob.q); }
   const d = ctx.createRadialGradient(0, 0, 0, 0, 0, rs);
@@ -3099,7 +3117,7 @@ function drawNearSuns() {
         ob = { ang: Math.atan2(sy, sx) - Math.PI / 2, q, pole: st.rgbP.join(','), eq: st.rgbE.join(','), pv: sinP };
       }
       let bright = A;
-      if (st.flare) { const k = (t / 41 + st.seed * 7) % 1; bright = A * (1 + 0.8 * Math.exp(-(((k - 0.05) / 0.012) ** 2)) + 0.35 * Math.exp(-(k - 0.05) / 0.06) * (k > 0.05)); }
+      if (st.flare) { const k = (t / 90 + st.seed * 7) % 1; bright = A * (1 + 0.35 * Math.exp(-(((k - 0.05) / 0.012) ** 2)) + 0.15 * Math.exp(-(k - 0.05) / 0.06) * (k > 0.05)); }
       sunDisc(x, y, rs, st.rgb, Math.min(1, bright), t, st.seed, ob, st.T, st.R);
       if (bright > A * 1.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, (bright - A) * 0.6); ctx.drawImage(glowSprite('#ffe8d0'), x - rs * 3 - 8, y - rs * 3 - 8, rs * 6 + 16, rs * 6 + 16); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       if (rs > 1.5) NSUN.big.add(o);
@@ -3316,7 +3334,7 @@ function drawNSys() {
         b.ob.col = b.hz ? '#aadcbe' : '#e2d6c8';
       } else {
         const rs = b.R * NSUN.RS * view.s * f, rgb = b.kind === 'bd' ? BD_RGB(b.T) : NSUN.trueRGB(b.T); b.ob.col = RGBHEX(rgb); r = Math.max(rs, b.kind === 'bd' ? 1.8 : 2.2);
-        if (rs > 0.7 && b.kind !== 'bd') { let br = ba; if (b.flare) { const kk = (t / 37 + s.seed * 5) % 1; br = ba * (1 + 0.8 * Math.exp(-(((kk - 0.05) / 0.012) ** 2))); } sunDisc(x, y, rs, rgb, Math.min(1, br), t, s.seed + 0.3, null, b.T, b.R); NSUN.anim = true; }
+        if (rs > 0.7 && b.kind !== 'bd') { let br = ba; if (b.flare) { const kk = (t / 85 + s.seed * 5) % 1; br = ba * (1 + 0.35 * Math.exp(-(((kk - 0.05) / 0.012) ** 2))); } sunDisc(x, y, rs, rgb, Math.min(1, br), t, s.seed + 0.3, null, b.T, b.R); NSUN.anim = true; }
         else if (rs > 1.2) {   // a brown dwarf: a dim disc with faint cloud bands, glowing a little at the edge
           const col = rgb.join(','), g = ctx.createRadialGradient(x - rs * 0.25, y - rs * 0.25, rs * 0.1, x, y, rs);
           g.addColorStop(0, `rgba(${rgb.map(c => Math.min(255, c + 40)).join(',')},${ba})`); g.addColorStop(0.8, `rgba(${col},${ba})`); g.addColorStop(1, `rgba(${rgb.map(c => c * 0.45 | 0).join(',')},${ba})`);
@@ -3460,7 +3478,7 @@ function drawAcen() {
     const g = ctx.createRadialGradient(x, y, 0, x, y, gr); g.addColorStop(0, `rgba(${col},${0.6 * A})`); g.addColorStop(0.35, `rgba(${col},${0.16 * A})`); g.addColorStop(1, `rgba(${col},0)`);
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gr, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     const rTrue = st.R * 695700 / FRM.LY_KM * Sx;
-    if (rTrue > 2) { if (!st.rgbT) st.rgbT = NSUN.trueRGB(st.T); let br = A; if (k === 'P') { const kk = (performance.now() / 41000 + 0.3) % 1; br = A * (1 + 0.8 * Math.exp(-(((kk - 0.05) / 0.012) ** 2))); }   // a true-size, true-colour sun; Proxima flares now and then
+    if (rTrue > 2) { if (!st.rgbT) st.rgbT = NSUN.trueRGB(st.T); let br = A; if (k === 'P') { const kk = (performance.now() / 90000 + 0.3) % 1; br = A * (1 + 0.35 * Math.exp(-(((kk - 0.05) / 0.012) ** 2))); }   // a true-size, true-colour sun; Proxima flares now and then
       sunDisc(x, y, rTrue, st.rgbT, Math.min(1, br), performance.now() / 1000, k === 'A' ? 0.1 : k === 'B' ? 0.4 : 0.7, null, st.T, st.R); NSUN.anim = true; }
     else { ctx.fillStyle = `rgba(${col},${A})`; ctx.beginPath(); ctx.arc(x, y, rs, 0, 7); ctx.fill(); }
     const o = k === 'A' ? ACEN_A : fieldObj(st.fi);
@@ -4646,7 +4664,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=23621248" data-place="info" defer></script>
+<script src="../music/music.js?v=ad09616f" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
