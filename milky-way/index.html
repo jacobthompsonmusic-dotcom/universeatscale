@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=ad09616f"></script>
-<script src="../shared/frame.js?v=ad09616f"></script>
-<script src="../shared/clock.js?v=ad09616f"></script>
-<script src="../shared/fold.js?v=ad09616f"></script>
-<script src="../shared/perf.js?v=ad09616f"></script>
-<script src="../shared/galaxy-volume.js?v=ad09616f"></script>
+<script src="../shared/commons.js?v=54de4ae8"></script>
+<script src="../shared/frame.js?v=54de4ae8"></script>
+<script src="../shared/clock.js?v=54de4ae8"></script>
+<script src="../shared/fold.js?v=54de4ae8"></script>
+<script src="../shared/perf.js?v=54de4ae8"></script>
+<script src="../shared/galaxy-volume.js?v=54de4ae8"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2351,7 +2351,7 @@ const MULTI = new Set(['Alpha Centauri', 'Sirius', 'Procyon', '61 Cygni', 'Capel
   'Izar', 'Albireo', 'Acrux', 'Mimosa', 'Rigel', 'Regulus', 'Luyten 726-8', 'Struve 2398', 'Groombridge 34', 'Kruger 60', 'Epsilon Indi', 'Gamma Velorum', 'Alnitak', 'Mintaka', 'Dubhe', 'Atria', 'Adhara', 'Hadar', 'Shaula', 'Menkalinan', 'Alcor', 'Theta1 Orionis C', 'Eta Carinae', 'Zeta Ophiuchi', 'Gliese 570', 'Omicron2 Eridani', '40 Eridani', 'Xi Ursae Majoris', 'Alula Australis', 'Toliman', 'Rigil Kentaurus']);
 const legKey = o => o.type === 'star' && o.mult ? 'multi' : o.type;
 function drawObjects() {
-  screenPts = [];
+  screenPts = []; drawObjects.span = viewSpan();
   const vis = [], seen = new Set();
   for (const o of OBJ) {
     if (o.mw ? !farOut() : (!o.gal && farOut())) continue;
@@ -2396,7 +2396,7 @@ function drawObjects() {
       if (o.diam * view.s < 16) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, o.type === 'galaxy' ? 3.6 : 2.6, 0, 7); ctx.fill(); }
     } else {
       ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, o.pr <= 1 ? 3.6 : 3, 0, 7); ctx.fill();
-      if (o.mult) { ctx.beginPath(); ctx.arc(X + 5, Y - 3.5, 1.7, 0, 7); ctx.fill(); if (o.mult > 2) { ctx.beginPath(); ctx.arc(X - 4.5, Y - 4, 1.4, 0, 7); ctx.fill(); } }   // its companions
+      if (o.mult && (drawObjects.span || 1) > 0.5) { ctx.beginPath(); ctx.arc(X + 5, Y - 3.5, 1.7, 0, 7); ctx.fill(); if (o.mult > 2) { ctx.beginPath(); ctx.arc(X - 4.5, Y - 4, 1.4, 0, 7); ctx.fill(); } }   // its companions (a token only: zoomed right in it would look like a real second star next to it)
     }
     if (isSel || isHov) {
       ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.5;
@@ -3073,10 +3073,10 @@ function starGlowSprite(rgb, kind) {
 }
 function starGlow(x, y, rs, rgb, A, T) {
   const dEq = 0.0064 * Ht / rs, b = Math.pow((T || 5772) / 5772, 2);   // how far off the Sun would be to look this size; surface brightness vs the Sun's
-  const gR = 0.687 * Ht * (Math.min(0.6, 2.4 * b / dEq) + 0.04) * 0.5, ga = A * sstep(rs, 0.7, 6) * Math.min(1, Math.max(0, (dEq - 0.01) / 0.05));
+  const gR = 0.687 * Ht * (Math.min(0.6, 2.4 * b / dEq) + 0.04) * 0.65, ga = A * sstep(rs, 0.7, 6) * Math.min(1, Math.max(0, (dEq - 0.01) / 0.05));
   ctx.globalCompositeOperation = 'lighter';
   if (ga > 0.01) { ctx.globalAlpha = Math.min(1, ga); ctx.drawImage(starGlowSprite(rgb, 'g'), x - gR, y - gR, 2 * gR, 2 * gR); }
-  const cR = rs * 3 + 4; ctx.globalAlpha = Math.min(1, A); ctx.drawImage(starGlowSprite(rgb, 'c'), x - cR, y - cR, 2 * cR, 2 * cR);
+  const cR = rs * 3.4 + 5; ctx.globalAlpha = Math.min(1, A); ctx.drawImage(starGlowSprite(rgb, 'c'), x - cR, y - cR, 2 * cR, 2 * cR);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 function sunDisc(x, y, rs, rgb, A, t, seed, ob, T, R) {
@@ -4664,7 +4664,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=ad09616f" data-place="info" defer></script>
+<script src="../music/music.js?v=54de4ae8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
