@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=725fe0be"></script>
-<script src="../shared/frame.js?v=725fe0be"></script>
-<script src="../shared/clock.js?v=725fe0be"></script>
-<script src="../shared/fold.js?v=725fe0be"></script>
-<script src="../shared/perf.js?v=725fe0be"></script>
-<script src="../shared/galaxy-volume.js?v=725fe0be"></script>
+<script src="../shared/commons.js?v=23621248"></script>
+<script src="../shared/frame.js?v=23621248"></script>
+<script src="../shared/clock.js?v=23621248"></script>
+<script src="../shared/fold.js?v=23621248"></script>
+<script src="../shared/perf.js?v=23621248"></script>
+<script src="../shared/galaxy-volume.js?v=23621248"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -329,6 +329,7 @@ void main() {
   <div id="legend-rows"></div>
   <div class="toggles">
     <button class="tg on" data-k="grid">Distance rings</button>
+    <button class="tg on" data-k="orbits" title="Orbit lines inside star systems, round pulsars and round Sagittarius A*">Orbits</button>
     <button class="tg on" data-k="labels">Labels</button>
     <button class="tg on" data-k="stars">Star field</button>
     <button class="tg on" data-k="voids">Voids</button>
@@ -1103,7 +1104,7 @@ const SPR = {};
 })();
 
 // layer chips appear only at the scales where their layer has something to show (the rest are always there)
-const CHIP_SPAN = { scl: [2e7, 2e10], arms: [0, 5e6], stars: [0, 14000], zodiac: [0, 14000], orbit: [0, 3e5], voids: [5e6, Infinity], cmb: [5e9, Infinity], web: [2e8, Infinity], lani: [6e7, 4e9] };
+const CHIP_SPAN = { orbits: [0, 1.5], scl: [2e7, 2e10], arms: [0, 5e6], stars: [0, 14000], zodiac: [0, 14000], orbit: [0, 3e5], voids: [5e6, Infinity], cmb: [5e9, Infinity], web: [2e8, Infinity], lani: [6e7, 4e9] };
 // near Sgr A* the Sun's 26,000-light-year journey is beside the point: the galactic-motion layer bows out (chip, path, marker, panel)
 function nearGC() { const span = viewSpan(), d = Math.hypot(view.x - GCO.x, view.y - GCO.y, view.z - GCO.z);
   return (1 - sstep(Math.log(Math.max(d, 0.3 * span, 1e-9)), Math.log(900), Math.log(4500))) * (1 - sstep(Math.log(span), Math.log(3000), Math.log(12000))); }
@@ -1253,7 +1254,7 @@ function cardShift() {
   CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
-const opts = { scl: false, arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
+const opts = { scl: false, arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false, orbits: true };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
 let sky = null, hover = null, selected = null, anim = null;
 let CY = 1, SY = 0, CT = 1, ST = 0;
 // Close in, the map is drawn through a real camera with a 40° lens (the same as the Solar System view), so you see the Milky Way
@@ -2735,9 +2736,9 @@ function drawTrappist() {
   ctx.fillStyle = `rgba(255,196,150,${A})`; ctx.beginPath(); ctx.arc(X, Y, rs, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
   for (const pl of T1.planets) {
     const rp = pl.a * S; if (rp < 4) continue;
-    ctx.strokeStyle = `rgba(255,214,170,${0.22 * A})`; ctx.lineWidth = 1; ctx.beginPath();
+    if (opts.orbits) { ctx.strokeStyle = `rgba(255,214,170,${0.22 * A})`; ctx.lineWidth = 1; ctx.beginPath();
     for (let k = 0; k <= 96; k++) { const q = t1Pos(pl, pl.t0 + pl.per * k / 96), [x, y] = P(q); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.stroke();
+    ctx.stroke(); }
     const [x, y] = P(t1Pos(pl, jd)), r = Math.max(2.4, pl.r * 6371 / FRM.LY_KM * S);
     const hz = pl.n === 'e' || pl.n === 'f' || pl.n === 'g';
     ctx.fillStyle = hz ? `rgba(170,220,190,${A})` : `rgba(226,214,200,${A})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
@@ -3287,7 +3288,7 @@ function drawNSys() {
     ctx.save();
     if (hrs > 3) { ctx.beginPath(); ctx.rect(0, 0, Wd, Ht); ctx.moveTo(hx + hrs * 0.99, hy); ctx.arc(hx, hy, hrs * 0.99, 0, 2 * Math.PI, true); ctx.clip('evenodd'); }   // orbits pass behind the star, not over its face
     const orbit = (o, base, k, col, dash) => {   // k: the body's share of a pair's relative orbit (1 for an orbit round a fixed centre)
-      const [, , , fb] = P(base), px = o.a * Math.abs(k) * AU * view.s * fb; if (!isFinite(px) || px < 5) return 0;
+      if (!opts.orbits) return 0; const [, , , fb] = P(base), px = o.a * Math.abs(k) * AU * view.s * fb; if (!isFinite(px) || px < 5) return 0;
       const a = sstep(px, 5, 26) * (1 - sstep(px, 4 * M, 12 * M)) * A; if (a <= 0) return 0;
       ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 1; if (dash) ctx.setLineDash([3, 4]);
       curve(u => add3(base, NSYS.atE(o, 2 * Math.PI * u, s.F), k), 160); ctx.stroke(); ctx.setLineDash([]); return a;
@@ -3421,13 +3422,13 @@ function drawAcen() {
   const text = (s, x, y, a, col = '238,226,196', it = false) => { ctx.font = (it ? 'italic ' : '') + '15px IM Fell English, Georgia, serif'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${col},${a})`; ctx.fillText(s, x, y); };
   // Proxima's long orbit around A and B (the same ellipse, through where Proxima is now)
   const big = 1 - sstep(Rpx, 3 * M, 10 * M);   // once it's far bigger than the screen it passes behind the camera: let it go
-  if (big > 0) {
+  if (big > 0 && opts.orbits) {
     ctx.strokeStyle = `rgba(255,160,110,${0.3 * A * big})`; ctx.lineWidth = 1; ctx.beginPath();
     curve(t => { const q = ACEN.proxAtE(2 * Math.PI * t); return [S.x + q[0], S.y + q[1], S.z + q[2]]; }, 240); ctx.stroke();
   }
   // A and B's orbits around their centre of mass
   const ab = ACEN.AB.a / AU_PER_LY * view.s * f0, abA = sstep(ab, 6, 30) * (1 - sstep(ab, 4 * M, 12 * M));
-  if (abA > 0) {
+  if (abA > 0 && opts.orbits) {
     for (const [k, w] of [['A', -ACEN.qA], ['B', 1 - ACEN.qA]]) {
       const c = ACEN.ST[k].col; ctx.strokeStyle = `rgba(${c},${0.35 * A * abA})`;
       curve(t => { const r = ACEN.relB(ACEN.AB.tp + ACEN.AB.P * t); return [S.x + w * r[0], S.y + w * r[1], S.z + w * r[2]]; }, 180); ctx.stroke();
@@ -3444,7 +3445,7 @@ function drawAcen() {
     const c = Pz[p.star], [, , , fc] = P(c), rp = p.a / AU_PER_LY * view.s * fc; if (rp < 5) continue;
     const pa = sstep(rp, 5, 26) * (1 - sstep(rp, 4 * M, 12 * M)) * A; if (pa <= 0) continue;
     ctx.strokeStyle = p.hz ? `rgba(150,225,180,${0.4 * pa})` : `rgba(255,214,170,${0.28 * pa})`; ctx.lineWidth = 1; if (p.cand) ctx.setLineDash([3, 4]);
-    curve(t => { const q = acenPlanet(p, p.per * (t - p.ph)); return [c[0] + q[0], c[1] + q[1], c[2] + q[2]]; }, 120); ctx.stroke(); ctx.setLineDash([]);
+    if (opts.orbits) { curve(t => { const q = acenPlanet(p, p.per * (t - p.ph)); return [c[0] + q[0], c[1] + q[1], c[2] + q[2]]; }, 120); ctx.stroke(); } ctx.setLineDash([]);
     const q = acenPlanet(p, yr), [x, y] = P([c[0] + q[0], c[1] + q[1], c[2] + q[2]]), r = p.cand ? 3 : 2.4;
     ctx.fillStyle = p.hz ? `rgba(170,220,190,${pa})` : p.cand ? `rgba(230,205,160,${pa})` : `rgba(226,214,200,${pa})`;
     if (p.cand) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }
@@ -3811,7 +3812,7 @@ function drawPulsar(p, yr, t) {
   if (p.bin) { const b = p.bin, oPx = b.a * K * S, a = sstep(oPx, 6, 30) * (1 - sstep(oPx, 6 * big, 30 * big));
     const bp = psrBinPos(p, yr); pos1 = bp.s1;
     if (a > 0) {
-      for (const [rad, col] of [[b.a1, '200,235,255'], [b.a2, b.T2 ? FRM.starRGB(b.T2).join(',') : '200,235,255']]) {
+      if (opts.orbits) for (const [rad, col] of [[b.a1, '200,235,255'], [b.a2, b.T2 ? FRM.starRGB(b.T2).join(',') : '200,235,255']]) {
         ctx.beginPath(); for (let j = 0; j <= 120; j++) { const E = 2 * Math.PI * j / 120, q = [Math.cos(E) - b.e, Math.sqrt(1 - b.e * b.e) * Math.sin(E)]; const sgn = rad === b.a1 ? -1 : 1, [x, y] = P(km([0, 1, 2].map(k => sgn * rad * (q[0] * w.u1[k] + q[1] * w.u2[k])))); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
         ctx.strokeStyle = `rgba(${col},${0.3 * a})`; ctx.lineWidth = 1; ctx.stroke(); }
       const [x2, y2] = P(km(bp.s2)), r2 = Math.max(2.5, b.R2 * K * S);
@@ -3927,7 +3928,7 @@ function drawS2() {
   if (gx < -Wd || gx > 2 * Wd || gy < -Ht || gy > 2 * Ht) return 0;
   const a = Math.min(1, Math.log(0.6 / span) / Math.log(4)) * Math.min(1, Math.log(span / 2e-5) / Math.log(3));
   ctx.strokeStyle = `rgba(255,214,150,${0.5 * a})`; ctx.lineWidth = 1.2; ctx.setLineDash([]); ctx.beginPath();
-  S2_PATH.forEach((p, k) => { const [X, Y] = proj(GC.x + p[0], GC.y + p[1], GC.z + p[2]); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke();
+  if (opts.orbits) { S2_PATH.forEach((p, k) => { const [X, Y] = proj(GC.x + p[0], GC.y + p[1], GC.z + p[2]); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke(); }
   const yr = GCT.yr, s = s2At(yr), [X, Y] = proj(GC.x + s[0], GC.y + s[1], GC.z + s[2]);
   const gr = ctx.createRadialGradient(X, Y, 0, X, Y, 9); gr.addColorStop(0, `rgba(220,232,255,${a})`); gr.addColorStop(0.3, `rgba(170,200,255,${0.6 * a})`); gr.addColorStop(1, 'rgba(150,180,255,0)');
   ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X, Y, 9, 0, 7); ctx.fill();
@@ -4060,7 +4061,7 @@ function drawGCNear() {
   if (aM > 0.01) {
     ctx.globalCompositeOperation = 'lighter';
     for (const s of MINI) {
-      if (opts.labels) { ctx.strokeStyle = `rgba(255,140,120,${0.16 * aM})`; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); let pen = false;
+      if (opts.labels && opts.orbits) { ctx.strokeStyle = `rgba(255,140,120,${0.16 * aM})`; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); let pen = false;
         for (const p of s.orbit) { const [X, Y] = P(p); if (!isFinite(X)) { pen = false; continue; } if (!pen) PEN.start(); PEN.to(X, Y); pen = true; } ctx.stroke(); ctx.setLineDash([]); }
       // seen from far off, each stream is a soft glowing thread; up close it breaks up into its clumps
       const wpx = 0.09 * PC_LY * S, th = aM * (1 - sstep(wpx, 3, 12));
@@ -4095,7 +4096,7 @@ function drawGCNear() {
       const rpx = o.a / AU_PER_LY * S; if (rpx < 3) continue; const ao = aS * Math.min(1, (rpx - 3) / 20) * Math.min(1, 4 * Ht / rpx);
       if (ao < 0.01) continue;
       ctx.strokeStyle = o.late ? `rgba(255,190,140,${0.22 * ao})` : `rgba(170,200,255,${0.22 * ao})`; ctx.beginPath(); let pen = false;
-      for (const p of o.path) { const [X, Y] = P(p); if (!isFinite(X)) { pen = false; continue; } if (!pen) PEN.start(); PEN.to(X, Y); pen = true; } ctx.stroke();
+      if (opts.orbits) for (const p of o.path) { const [X, Y] = P(p); if (!isFinite(X)) { pen = false; continue; } if (!pen) PEN.start(); PEN.to(X, Y); pen = true; } ctx.stroke();
       const [X, Y] = P(kepWorld(o, yr)); if (!isFinite(X)) continue;
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ao; ctx.drawImage(o.late ? NSPR.gold : NSPR.blue, X - 6, Y - 6, 12, 12); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       if (opts.labels && rpx > 45) { ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(214,222,240,${0.75 * ao})`; ctx.fillText(o.name, X + 7, Y - 4); }
@@ -4487,6 +4488,7 @@ function cardOpen() { return document.getElementById('info').style.display === '
 document.querySelectorAll('.tg').forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; b.classList.toggle('on', opts[b.dataset.k]); draw();
   for (const [a, z] of [['web', 'cmb'], ['cmb', 'web']]) if (b.dataset.k === a && opts[a] && opts[z]) { opts[z] = false; document.querySelector(`.tg[data-k="${z}"]`).classList.remove('on'); }   // the web and the CMB take turns
   if (EMBED && b.dataset.k === 'zodiac') parent.postMessage({ src: 'uas-mw', opt: 'zodiac', on: opts.zodiac }, '*');
+  if (EMBED && b.dataset.k === 'orbits') parent.postMessage({ src: 'uas-mw', opt: 'orbits', on: opts.orbits }, '*');
   if (EMBED && b.dataset.k === 'orbit') parent.postMessage({ src: 'uas-mw', opt: 'helix', on: opts.orbit }, '*');   // the same switch as the Solar System's
   if (b.dataset.k === 'orbit' && opts.orbit && viewSpan() < 40000) orbView(); });
 if (EMBED) {
@@ -4644,7 +4646,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=725fe0be" data-place="info" defer></script>
+<script src="../music/music.js?v=23621248" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
