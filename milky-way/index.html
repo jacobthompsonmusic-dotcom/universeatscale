@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=c52463dd"></script>
-<script src="../shared/frame.js?v=c52463dd"></script>
-<script src="../shared/clock.js?v=c52463dd"></script>
-<script src="../shared/fold.js?v=c52463dd"></script>
-<script src="../shared/perf.js?v=c52463dd"></script>
-<script src="../shared/galaxy-volume.js?v=c52463dd"></script>
+<script src="../shared/commons.js?v=725fe0be"></script>
+<script src="../shared/frame.js?v=725fe0be"></script>
+<script src="../shared/clock.js?v=725fe0be"></script>
+<script src="../shared/fold.js?v=725fe0be"></script>
+<script src="../shared/perf.js?v=725fe0be"></script>
+<script src="../shared/galaxy-volume.js?v=725fe0be"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -3285,7 +3285,7 @@ function drawNSys() {
     const Rpx = hostOn ? s.ext * AU * view.s * hf : 1e9; if (Rpx < 6 || (hostOn && (hx < -Rpx - 60 || hx > Wd + Rpx + 60 || hy < -Rpx - 60 || hy > Ht + Rpx + 60))) continue;
     const A = sstep(Rpx, 6, 30), hrs = s.o.ns ? s.o.ns.rs || 0 : 0;
     ctx.save();
-    if (hrs > 3) { ctx.beginPath(); ctx.rect(0, 0, Wd, Ht); ctx.arc(hx, hy, hrs * 0.99, 0, 7, true); ctx.clip('evenodd'); }   // orbits pass behind the star, not over its face
+    if (hrs > 3) { ctx.beginPath(); ctx.rect(0, 0, Wd, Ht); ctx.moveTo(hx + hrs * 0.99, hy); ctx.arc(hx, hy, hrs * 0.99, 0, 2 * Math.PI, true); ctx.clip('evenodd'); }   // orbits pass behind the star, not over its face
     const orbit = (o, base, k, col, dash) => {   // k: the body's share of a pair's relative orbit (1 for an orbit round a fixed centre)
       const [, , , fb] = P(base), px = o.a * Math.abs(k) * AU * view.s * fb; if (!isFinite(px) || px < 5) return 0;
       const a = sstep(px, 5, 26) * (1 - sstep(px, 4 * M, 12 * M)) * A; if (a <= 0) return 0;
@@ -4644,7 +4644,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=c52463dd" data-place="info" defer></script>
+<script src="../music/music.js?v=725fe0be" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

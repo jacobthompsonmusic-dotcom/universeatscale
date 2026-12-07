@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=ef80e7ef"></script>
-<script src="../shared/frame.js?v=ef80e7ef"></script>
-<script src="../shared/clock.js?v=ef80e7ef"></script>
-<script src="../shared/fold.js?v=ef80e7ef"></script>
-<script src="../shared/perf.js?v=ef80e7ef"></script>
-<script src="../shared/galaxy-volume.js?v=ef80e7ef"></script>
+<script src="../shared/commons.js?v=725fe0be"></script>
+<script src="../shared/frame.js?v=725fe0be"></script>
+<script src="../shared/clock.js?v=725fe0be"></script>
+<script src="../shared/fold.js?v=725fe0be"></script>
+<script src="../shared/perf.js?v=725fe0be"></script>
+<script src="../shared/galaxy-volume.js?v=725fe0be"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -429,6 +429,8 @@ const TYPES = {
   pn:       { label: 'Planetary nebula',   color: '#b49bff' },
   bh:       { label: 'Black hole',         color: '#ff9a3c' },
   planets:  { label: 'Planetary system',   color: '#7dffa8' },
+  bdwarf:   { label: 'Brown dwarf',        color: '#d98aa8' },
+  exoplanet: { label: 'Planet',            color: '#e8d6b4' },
   galaxy:   { label: 'Galaxy',             color: '#aebcff' },
   dwarf:    { label: 'Dwarf galaxy',       color: '#8fa6e0' },
   gcluster: { label: 'Galaxy cluster',     color: '#d8c4ff' },
@@ -441,6 +443,8 @@ const TYPES = {
 };
 // measured distance (ly), galactic longitude & latitude (°), and how the distance was measured
 const POS = {"Alpha Centauri": [4.3652, 315.7398, -0.6856, "Barycentre: Kervella et al. 2017 (parallax 747.17 mas)"], "Barnard's Star": [5.96, 31.01, 14.06, "Gaia DR3 parallax"], "Wolf 359": [7.86, 244.06, 56.12, "Gaia DR3 parallax"], "Lalande 21185": [8.3, 185.12, 65.43, "Gaia DR3 parallax"], "Epsilon Eridani": [10.5, 195.84, -48.05, "Gaia DR3 parallax"], "Procyon": [11.46, 213.7, 13.02, "Hipparcos parallax"], "Altair": [16.73, 47.74, -8.91, "Hipparcos parallax"], "Fomalhaut": [25.1, 20.49, -64.91, "Hipparcos parallax"], "Pollux": [33.8, 192.23, 23.41, "Hipparcos parallax"], "Denebola": [35.9, 250.64, 70.8, "Hipparcos parallax"], "Arcturus": [36.7, 15.07, 69.11, "Hipparcos parallax"], "Porrima": [38.1, 297.83, 61.33, "Hipparcos parallax"], "55 Cancri": [41.1, 196.79, 37.7, "Gaia DR3 parallax"], "Capella": [42.8, 162.59, 4.57, "Hipparcos parallax"], "Rasalhague": [48.6, 35.89, 22.57, "Hipparcos parallax"], "Alderamin": [49.0, 101.0, 9.17, "Hipparcos parallax"], "51 Pegasi": [50.6, 90.06, -34.73, "Gaia DR3 parallax"], "Castor": [50.9, 187.44, 22.48, "Hipparcos parallax"], "Caph": [54.7, 117.53, -3.28, "Hipparcos parallax"], "Menkent": [58.8, 319.45, 24.08, "Hipparcos parallax"], "Aldebaran": [66.6, 180.97, -20.25, "Hipparcos parallax"], "Hamal": [65.8, 144.58, -36.21, "Hipparcos parallax"], "Alphecca": [75.0, 41.87, 53.77, "Hipparcos parallax"], "Regulus": [79.3, 226.43, 48.93, "Hipparcos parallax"], "Mizar": [85.8, 113.11, 61.58, "Hipparcos parallax"], "Gacrux": [88.6, 300.17, 5.65, "Hipparcos parallax"], "Algol": [89.9, 148.98, -14.9, "Hipparcos parallax"], "Alpheratz": [97.0, 111.73, -32.84, "Hipparcos parallax"], "Achernar": [139.4, 290.84, -58.79, "Hipparcos parallax"], "Eltanin": [154.3, 79.05, 29.22, "Hipparcos parallax"], "Alphard": [180.3, 241.49, 29.05, "Hipparcos parallax"], "Peacock": [178.8, 340.9, -35.19, "Hipparcos parallax"], "Mirach": [197.4, 127.11, -27.1, "Hipparcos parallax"], "Izar": [202.6, 39.38, 64.78, "Hipparcos parallax"], "Nunki": [227.8, 9.56, -12.44, "Hipparcos parallax"], "Schedar": [228.2, 121.42, -6.3, "Hipparcos parallax"], "Spica": [249.7, 316.11, 50.84, "Hipparcos parallax"], "Bellatrix": [252.4, 196.93, -15.95, "Hipparcos parallax"], "Mimosa": [278.5, 302.46, 3.18, "Hipparcos parallax"], "Mira": [299.0, 167.76, -57.98, "Hipparcos parallax"], "Canopus": [309.2, 261.21, -25.29, "Hipparcos parallax"], "Acrux": [322.0, 300.13, -0.36, "Hipparcos parallax"], "Almach": [393.0, 136.96, -18.56, "Hipparcos parallax"], "Rasalgethi": [359.6, 35.53, 27.82, "Hipparcos parallax"], "Hadar": [392.0, 311.77, 1.25, "Hipparcos parallax"], "Atria": [390.6, 321.54, -15.26, "Hipparcos parallax"], "Vega": [25.0, 67.45, 19.24, "Hipparcos parallax"], "Sirius": [8.6, 227.23, -8.89, "Hipparcos parallax"], "Deneb": [2615.8, 84.28, 2.0, "Spectroscopic modelling (Schiller & Przybilla 2008)"], "Betelgeuse": [547.9, 199.79, -8.96, "Asteroseismology (Joyce et al. 2020)"], "Antares": [553.7, 351.95, 15.06, "Hipparcos parallax"], "Rigel": [861.1, 209.24, -25.25, "Gaia DR2 parallax of Rigel B"], "Polaris": [446.5, 123.28, 26.46, "Gaia DR3 parallax of Polaris B"], "61 Cygni": [11.4, 82.32, -5.82, "Gaia DR3 parallax"], "Tau Ceti": [11.91, 173.1, -73.44, "Gaia DR3 parallax"], "Epsilon Indi": [11.87, 336.19, -48.04, "Gaia DR3 parallax"], "Beta Pictoris": [64.0, 258.36, -30.61, "Gaia DR3 parallax"], "Zeta Ophiuchi": [366.1, 6.28, 23.59, "Hipparcos parallax"], "Sagittarius A*": [26989.0, 359.94, -0.05, "S2 orbit (GRAVITY Collab. 2021)"], "TRAPPIST-1": [40.66, 69.71, -56.64, "Gaia DR3 parallax"], "Orion Nebula": [1272.0, 209.01, -19.38, "Gaia parallaxes of member stars"], "Carina Nebula": [7665.0, 287.69, -0.79, "Gaia EDR3 (Göppl & Preibisch 2022)"], "Eagle Nebula": [5577.0, 16.97, 0.8, "Gaia DR2 (Kuhn et al. 2019)"], "Crab Nebula": [6523.0, 184.557, -5.784, "Expansion parallax (centred on its pulsar)"], "Omega Centauri": [17710.0, 309.1, 14.97, "Gaia EDR3 (Baumgardt & Vasiliev 2021)"], "Cygnus X-1": [7241.0, 71.34, 3.07, "VLBA radio parallax (Miller-Jones 2021)"], "Cassiopeia A": [11089.0, 111.73, -2.13, "Expansion kinematics"], "Pleiades": [441.0, 166.64, -23.46, "Gaia DR2 cluster parallax"], "Lagoon Nebula": [4338.0, 5.96, -1.17, "Gaia DR2 cluster parallax"], "Westerlund 1": [13209.0, 339.55, -0.4, "Gaia EDR3 + eclipsing binary (Navarete 2022)"], "Rosette Nebula": [5055.0, 206.31, -2.07, "Gaia EDR3 cluster parallax"], "Double Cluster": [7502.0, 134.82, -3.67, "Gaia cluster parallax"], "Hercules Cluster (M13)": [24201.0, 59.01, 40.91, "Gaia EDR3 (Baumgardt & Vasiliev 2021)"], "M4": [6034.0, 350.97, 15.97, "Gaia EDR3 (Baumgardt & Vasiliev 2021)"], "Kepler's Supernova": [16634.0, 4.53, 6.82, "Shock-speed modelling"], "Tycho's Supernova": [8154.0, 120.08, 1.42, "Light-echo & shock studies"], "Vela Supernova Remnant": [936.0, 263.552, -2.787, "VLBI radio parallax of its pulsar (Dodson 2003); centred on the pulsar"], "Vela Pulsar": [936.0, 263.552, -2.787, "VLBI radio parallax (Dodson et al. 2003)"], "Crab Pulsar": [6523.0, 184.557, -5.784, "Expansion parallax of the Crab Nebula"], "PSR B1919+21": [1000.0, 55.777, 3.501, "Estimated from radio dispersion (~300 pc; uncertain by a factor of a few)"], "PSR J0437-4715": [511.9, 253.394, -41.963, "Pulsar-timing parallax (Reardon et al. 2024)"], "Double Pulsar": [2398.0, 245.236, -4.505, "Pulsar-timing parallax, 1.36 mas (Kramer et al. 2021)"], "Ring Nebula": [2567.0, 63.17, 13.98, "Gaia DR3 parallax of central star"], "Cat's Eye Nebula": [3262.0, 96.47, 29.95, "Gaia parallax of central star"], "Helix Nebula": [652.0, 36.16, -57.12, "Gaia DR3 parallax of central star"], "Hyades": [155.0, 180.06, -22.34, "Gaia DR2 cluster parallax"], "Horsehead Nebula": [1375, 206.96, -16.77, "literature distance (Orion B cloud)"], "Trifid Nebula": [4100, 7.0, -0.25, "literature distance"], "North America Nebula": [2590, 85.67, -0.89, "Gaia (Kuhn et al. 2020, 795 pc)"], "Dumbbell Nebula": [1360, 60.84, -3.7, "literature distance"], "Butterfly Nebula": [3400, 349.51, 1.06, "literature distance"], "Boomerang Nebula": [5000, 301.95, 8.34, "about 1.5 kpc (Sahai & Nyman 1997); position from its RA/Dec"], "Owl Nebula": [2030, 148.49, 57.05, "literature distance"], "Heart Nebula": [7500, 134.73, 0.92, "literature distance"], "Christmas Tree Cluster": [2350, 202.93, 2.19, "Gaia cluster parallax (~720 pc)"], "Tarantula Nebula": [161000, 279.47, -31.67, "LMC distance (Pietrzyński et al. 2019)"], "Rho Ophiuchi Cloud": [450, 353.69, 17.68, "VLBA parallaxes (Ortiz-León et al. 2018, 137 pc)"], "SGR 1806-20": [28375.0, 9.996, -0.242, "Distance 8.7 kpc, from its host star cluster (Bibby et al. 2008)"], "SGR 1900+14": [40770.0, 43.021, 0.766, "Distance 12.5 kpc, from its host star cluster (Davies et al. 2009)"], "SGR 0526-66": [161700.0, 276.087, -33.246, "In the Large Magellanic Cloud (49.6 kpc, Pietrzyński et al. 2019)"], "SGR 1935+2154": [21530.0, 57.247, 0.819, "Distance 6.6 kpc, from its supernova remnant (Zhou et al. 2020)"], "XTE J1810-197": [8150.0, 10.727, -0.158, "Radio (VLBI) parallax, 2.5 kpc (Ding et al. 2020)"], "1E 1547.0-5408": [14680.0, 327.237, -0.132, "Distance 4.5 kpc, from its light echoes off dust (Tiengo et al. 2010)"], "Swift J1818.0-1607": [15660.0, 14.827, -0.147, "Distance 4.8 kpc, from its radio dispersion (Karuppusamy et al. 2020)"], "1E 2259+586": [10440.0, 109.087, -0.996, "Distance 3.2 kpc, from its supernova remnant CTB 109 (Kothes & Foster 2012)"], "4U 0142+61": [11740.0, 129.384, -0.431, "Distance 3.6 kpc (Durant & van Kerkwijk 2006)"], "CXOU J164710.2-455216": [13209.0, 339.546, -0.431, "In Westerlund 1 (Gaia EDR3 + eclipsing binary, Navarete et al. 2022)"]};
+Object.assign(POS, { 'Luhman 16': [6.5102, 285.181, 5.29, 'parallax 501.0 mas (Gaia and Hubble)'], 'WISE 0855−0714': [7.43, 234.984, 23.344, 'Spitzer and Hubble parallax (Luhman & Esplin 2016)'],
+  "Teegarden's Star": [12.497, 160.264, -37.026, 'Gaia parallax'] });
 const OBJ = [
   ['Sun', 'sun', 0, 0, 0, '—', 'Our star, about 27,000 light-years from the centre of the galaxy and about 68 light-years above the middle of its disc, sitting on the inner edge of the Orion Spur. It takes roughly 230 million years to go once around the galaxy, bobbing up and down through the disc as it goes.'],
   ['Sagittarius A*', 'bh', 26989, 0, 0, 'Sagittarius', 'A black hole about four million times the mass of the Sun, sitting at the exact centre of the galaxy. The Event Horizon Telescope photographed its shadow in 2022, and timing the star S2\'s orbit around it gives the most precise distance to the centre we have.', true],
@@ -495,6 +499,9 @@ const OBJ = [
   ['61 Cygni', 'star', 11.4, 82.3, 5, 'Cygnus', 'The first star to have its distance measured, by Friedrich Bessel in 1838. A pair of orange dwarfs.'],
   ['Procyon', 'star', 11.5, 213.7, 5, 'Canis Minor', 'The eighth-brightest star at night, with a white-dwarf companion. Part of the Winter Triangle.'],
   ['Tau Ceti', 'planets', 11.9, 173.1, 5, 'Cetus', 'The closest single Sun-like star, with several possible planets. A classic target in the search for life.'],
+  ['Luhman 16', 'bdwarf', 6.51, 285.2, 6, 'Vela', 'The nearest brown dwarfs: a pair of failed stars, each about 30 times the mass of Jupiter, circling each other every 27 years. Found only in 2013, they are the third-closest system to the Sun.'],
+  ['WISE 0855−0714', 'bdwarf', 7.43, 235.0, 6, 'Hydra', 'The coldest known brown dwarf, at about 285 K — near the freezing point of water, with water-ice clouds. Only a few times the mass of Jupiter, it gives off almost no visible light.'],
+  ["Teegarden's Star", 'planets', 12.5, 160.3, 6, 'Aries', 'A tiny, faint red dwarf with three Earth-mass planets, two of them in its habitable zone. Found only in 2003, despite being one of our closest neighbours.'],
   ['Epsilon Indi', 'planets', 11.9, 336.2, 6, 'Indus', 'An orange dwarf with a giant planet and a pair of brown dwarfs in orbit around it.'],
   ['Altair', 'star', 16.7, 47.7, 5, 'Aquila', 'Spins so fast — once every nine hours — that it bulges at its equator. One corner of the Summer Triangle.'],
   ['Fomalhaut', 'star', 25.1, 20.5, 5, 'Piscis Austrinus', 'A bright southern star ringed by a huge disc of icy debris, imaged by Hubble and Webb.'],
@@ -726,6 +733,7 @@ const VOIDS = [
 });
 
 const MULT = {
+  'Luhman 16': 'Binary (two brown dwarfs)', 'WISE 0855−0714': 'Single brown dwarf', "Teegarden's Star": 'Single star',
   'Sun': 'Single star', 'Alpha Centauri': 'Triple (A, B and Proxima)', 'Sirius': 'Binary (with a white dwarf)',
   'Barnard\'s Star': 'Single star', 'Vega': 'Single star', 'TRAPPIST-1': 'Single star', 'Wolf 359': 'Single star',
   'Lalande 21185': 'Single star', 'Epsilon Eridani': 'Single star', '61 Cygni': 'Binary', 'Procyon': 'Binary (with a white dwarf)',
@@ -1297,6 +1305,8 @@ function zoomLimit(x, y, z) {
   if (typeof fx !== 'undefined' && typeof FSUN !== 'undefined') for (let i = 0; i < NF; i++) {   // down to any catalogue star's disc
     const dx = fx[i] - x, dy = fy[i] - y, dz = fz[i] - z; if (dx > 0.05 || dx < -0.05 || dy > 0.05 || dy < -0.05 || dz > 0.05 || dz < -0.05) continue;
     const d = Math.hypot(dx, dy, dz); if (d < 0.05) lim = Math.min(lim, Math.max(fsunEst(i).R * NSUN.RS * 5, d * 1.2)); }
+  if (typeof NSYS !== 'undefined' && NSYS) for (const sy of NSYS.list) { if (!sy.H) continue; const d = Math.hypot(x - sy.H[0], y - sy.H[1], z - sy.H[2]); if (d > 0.05) continue;   // down to the companions and planets
+    for (const b of sy.bodies) { const q = b.pos; if (!q) continue; const db = Math.hypot(x - q[0], y - q[1], z - q[2]); lim = Math.min(lim, Math.max(b.kind === 'planet' ? 4e-9 : b.R * NSUN.RS * 5, db * 1.2)); } }
   if (typeof NEB !== 'undefined') for (const o of OBJ) { const e = NEB[o.name]; if (!e || !e.w || e.w > 6) continue; const d = Math.hypot(x - o.x, y - o.y, z - o.z); if (d < 2 * e.w) lim = Math.min(lim, Math.max(e.w * 0.8, d * 1.2)); }
   return Math.max(6e-11, lim);   // the floor: a neutron star (each place above sets its own limit)
 }
@@ -1404,6 +1414,7 @@ function render(t) {
       anim = null; if (done) done(rate); } else draw();
   }
   if (ACEN) { acenUpdate(CK.year()); acenTrack(); }
+  if (NSYS) { NSYS.update(CK.year()); nsysTrack(); }
   if (PSR) { PSR.yr = CK.year(); psrTrack(); }   // one date for the whole frame: a binary's stars move fast
   setupView();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1421,7 +1432,7 @@ function render(t) {
   drawLaniakea(); pf('lani');
   drawVoids();
   pf('voids');
-  drawGalaxies();
+  NEBCOV.length = 0; drawGalaxies();
   drawBubble();
   drawOort();
   if (opts.zodiac) drawZodiac();
@@ -1429,7 +1440,7 @@ function render(t) {
   pf('galaxies/nebulae');
   // Inside another star system, as inside ours, the galaxy steps back: the sky goes darker, the nebulae, gas and other galaxies fade
   // and the background stars dim, so the system's own stars and planets take over
-  T1A = t1Vis(); ACEN.IN = acenIn(); qsoScan(); psrScan(); SYSIN = Math.max(T1A, ACEN.IN, QSO.IN, PSR.IN); t1Panel(T1A > 0.5);
+  T1A = t1Vis(); ACEN.IN = acenIn(); qsoScan(); psrScan(); SYSIN = Math.max(T1A, ACEN.IN, QSO.IN, PSR.IN, nsysIn()); t1Panel(T1A > 0.5);
   if (SYSIN > 0.002) { ctx.fillStyle = `rgba(0,0,0,${(0.82 * SYSIN).toFixed(3)})`; ctx.fillRect(0, 0, Wd, Ht); }
   pf('scan');
   drawField();
@@ -1446,10 +1457,11 @@ function render(t) {
   const nb = drawGCNear(); pf('gcNear');
   const s2a = drawS2(); pf('s2');
   const bhOn = drawBH(); pf('bh');
-  const t1a = drawTrappist(), aca = drawAcen(); GCT.on = nb > 0 || s2a > 0; pf('t1/acen');
+  const t1a = drawTrappist(), aca = drawAcen(); drawNSys(); GCT.on = nb > 0 || s2a > 0; pf('t1/acen');
   const qOn = !bhOn && qbh ? drawQBH(qbh) : false;
   if (!bhOn && !qOn && bhCv.style.display !== 'none') { bhCv.style.display = 'none'; bhNote.style.display = 'none'; }
   acenPanel(ACEN.IN > 0.5, acenClock());
+  nsysClock();
   qsoPanel(QSO.active && QSO.IN > 0.5 ? QSO.active : null, qsoClock());
   psrPanel(PSR.active && PSR.IN > 0.5 ? PSR.active : null, psrClock());
   if (SNAP.id !== null) {   // the camera button: the map as drawn this frame, names and all (with the black hole's picture on top when it's showing)
@@ -1499,7 +1511,7 @@ function gxInit() {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.activeTexture(gl.TEXTURE0); GX.sky = true; GX.key = ''; gxWarm(); draw(); };
-    im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 ? '/sky/mw8k.jpg?c=2' : '/sky/mw2k.jpg?c=2'; }   // the same file as the Solar System's, so it comes from the cache
+    im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 ? '/sky/mw8k.jpg?c=3' : '/sky/mw2k.jpg?c=3'; }   // the same file as the Solar System's, so it comes from the cache
 }
 // the first draw with a new shader or texture is slow (the driver compiles the shader and copies the 6000-px photo to the GPU only
 // then): ~130 ms that used to land on the very frame the Solar System handed over. Do it while the map is still out of sight:
@@ -2003,7 +2015,7 @@ function cmbDraw(X, Y, Rr) {
 function drawGalaxies() {
   for (const o of GALAXIES) {
     if (!o.sprite || (HIDE.has(legKey(o)) && o !== selected)) continue;
-    const [X, Y, , pf] = proj(o.x, o.y, o.z), D = o.diam * view.s * pf;
+    const [X, Y, gz, pf] = proj(o.x, o.y, o.z), D = o.diam * view.s * pf;
     if (!isFinite(X) || D < 3 || X + D < 0 || X - D > Wd || Y + D < 0 || Y - D > Ht) continue;
     // A galaxy far behind what you're looking at (the Sagittarius Dwarf, behind the galactic centre) would swell past the screen
     // in the flat close-up projection: fade it out once it's bigger than the view. Dwarf galaxies are very faint: keep them dim.
@@ -2016,7 +2028,8 @@ function drawGalaxies() {
       ctx.restore();
     }
     if (pa > 0.01) { const P = e.w * view.s * pf, H = P * ph.height / ph.width;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.95 * pa * big; ctx.drawImage(ph, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H); ctx.restore(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.95 * pa * big; ctx.drawImage(ph, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H); ctx.restore();
+      nebCover(o.name, X - P * (e.cx ?? 0.5), Y - H * (e.cy ?? 0.5), P, H, 0.95 * pa * big, gz, o.diam * 0.5); }
   }
   ctx.globalAlpha = 1;
   for (const rg of REGIONS) {
@@ -2171,6 +2184,7 @@ function drawField() {
     let f = 1; if (PD !== Infinity) { const den = PD - (ry * ST + dz * CT); if (den < PD * 0.01) continue; f = PD / den; }
     const X = CXS + (dx * CY - dy * SY) * s * f, Y = CYS + (ry * CT - dz * ST) * s * f;
     if (X < -10 || X > Wd + 10 || Y < -10 || Y > Ht + 10) continue;
+    if (NEBCOV.length && (!selected || selected.fi !== i) && nebCovered(X, Y, ry * ST + dz * CT)) continue;   // behind a photographed cloud
     const fv = fmag[i] > 6.5 ? (LITE ? 0 : faint) : 1;   // phones: only stars you could see by eye
     if (fv <= 0) continue;
     if (ACEN.show > 0 && (i === ACEN.ST.B.fi || i === ACEN.ST.P.fi)) continue;   // drawn with their system
@@ -2250,7 +2264,7 @@ function nebImg(name) {
     g.globalCompositeOperation = 'destination-in'; g.translate(cx * W, cy * H); g.scale(rx / ry, 1);
     const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48), 0, 0, ry); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(-ry * W / rx, -H, 2 * ry * W / rx + 2 * W, 3 * H);
-    st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.ready = true; draw(); };
+    st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.mk = nebMask(c); st.ready = true; draw(); };
   im.onerror = () => { st.failed = true; };   // (a picture that won't load doesn't hold up the welcome sign's count)
   im.src = e.u; return null;
 }
@@ -2270,7 +2284,7 @@ function drawNebulae() {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const o of OBJ) {
     const e = NEB[o.name]; if (!e || e.fill || (HIDE.has(legKey(o)) && o !== selected)) continue;
-    const [X, Y, , f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
+    const [X, Y, nz, f] = proj(o.x, o.y, o.z); if (!isFinite(X)) continue;
     const px = e.w * view.s * f; if (px < 14) continue;
     const half = px * 0.75; if (X + half < 0 || X - half > Wd || Y + half < 0 || Y - half > Ht) continue;
     let a = sstep(px, 14, 80) * (1 - sstep(px, 1.2 * Math.max(Wd, Ht), 3.5 * Math.max(Wd, Ht)));
@@ -2284,15 +2298,30 @@ function drawNebulae() {
     if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * a; }   // solid cloud, plus a little glow
     else ctx.globalAlpha = 0.92 * a;
     ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
+    nebCover(o.name, X - px / 2, Y - h / 2, px, h, a, nz, e.w * 0.5);
   }
   ctx.restore();
+}
+// The photographed clouds and galaxies hide what lies behind them: a star, object or name farther away than a picture, where the
+// picture is thick (a coarse map of where it's solid), isn't drawn or named. Things inside the cloud (the Crab's pulsar) stay.
+const NEBCOV = [], NMK = 40;
+function nebMask(c) { try { const o = document.createElement('canvas'); o.width = o.height = NMK; const g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, NMK, NMK);
+  const d = g.getImageData(0, 0, NMK, NMK).data, m = new Float32Array(NMK * NMK);
+  for (let i = 0; i < m.length; i++) { const k = i * 4; m[i] = Math.min(1, Math.max(0, (Math.max(d[k], d[k + 1], d[k + 2]) - 10) / 70)) * d[k + 3] / 255; }
+  return m; } catch (e) { return null; } }
+function nebCover(name, x0, y0, w, h, a, z, th) { const st = NEBI[name]; if (!st || !st.mk || a < 0.4 || !isFinite(z)) return; NEBCOV.push({ x0, y0, w, h, a, z, th, mk: st.mk }); }
+function nebCovered(X, Y, z) {
+  for (const c of NEBCOV) { if (z > c.z - c.th) continue;   // in front of it, or part of it
+    const u = (X - c.x0) / c.w, v = (Y - c.y0) / c.h; if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+    if (c.mk[(v * NMK | 0) * NMK + (u * NMK | 0)] * c.a > 0.45) return true; }
+  return false;
 }
 // ---------- labels: every layer queues its labels here; once a frame they're placed most important first, ----------
 // and anything that would crowd a label already placed is left out, so the clutter thins out as you zoom out
 const LBL = { q: [], placed: [], PX: 9, PY: 4 }, SNAP = { id: null };
 const lblW = (font, s) => { ctx.font = font; return ctx.measureText(s).width; };
 // pr: lower = more important (selected −10, hovered −9); boxes: [x, y, w, h] or a list of them, screen px from the top-left; fn draws it
-function lbl(pr, boxes, fn) { if (typeof boxes[0] === 'number') boxes = [boxes]; LBL.q.push({ pr, boxes, fn, i: LBL.q.length }); }
+function lbl(pr, boxes, fn, d = 0) { if (typeof boxes[0] === 'number') boxes = [boxes]; LBL.q.push({ pr, boxes, fn, d, i: LBL.q.length }); }   // d: between equals, the lower (nearer) one wins
 // the joined page's own buttons over this map (the Scale list, the camera and the soundtrack note), measured where they really are
 const hostRects = (() => { let at = -1e9, out = [];
   return () => { const now = performance.now(); if (now - at < 250) return out; at = now; out = [];
@@ -2300,7 +2329,7 @@ const hostRects = (() => { let at = -1e9, out = [];
       if (r.width && !e.hidden) out.push({ left: r.left - 8, right: r.right + 8, top: r.top - 6, bottom: r.bottom + 6 }); } } catch (e) {}
     return out; }; })();
 function lblFlush() {
-  const q = LBL.q.sort((a, b) => a.pr - b.pr || a.i - b.i), P = LBL.placed = [], px = LBL.PX, py = LBL.PY;
+  const q = LBL.q.sort((a, b) => a.pr - b.pr || a.d - b.d || a.i - b.i), P = LBL.placed = [], px = LBL.PX, py = LBL.PY;
   const pan = [];   // the panels: labels (other than the picked or hovered one) keep out from under them
   for (const id of ['top', 'legend', 'controls', 'info', 'acpanel', 't1panel', 'qpanel', 'orbpanel']) { const e = document.getElementById(id); if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (r.width) pan.push([r.left, r.top, r.width, r.height]); }
   for (const r of hostRects()) pan.push([r.left, r.top, r.right - r.left, r.bottom - r.top]);   // the joined page's Scale list, camera and note
@@ -2334,6 +2363,7 @@ function drawObjects() {
     if (!isFinite(X) || X < -40 || X > Wd + 40 || Y < -40 || Y > Ht + 40) continue;
     if (NSUN.occ.length && nsHidden(X, Y, o)) continue;   // behind a near star's disc
     const lk = legKey(o); seen.add(lk); if (HIDE.has(lk) && o !== selected) continue;
+    if (NEBCOV.length && o !== selected && o !== hover && nebCovered(X, Y, dep)) continue;   // behind a photographed cloud or galaxy
     vis.push({ o, X, Y, dep });
   }
   legendZone(seen);
@@ -2374,7 +2404,7 @@ function drawObjects() {
   }
   ctx.globalAlpha = 1;
   if (!opts.labels) return;
-  const put = (name, X, Y, big, color, off, pr, sub) => {
+  const put = (name, X, Y, big, color, off, pr, sub, d = 0) => {
     const font = (big ? '600 14.5px' : '500 13.5px') + ' "IM Fell English", Georgia, serif', w = lblW(font, name), h = big ? 15 : 14, bx = X + off;
     const boxes = [[bx, Y - h / 2, w, h]];
     if (sub) boxes.push([bx, Y + 7, 72, 14]);
@@ -2383,13 +2413,13 @@ function drawObjects() {
       ctx.fillStyle = 'rgba(4,5,10,0.65)'; ctx.fillText(name, bx + 1, Y + 1);
       ctx.fillStyle = color; ctx.fillText(name, bx, Y);
       if (sub) { ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 13.5px "IM Fell English", Georgia, serif'; ctx.fillStyle = 'rgba(255,226,122,0.7)'; ctx.fillText(sub, bx, Y + 14); }
-    });
+    }, d);
   };
-  for (const { o, X, Y } of screenPts) {
+  for (const { o, X, Y, dep } of screenPts) {
     if (o.type === 'magnetar' && o !== selected && o !== hover && viewSpan() > 20000) continue;   // magnetars are named once you zoom into the disc
     const big = o.pr <= 1, pr = o === selected ? -10 : o === hover ? -9 : o.pr;
     const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : 10;
-    put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null);
+    put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null, -(dep || 0));   // (dep grows toward you)
   }
   // named background stars once you're close in
   if (viewSpan() < (LITE ? 120 : 320)) {   // phones: names only close in, and only for the brightest stars
@@ -2806,6 +2836,7 @@ var NSUN = (() => {
     ['61 Cygni', 0.665, 4400, 'interferometry (Kervella et al. 2008)', { ra: 316.725, de: 38.749, comp: { name: '61 Cygni B', R: 0.595, T: 4040, src: 'interferometry (Kervella et al. 2008)', what: 'an orange dwarf, its twin', sep: 84, per: 680 } }],
     ['Epsilon Indi', 0.732, 4630, 'interferometry (Demory et al. 2009)'],
     ['Tau Ceti', 0.793, 5344, 'interferometry (Teixeira et al. 2009)'],
+    ["Teegarden's Star", 0.12, 3034, 'from its brightness and spectrum (Marfil et al. 2021)', { flare: true }],
     ['Altair', 2.029, 7550, 'interferometry (Monnier et al. 2007)', { ra: 297.6958, de: 8.8683, Rp: 1.636, Tp: 8450, Te: 6860, inc: 57.2, pa: -61.8, spin: 'once every 8.9 hours — so fast it bulges at the equator' }],
     ['Vega', 2.818, 9600, 'interferometry (Monnier et al. 2012)', { ra: 279.2347, de: 38.7837, Rp: 2.362, Tp: 10070, Te: 8910, inc: 6.2, pa: 8, spin: 'once every 16.5 hours; we see it almost pole-on' }],
     ['Fomalhaut', 1.842, 8590, 'interferometry (Mamajek 2012)'],
@@ -2898,6 +2929,16 @@ vec2 cells(vec3 p, float t) { vec3 i = floor(p), f = fract(p); float d1 = 9.0, d
     vec3 g = vec3(float(x), float(y), float(z)), h = h3(i + g), r = g + 0.5 + 0.38 * sin(t * (0.5 + 0.5 * h) + 6.2832 * h) - f; float d = dot(r, r);
     if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
   return vec2(sqrt(d1), sqrt(d2)); }
+// distance to the nearest spot centre: only some cells carry a spot, and each spot is judged by its own cell (judging by the cell
+// the pixel sits in cut spots off square where they crossed into a spotless one)
+float spotD(vec3 p, float t, float thr) { vec3 i = floor(p), f = fract(p); float d1 = 9.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec3 g = vec3(float(x), float(y), float(z)); if (h3(i + g + 0.5).x >= thr) continue;
+    vec3 h = h3(i + g), r = g + 0.5 + 0.38 * sin(t * (0.5 + 0.5 * h) + 6.2832 * h) - f; d1 = min(d1, dot(r, r)); }
+  return sqrt(d1); }
+float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i).x, h3(i + vec3(1, 0, 0)).x, f.x), mix(h3(i + vec3(0, 1, 0)).x, h3(i + vec3(1, 1, 0)).x, f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)).x, h3(i + vec3(1, 0, 1)).x, f.x), mix(h3(i + vec3(0, 1, 1)).x, h3(i + vec3(1, 1, 1)).x, f.x), f.y), f.z); }
 void main() {
   vec2 p = (gl_FragCoord.xy - uC) / uR; float ca = cos(uAng), sa = sin(uAng); p = vec2(ca * p.x + sa * p.y, -sa * p.x + ca * p.y); p.y /= uQ;
   float r = length(p), edge = clamp((1.0 - r) * uR * uQ + 0.5, 0.0, 1.0);
@@ -2925,8 +2966,24 @@ void main() {
   if (gv > 0.0) { vec2 c = cells(q * uCell * mix(1.0, 0.55, uSoft) + uSeed * 17.0, uTime * (0.6 - 0.5 * uSoft)); float g = smoothstep(0.0, 0.5, c.y - c.x) * (1.25 - c.x);
     if (uSoft > 0.0) { vec2 c2 = cells(q * uCell * 1.5 + uSeed * 5.0, uTime * 0.13); g = mix(g, 0.9 * (1.0 - smoothstep(0.0, 0.85, c.x)) + 0.15 * (1.0 - smoothstep(0.0, 0.7, c2.x)), uSoft); }   // only a handful of huge patches   // a supergiant: a few huge, soft-edged plumes
     col *= 1.0 + gv * mix(0.42, 0.7, uSoft) * (g - 0.5); }
-  if (uSpot > 0.0 && h3(floor(q * 3.2 + uSeed * 31.0) + 0.5).x < 0.12 + 0.45 * uSpot * uSpot) { vec2 c = cells(q * 3.2 + uSeed * 31.0, uTime * 0.01); float s = smoothstep(0.3 * uSpot, 0.16 * uSpot, c.x);   // only some patches carry spots
-    float pen = smoothstep(0.46 * uSpot, 0.3 * uSpot, c.x) - s; col *= 1.0 - 0.75 * s - 0.28 * pen; col += base * 0.08 * smoothstep(0.62 * uSpot, 0.48 * uSpot, c.x) * (1.0 - mu); }   // dark umbrae, grey penumbrae, bright faculae near the limb
+  // starspots as on the Sun: clustered in a few active regions along the activity belts (wider on active red dwarfs), each group a
+  // scatter of ragged spots of different sizes — a dim, reddish umbra (cooler gas, not black) inside a lighter, streaky penumbra —
+  // with bright faculae around them that show best toward the limb
+  if (uSpot > 0.0) {
+    float lat = abs(q.y), belt = exp(-pow((lat - mix(0.3, 0.42, uSpot)) / mix(0.12, 0.3, uSpot), 2.0));
+    vec3 sq = q + uSeed * 13.0;
+    float grp = smoothstep(0.5, 0.78, vn(sq * 2.6)) * belt;
+    if (grp > 0.0) {
+      vec3 wq = sq * 7.5 + 0.45 * vec3(vn(sq * 11.0), vn(sq * 11.0 + 5.2), vn(sq * 11.0 + 9.7)) - 0.225;   // warped: ragged outlines
+      float sz = 0.55 + 0.9 * h3(floor(wq) + 3.1).y;   // spots of different sizes
+      float sd = spotD(wq, uTime * 0.004, 0.62) / sz, ru = (0.11 + 0.15 * uSpot) * grp, rp = ru * 2.3;
+      float um = smoothstep(ru, ru * 0.5, sd), pe = smoothstep(rp, rp * 0.72, sd) * (1.0 - um);
+      pe *= 0.72 + 0.56 * vn(wq * 9.0 + vec3(0.0, uTime * 0.01, 0.0));   // streaks in the penumbra
+      vec3 umC = vec3(0.34, 0.25, 0.2), peC = vec3(0.8, 0.74, 0.68);
+      col *= mix(vec3(1.0), mix(peC, umC, um / max(um + pe, 1e-3)), clamp(um + pe, 0.0, 1.0));
+      col += base * 0.12 * grp * smoothstep(0.55, 0.12, mu) * (0.6 + 0.4 * vn(sq * 20.0));   // faculae
+    }
+  }
   col *= mix(1.0, 0.55 + 0.45 * smoothstep(1.0, 0.9, r), uSoft);   // the photosphere's edge fades into that atmosphere
   col += uHot * flare * 1.4 + promC * prom * 0.5 * (1.0 - mu);
   gl_FragColor = vec4(col * edge + uCol * vec3(1.0, 0.72, 0.5) * atm * (1.0 - edge), max(edge, atm)); }`;
@@ -2989,7 +3046,11 @@ function starEstimate(i) {
   const BC = lt < 3.7 ? -0.190537291496456e5 + 0.155144866764412e5 * lt - 0.421278819301717e4 * lt * lt + 0.381476328422343e3 * lt ** 3
     : lt < 3.9 ? -0.370510203809015e5 + 0.385672629965804e5 * lt - 0.150651486316025e5 * lt * lt + 0.261724637119416e4 * lt ** 3 - 0.170623810323864e3 * lt ** 4
     : -0.118115450538963e6 + 0.137145973583929e6 * lt - 0.636233812100225e5 * lt * lt + 0.147412923562646e5 * lt ** 3 - 0.170587278406872e4 * lt ** 4 + 0.788731721804990e2 * lt ** 5;
-  const L = Math.pow(10, -0.4 * (M + BC - 4.74));
+  // Flower's polynomial runs away below ~3,900 K (it makes red dwarfs several times too bright, so twice too big): the red dwarfs
+  // use the mean dwarf sequence's bolometric corrections instead (Pecaut & Mamajek 2013, updated table)
+  const BCm = [[2500, -4.84], [2650, -4.38], [2800, -3.84], [3050, -2.98], [3200, -2.42], [3400, -1.97], [3550, -1.61], [3680, -1.42], [3850, -1.2], [4050, -0.94]];
+  let bc = BC; if (T < 4050) { let k = 0; while (k < BCm.length - 2 && T > BCm[k + 1][0]) k++; const [t0, b0] = BCm[k], [t1, b1] = BCm[k + 1]; bc = T <= t0 ? b0 : b0 + (b1 - b0) * (T - t0) / (t1 - t0); }
+  const L = Math.pow(10, -0.4 * (M + bc - 4.74));
   return { T, R: Math.sqrt(L) * (5772 / T) ** 2, L };
 }
 // one sun on the canvas: a limb-darkened disc (dimmer and warmer at the edge), a slow shimmer across it, a soft glow, and — for the
@@ -3086,6 +3147,237 @@ function nsFacts(o) {
     ['Their orbit', c.orb ? `every ${c.orb.P.toFixed(1)} years <span class="src">(${c.orb.src})</span>` : `~${c.sep} AU apart, ~${c.per.toLocaleString('en-CA')} years <span class="src">(direction drawn illustrative)</span>`]); }
   if (st.flare) f.push(['Flares', 'a flare star: brightens suddenly now and then']);
   if (st.note) f.push(['Also', st.note]);
+  return f;
+}
+// ---------- the nearest star systems: companions on their measured orbits, pairs within pairs, and their planets ----------
+// Orbits: period, size and shape from the papers named on each card; the tilt and the turn of the orbit on the sky are measured where
+// a paper gives them, otherwise illustrative (as are the planets' places along their orbits, unknown for most). Brown dwarfs are drawn
+// at their estimated size (about Jupiter's) in a dim magenta-red: they glow mostly in infrared.
+var NSYS = (() => {
+  const AU = 1 / AU_PER_LY, MJ = 0.000954588, ME = 3.003e-6, R = mulberry32(229);
+  const frame = (raD, deD) => { const ra = raD * DEG, de = deD * DEG, sk = { away: [Math.cos(de) * Math.cos(ra), Math.cos(de) * Math.sin(ra), Math.sin(de)], east: [-Math.sin(ra), Math.cos(ra), 0], north: [-Math.sin(de) * Math.cos(ra), -Math.sin(de) * Math.sin(ra), Math.cos(de)] };
+    const W = {}; for (const k in sk) W[k] = galDirToWorld(eqToGal(sk[k])); return ([n, e, z]) => [0, 1, 2].map(k => n * W.north[k] + e * W.east[k] + z * W.away[k]); };
+  const bd = (name, T, M, what, x = {}) => ({ name, kind: 'bd', R: 0.085, T, M: M * MJ, what, ...x });
+  // planets: [letter, period (days), mass (Earths; minimum unless noted), eccentricity, flags: h = habitable zone, d = disputed]
+  const S = [
+    { host: 'Epsilon Indi', ra: 330.840, de: -56.786, M: 0.76,
+      comps: [{ pair: true, name: 'ε Indi Ba and Bb', sep: 1460, sepNote: 'about 1,460 AU from A (projected; drawn in an illustrative direction), taking tens of thousands of years to go round',
+        members: [bd('ε Indi Ba', 1300, 66.9, 'a T1.5 brown dwarf'), bd('ε Indi Bb', 1000, 53.3, 'a T6 brown dwarf')],
+        inner: { P: 11.0197, a: 2.4058, e: 0.5404, i: 77, src: 'Chen et al. 2022 (masses, period, size, shape)' } }],
+      planets: [{ n: 'Ab', P: 25450, mj: 6.5, e: 0.25, i: 102.2, Om: 224, w: -28, tp: 1972.25, yr: 2024, src: 'imaged by JWST (Matthews et al. 2024); orbit Sanghi et al. 2026', what: 'a cold super-Jupiter, about 0 °C' }] },
+    { host: 'Gl 65A', label: 'BL Ceti', ra: 24.756, de: -17.950, M: 0.1225,
+      comps: [{ name: 'UV Ceti', kind: 'star', R: 0.159, T: 2900, M: 0.1195, flare: true, what: 'a red dwarf twin, the original “flare star”',
+        orb: { P: 26.38, a: 5.459, e: 0.6172, i: 128.0, Om: 325.9, w: 103.2, tp: 1972.13, src: 'VLTI GRAVITY (Bourdarot et al. 2024)' } }] },
+    { host: 'Kruger 60', ra: 337.0, de: 57.70, M: 0.27,
+      comps: [{ name: 'Kruger 60 B', kind: 'star', R: 0.24, T: 3180, M: 0.18, flare: true, what: 'a smaller red dwarf (DO Cephei), a flare star',
+        orb: { P: 44.6, a: 9.6, e: 0.41, src: 'its measured orbit (Washington Double Star Catalog)' } }] },
+    { host: 'Ross 614', ra: 97.35, de: -2.814, M: 0.22,
+      comps: [{ name: 'Ross 614 B', kind: 'star', R: 0.15, T: 2900, M: 0.11, what: 'a tiny red dwarf',
+        orb: { P: 16.6, a: 4.5, e: 0.36, src: 'period from its astrometry (Gatewood et al. 2003); size from Kepler’s law; shape approximate' } }] },
+    { host: 'Keid', ra: 63.818, de: -7.653, M: 0.84, nscomp: true,
+      comps: [{ name: '40 Eridani C', kind: 'star', R: 0.31, T: 3100, M: 0.2036, flare: true, parent: 'nscomp', what: 'a red dwarf circling the white dwarf B',
+        orb: { P: 230.3, a: 34.7, e: 0.41, src: 'Mason et al. 2017' } }] },
+    { host: 'Gl 229', label: 'Gliese 229 A', ra: 92.644, de: -21.864, M: 0.58,
+      comps: [{ pair: true, name: 'Gliese 229 Ba and Bb', orb: { P: 349, a: 42.9, e: 0.736, src: 'Thompson et al. 2025' },
+        members: [bd('Gliese 229 Ba', 900, 37.7, 'a T7 brown dwarf — half of the first brown dwarf ever found (1995)'), bd('Gliese 229 Bb', 800, 33.3, 'a T brown dwarf, found in 2024 hiding beside Ba')],
+        inner: { P: 12.1346 / 365.25, a: 0.0424, e: 0.2317, i: 31.4, Om: 213, src: 'Xuan et al. 2024; Thompson et al. 2025' } }] },
+    { host: 'Luhman 16', label: '', ra: 162.315, de: -53.318, M: 0.059, bary: true,
+      comps: [{ pair: true, name: 'Luhman 16 A and B',
+        members: [bd('Luhman 16 A', 1350, 34.2, 'an L7.5 brown dwarf'), bd('Luhman 16 B', 1210, 27.9, 'a T0.5 brown dwarf with patchy, shifting clouds')],
+        inner: { P: 27.54, a: 3.557, e: 0.343, i: 100.26, Om: 139.67, w: 128.1, tp: 2017.78, src: 'Lazorenko & Sahlmann 2018' } }] },
+    { host: "Barnard's Star", ra: 269.452, de: 4.693, M: 0.162, psrc: 'Basant et al. 2025 (MAROON-X and ESPRESSO)',
+      planets: [['d', 2.3402, 0.26, 0], ['b', 3.1542, 0.30, 0], ['c', 4.1244, 0.34, 0], ['e', 6.7392, 0.19, 0]] },
+    { host: 'Lalande 21185', ra: 165.835, de: 35.970, M: 0.39, psrc: 'Stock et al. 2020; Hurt et al. 2022',
+      planets: [['b', 12.946, 2.69, 0.06], ['c', 2946, 13.6, 0.13]] },
+    { host: 'Epsilon Eridani', ra: 53.233, de: -9.458, M: 0.82,
+      planets: [{ n: 'b', P: 2688.6, mj: 0.66, e: 0.055, i: 78.8, yr: 2000, src: 'Llop-Sayson et al. 2021', what: 'a giant planet, inside a dusty debris disc' }] },
+    { host: 'Tau Ceti', ra: 26.017, de: -15.938, M: 0.78, psrc: 'Feng et al. 2017; e and f not recovered by later studies (Figueira et al. 2025)',
+      planets: [['g', 20.0, 1.75, 0.06], ['h', 49.41, 1.83, 0.23], ['e', 162.87, 3.93, 0.18, 'd'], ['f', 636.13, 3.93, 0.16, 'd']] },
+    { host: 'Ross 128', ra: 176.935, de: 0.804, M: 0.168, psrc: 'Bonfils et al. 2018', planets: [['b', 9.8658, 1.40, 0.12]] },
+    { host: "Luyten's Star", ra: 111.852, de: 5.226, M: 0.29, psrc: 'Astudillo-Defru et al. 2017', planets: [['c', 4.7234, 1.18, 0.17], ['b', 18.6498, 2.89, 0.10, 'h']] },
+    { host: 'Gl 54.1', label: 'YZ Ceti', ra: 18.128, de: -16.999, M: 0.13, psrc: 'Stock et al. 2020', planets: [['b', 2.0209, 0.70, 0], ['c', 3.0601, 1.14, 0], ['d', 4.6563, 1.09, 0.07]] },
+    { host: 'GJ 1061', ra: 53.999, de: -44.513, M: 0.113, psrc: 'Dreizler et al. 2020', planets: [['b', 3.204, 1.37, 0.31], ['c', 6.689, 1.74, 0.29, 'h'], ['d', 13.031, 1.64, 0.53, 'h']] },
+    { host: "Teegarden's Star", ra: 43.254, de: 16.881, M: 0.097, psrc: 'Zechmeister et al. 2019; Dreizler et al. 2024', planets: [['b', 4.910, 1.16, 0.03, 'h'], ['c', 11.416, 1.05, 0.04, 'h'], ['d', 26.13, 0.82, 0.07]] },
+    { host: 'Lacaille 9352', ra: 346.467, de: -35.853, M: 0.47, psrc: 'Jeffers et al. 2020', planets: [['b', 9.262, 4.2, 0.03], ['c', 21.79, 7.6, 0.03]] },
+    { host: 'Wolf 1061', ra: 247.575, de: -12.663, M: 0.29, psrc: 'Astudillo-Defru et al. 2017', planets: [['b', 4.887, 1.91, 0.15], ['c', 17.87, 3.41, 0.11, 'h'], ['d', 217.2, 7.70, 0.55]] },
+    { host: 'Groombridge 34', ra: 4.595, de: 44.023, M: 0.38, psrc: 'Howard et al. 2014; Pinamonti et al. 2018', planets: [['b', 11.44, 3.03, 0.09], ['c', 7600, 36, 0.27]] },
+    { host: 'Gl 687', ra: 264.108, de: 68.339, M: 0.41, psrc: 'Burt et al. 2014; Feng et al. 2020', planets: [['b', 38.14, 17.2, 0.04], ['c', 727.5, 16.0, 0.4]] },
+    { host: 'Gl 674', ra: 262.166, de: -46.895, M: 0.35, psrc: 'Bonfils et al. 2007', planets: [['b', 4.6938, 11.09, 0.2]] },
+    { host: 'Gl 876', ra: 343.32, de: -14.264, M: 0.37, i: 59, psrc: 'Rivera et al. 2010; Millholland et al. 2018 (true masses: the orbits’ tilt is measured)',
+      planets: [['d', 1.93778, 6.8, 0.08], ['c', 30.0881, 227, 0.26], ['b', 61.1166, 723, 0.03], ['e', 124.26, 14.6, 0.06]] },
+    { host: 'GJ 1002', ra: 1.68, de: -7.538, M: 0.12, psrc: 'Suárez Mascareño et al. 2023', planets: [['b', 10.3465, 1.08, 0, 'h'], ['c', 20.202, 1.36, 0, 'h']] },
+    { host: 'Gl 832', ra: 323.39, de: -49.009, M: 0.45, psrc: 'Bailey et al. 2009 (a second claimed planet turned out to be the star’s activity)', planets: [['b', 3657, 203, 0.08]] },
+  ];
+  const list = [];
+  for (const s of S) {
+    let o = OBJ.find(q => q.name === s.host && q.type !== 'sun');
+    if (!o) { const fi = fname.indexOf(s.host); if (fi < 0) continue; o = fieldObj(fi); }
+    s.o = o; s.F = frame(s.ra, s.de); s.seed = R(); s.name = s.label !== undefined && s.label ? s.label : s.host; o.nsys = s;
+    const si = 55 + 50 * R(), sO = 360 * R();   // one illustrative plane per system: planets that formed in one disc share it
+    const illus = (x, pl) => { if (x.i == null) x.ii = pl ? si + 3 * (R() - 0.5) : 60 + 40 * R(); if (x.Om == null) x.OOm = pl ? sO + 4 * (R() - 0.5) : 360 * R(); if (x.w == null) x.ww = 360 * R(); if (x.tp == null) x.ph = R(); return x; };
+    s.bodies = []; s.ext = 0;
+    const mk = (b, type, blurb) => { b.ob = { name: b.name, type, sb: b, sys: s, blurb, col: '', d: o.d, l: o.l, b: o.b, con: o.con, x: o.x, y: o.y, z: o.z, pr: 4 }; s.bodies.push(b); return b; };
+    if (s.nscomp && o.ns && o.ns.comp) s.ext = (o.ns.comp.orb ? o.ns.comp.orb.a * (1 + o.ns.comp.orb.e) : o.ns.comp.sep) + 40;
+    for (const c of s.comps || []) {
+      if (c.orb) { illus(c.orb); s.ext = Math.max(s.ext, c.orb.a * (1 + c.orb.e)); } else if (c.sep) s.ext = Math.max(s.ext, c.sep);
+      if (c.sep && !c.orb) { const a = s.seed * 6.2832; c.dir = norm3(s.F([Math.cos(a), Math.sin(a), 0.3 * Math.sin(3 * a)])); }
+      if (c.pair) { illus(c.inner); s.ext = Math.max(s.ext, c.inner.a * 2); const mt = c.members[0].M + c.members[1].M;
+        c.members.forEach((m, k) => { m.q = (k ? c.members[0].M : -c.members[1].M) / mt; m.pairOf = c; mk(m, m.kind === 'bd' ? 'bdwarf' : 'star', `${m.name}: ${m.what}.`); }); }
+      else mk(c, c.kind === 'bd' ? 'bdwarf' : 'star', `${c.name}: ${c.what}.`);
+    }
+    s.planets = (s.planets || []).map(p => Array.isArray(p) ? { n: p[0], P: p[1], m: p[2], e: p[3], hz: (p[4] || '').includes('h'), disp: (p[4] || '').includes('d') } : p);
+    for (const p of s.planets) {
+      p.yrP = p.P / 365.25; p.a = Math.cbrt(s.M * p.yrP * p.yrP); if (s.i && p.i == null) p.i = s.i; illus(p, true); p.name = `${s.name} ${p.n}`; p.R = 0; p.kind = 'planet';
+      p.mass = p.mj ? `${p.mj} × Jupiter` : p.m >= 60 ? `${p.m / 317.8 >= 1 ? (p.m / 317.8).toFixed(1) : (p.m / 317.8).toFixed(2)} × Jupiter` : `${p.m} × Earth`;
+      s.ext = Math.max(s.ext, p.a * (1 + p.e));
+      mk(p, 'exoplanet', p.what ? `${p.name}: ${p.what}.` : `${p.name}: ${p.m >= 60 ? 'a giant planet' : p.m >= 10 ? 'a Neptune-like planet' : p.m >= 2 ? 'a super-Earth' : 'a small, probably rocky planet'}${p.hz ? ' in the star’s habitable zone' : ''}, going round in ${p.P < 100 ? p.P.toFixed(p.P < 10 ? 2 : 1) + ' days' : (p.yrP).toFixed(1) + ' years'}.${p.disp ? ' Disputed: later studies have not recovered it.' : ''}`);
+    }
+    list.push(s);
+  }
+  // a Kepler orbit: the position relative to its centre (world ly) at a given year
+  const kepE = (M, e) => { let E = M + e * Math.sin(M); for (let k = 0; k < 12; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; };
+  function atE(o, E, F) { const e = o.e, r = o.a * (1 - e * Math.cos(E)), nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    const i = (o.i ?? o.ii) * DEG, Om = (o.Om ?? o.OOm) * DEG, w = (o.w ?? o.ww) * DEG; return F(skyOffset(r * AU, w + nu, i, Om)); }
+  function at(o, yr, F) { const P = o.yrP || o.P, f = o.tp != null ? (yr - o.tp) / P : yr / P + o.ph; return atE(o, kepE(2 * Math.PI * (((f % 1) + 1) % 1), o.e), F); }
+  const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  function update(yr) {
+    for (const s of list) {
+      const H = [s.o.x, s.o.y, s.o.z]; s.H = H;
+      const NC = s.nscomp && s.o.ns && s.o.ns.comp ? add(H, NSUN.compAt(s.o.ns, yr)) : H;
+      for (const c of s.comps || []) {
+        const base = c.parent === 'nscomp' ? NC : H;
+        c.pos = c.orb ? add(base, at(c.orb, yr, s.F)) : c.dir ? add(base, c.dir, c.sep * AU) : base; c.base = base;
+        if (c.pair) { const r = at(c.inner, yr, s.F); c.rel = r; for (const m of c.members) m.pos = add(c.pos, r, m.q); }
+      }
+      for (const p of s.planets || []) if (p.ob) { p.pos = add(H, at(p, yr, s.F)); p.base = H; }
+      for (const b of s.bodies) { const q = b.pos; if (q) { b.ob.x = q[0]; b.ob.y = q[1]; b.ob.z = q[2]; } }
+    }
+  }
+  return { list, update, at, atE, AU, IN: 0, active: null, prev: null };
+})();
+// how far you are inside one of these systems (0–1), as for Alpha Centauri
+function nsysIn() {
+  let best = 0, act = null; const span = viewSpan();
+  if (span < 0.5) for (const s of NSYS.list) { if (!s.H || !s.ext) continue; const Rl = s.ext * NSYS.AU, d = Math.hypot(view.x - s.H[0], view.y - s.H[1], view.z - s.H[2]);
+    const v = (1 - sstep(d, 1.6 * Rl, 3.2 * Rl)) * (1 - sstep(Math.log(span), Math.log(2.2 * Rl), Math.log(6 * Rl))); if (v > best) { best = v; act = s; } }
+  NSYS.IN = best; NSYS.active = act; return best;
+}
+// the camera rides along with a picked companion or planet as it moves
+function nsysTrack() {
+  const o = selected; if (!o || !o.sb || !o.sb.pos) { NSYS.prev = null; return; }
+  const p = o.sb.pos;
+  if (NSYS.prev && NSYS.prev.o === o) { const d = [p[0] - NSYS.prev.p[0], p[1] - NSYS.prev.p[1], p[2] - NSYS.prev.p[2]];
+    if (d[0] || d[1] || d[2]) { view.x += d[0]; view.y += d[1]; view.z += d[2];
+      if (anim) { for (const q of [anim.from, anim.to]) { q.x += d[0]; q.y += d[1]; q.z += d[2]; } if (anim.vw) anim.vw.c0 = anim.vw.c0.map((v, k) => v + d[k]); } } }
+  NSYS.prev = { o, p: p.slice() };
+}
+const RGBHEX = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const BD_RGB = T => T > 1700 ? [205, 92, 60] : T > 1150 ? [178, 74, 96] : [140, 62, 104];   // L dwarfs dull red; T dwarfs magenta-purple (methane and sodium)
+function drawNSys() {
+  if (viewSpan() > 0.5) return;
+  const M = Math.min(Wd, Ht), t = performance.now() / 1000, lab = opts.labels, AU = NSYS.AU, yr = CK.year();
+  const P = q => proj(q[0], q[1], q[2]);
+  const curve = (fn, n) => { ctx.beginPath(); let on = false; for (let j = 0; j <= n; j++) { const [x, y] = P(fn(j / n)); if (!isFinite(x) || Math.abs(x - Wd / 2) > 20 * Wd || Math.abs(y - Ht / 2) > 20 * Ht) { on = false; continue; } on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; } };
+  const text = (s, x, y, a, col, it) => { ctx.font = (it ? 'italic ' : '') + '14px "IM Fell English", Georgia, serif'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${col},${a})`; ctx.fillText(s, x, y); };
+  for (const s of NSYS.list) {
+    if (!s.H) continue; let [hx, hy, hz, hf] = P(s.H), hostOn = isFinite(hx);
+    if (!hostOn) { if (Math.hypot(view.x - s.H[0], view.y - s.H[1], view.z - s.H[2]) > 3 * s.ext * AU) continue; hx = hy = -1e6; hz = 0; hf = 1; }   // right down at a companion, the star itself can be behind the camera
+    const Rpx = hostOn ? s.ext * AU * view.s * hf : 1e9; if (Rpx < 6 || (hostOn && (hx < -Rpx - 60 || hx > Wd + Rpx + 60 || hy < -Rpx - 60 || hy > Ht + Rpx + 60))) continue;
+    const A = sstep(Rpx, 6, 30), hrs = s.o.ns ? s.o.ns.rs || 0 : 0;
+    ctx.save();
+    if (hrs > 3) { ctx.beginPath(); ctx.rect(0, 0, Wd, Ht); ctx.moveTo(hx + hrs * 0.99, hy); ctx.arc(hx, hy, hrs * 0.99, 0, 2 * Math.PI, true); ctx.clip('evenodd'); }   // orbits pass behind the star, not over its face
+    const orbit = (o, base, k, col, dash) => {   // k: the body's share of a pair's relative orbit (1 for an orbit round a fixed centre)
+      const [, , , fb] = P(base), px = o.a * Math.abs(k) * AU * view.s * fb; if (!isFinite(px) || px < 5) return 0;
+      const a = sstep(px, 5, 26) * (1 - sstep(px, 4 * M, 12 * M)) * A; if (a <= 0) return 0;
+      ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 1; if (dash) ctx.setLineDash([3, 4]);
+      curve(u => add3(base, NSYS.atE(o, 2 * Math.PI * u, s.F), k), 160); ctx.stroke(); ctx.setLineDash([]); return a;
+    };
+    for (const c of s.comps || []) {
+      if (c.orb) orbit(c.orb, c.base, 1, c.pair ? '200,150,175' : '255,190,150', false);
+      if (c.pair) for (const m of c.members) orbit(c.inner, c.pos, m.q, '217,138,168', false);
+    }
+    for (const p of s.planets || []) orbit(p, p.base, 1, p.hz ? '150,225,180' : p.disp ? '230,205,160' : '255,214,170', p.disp);
+    ctx.restore();
+    // the bodies themselves
+    const host = [hx, hy, hz];
+    for (const b of s.bodies) {
+      if (!b.pos) continue; let [x, y, z, f] = P(b.pos); if (!isFinite(x) || x < -60 || x > Wd + 60 || y < -60 || y > Ht + 60) continue;
+      const sepH = Math.hypot(x - hx, y - hy), par = b.pairOf ? null : P(b.base), sep = par ? Math.hypot(x - par[0], y - par[1]) : sepH;
+      let merged = false;   // a pair too close together to tell apart on screen: one point, named for both
+      if (b.pairOf) { const c = b.pairOf, [nx, ny] = P(c.pos), d2 = Math.hypot(x - nx, y - ny) / Math.abs(b.q || 0.5); if (d2 < 4) { if (b !== c.members[0]) continue; merged = true; x = nx; y = ny; } }
+      if (s.o.type !== 'bdwarf' && sep < 4) continue;
+      if (hrs > 3 && sepH < hrs && z < hz) continue;   // behind the star's disc
+      const ba = (s.o.type === 'bdwarf' ? 1 : sstep(sep, 4, 20)) * A; if (ba <= 0.01) continue;
+      let r = 2.4;
+      if (b.kind === 'planet') {
+        ctx.fillStyle = b.hz ? `rgba(170,220,190,${ba})` : `rgba(226,214,200,${ba})`;
+        if (b.disp) { ctx.strokeStyle = `rgba(230,205,160,${ba})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.stroke(); r = 3; } else { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+        b.ob.col = b.hz ? '#aadcbe' : '#e2d6c8';
+      } else {
+        const rs = b.R * NSUN.RS * view.s * f, rgb = b.kind === 'bd' ? BD_RGB(b.T) : NSUN.trueRGB(b.T); b.ob.col = RGBHEX(rgb); r = Math.max(rs, b.kind === 'bd' ? 1.8 : 2.2);
+        if (rs > 0.7 && b.kind !== 'bd') { let br = ba; if (b.flare) { const kk = (t / 37 + s.seed * 5) % 1; br = ba * (1 + 0.8 * Math.exp(-(((kk - 0.05) / 0.012) ** 2))); } sunDisc(x, y, rs, rgb, Math.min(1, br), t, s.seed + 0.3, null, b.T, b.R); NSUN.anim = true; }
+        else if (rs > 1.2) {   // a brown dwarf: a dim disc with faint cloud bands, glowing a little at the edge
+          const col = rgb.join(','), g = ctx.createRadialGradient(x - rs * 0.25, y - rs * 0.25, rs * 0.1, x, y, rs);
+          g.addColorStop(0, `rgba(${rgb.map(c => Math.min(255, c + 40)).join(',')},${ba})`); g.addColorStop(0.8, `rgba(${col},${ba})`); g.addColorStop(1, `rgba(${rgb.map(c => c * 0.45 | 0).join(',')},${ba})`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rs, 0, 7); ctx.fill();
+          if (rs > 6) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, rs, 0, 7); ctx.clip(); ctx.globalAlpha = 0.12 * ba; ctx.fillStyle = '#000';
+            for (let k = -3; k <= 3; k++) ctx.fillRect(x - rs, y + k * rs * 0.27 - rs * 0.05, rs * 2, rs * (0.06 + 0.04 * ((k * 7 + 3) % 3))); ctx.restore(); }
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * ba; ctx.drawImage(glowSprite(RGBHEX(rgb)), x - rs * 2.2, y - rs * 2.2, rs * 4.4, rs * 4.4); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        } else { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ba * (b.kind === 'bd' ? 0.55 : 1); ctx.drawImage(glowSprite(b.ob.col), x - 9, y - 9, 18, 18); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = `rgba(${rgb.join(',')},${ba})`; ctx.beginPath(); ctx.arc(x, y, b.kind === 'bd' ? 1.6 : 1.9, 0, 7); ctx.fill(); }
+      }
+      screenPts.push({ o: b.ob, X: x, Y: y, dep: 0 });
+      if (b.ob === selected || b.ob === hover) { ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, Math.max(r + 6, b.ob === selected ? 13 : 10), 0, 7); ctx.stroke(); }
+      if (lab && (b.kind === 'planet' ? b.a * AU * view.s * f > 30 : (sep > 26 || s.o.type === 'bdwarf')))
+        text(b.kind === 'planet' ? b.n : merged ? b.pairOf.name : b.name, x + r + 5, y + 5, 0.85 * ba, b.kind === 'planet' ? (b.hz ? '170,225,190' : '238,226,196') : b.kind === 'bd' ? '226,170,196' : '238,226,196', true);
+    }
+    // the star at the centre, when its disc is too small to see (or it's a faint catalogue star the map doesn't name): a glowing point
+    if (hostOn && s.o.type !== 'bdwarf' && A > 0.05) {
+      const est = s.o.ns ? null : s.o.fi !== undefined ? fsunEst(s.o.fi) : null, T = s.o.ns ? s.o.ns.T : est ? est.T : 3500, Rr = s.o.ns ? s.o.ns.R : est ? est.R : 0.3;
+      const rs = Rr * NSUN.RS * view.s * hf, rgb = NSUN.trueRGB(T);
+      if (rs < 1.2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A; ctx.drawImage(glowSprite(RGBHEX(rgb)), hx - 11, hy - 11, 22, 22); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = `rgba(${rgb.join(',')},${A})`; ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, 7); ctx.fill(); }
+      if (lab && !s.o.ns && A > 0.3) text(s.name, hx + Math.max(rs, 3) + 6, hy + 5, 0.9 * A, '238,226,196', false);
+    }
+  }
+}
+const add3 = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+// time runs faster inside a system so its orbits can be watched: the shortest orbit big enough to see goes round in about 18 s
+function nsysClock() {
+  const s = NSYS.active; if (!s || NSYS.IN < 0.5 || ACEN.IN > 0.5) { CK.unboost('nsys'); return null; }
+  const [, , , f] = proj(...s.H), M = Math.min(Wd, Ht); let Pmin = Infinity;
+  const look = (o, k = 1) => { const px = o.a * Math.abs(k) * NSYS.AU * view.s * f; if (px > 40 && px < 3 * M) Pmin = Math.min(Pmin, o.yrP || o.P); };
+  for (const c of s.comps || []) { if (c.orb) look(c.orb); if (c.pair) look(c.inner, 0.5); }
+  for (const p of s.planets || []) look(p);
+  if (!isFinite(Pmin)) { CK.unboost('nsys'); return null; }
+  const r = Math.min(2, Math.max(1 / 8766, Pmin / 18)); CK.boost(r * 365.25 * 864e5 / 1000, 'nsys'); return r;
+}
+NSYS.facts = o => {   // the host's card: what circles it
+  const s = o.nsys, f = [];
+  for (const c of s.comps || []) {
+    if (c.pair) f.push(['Companions', `${c.name}: ${c.members.map(m => m.what).join('; ')} — they circle each other every ${c.inner.P < 1 ? (c.inner.P * 365.25).toFixed(1) + ' days' : c.inner.P.toFixed(1) + ' years'}, ${c.inner.a} AU apart <span class="src">(${c.inner.src})</span>`],
+      c.orb ? ['Their orbit', `round ${s.name}: ~${Math.round(c.orb.a)} AU, every ~${Math.round(c.orb.P)} years <span class="src">(${c.orb.src}; tilt illustrative)</span>`] : c.sep ? ['Distance', c.sepNote] : ['Shared centre', 'they orbit a point between them']);
+    else f.push(['Companion', `${c.name}: ${c.what}, ${c.R} × the Sun's width`], ['Their orbit', `every ${c.orb.P} years, ${c.orb.a} AU across on average <span class="src">(${c.orb.src}${c.orb.Om == null ? '; tilt illustrative' : ''})</span>`]);
+  }
+  if (s.planets && s.planets.length) f.push(['Planets', s.planets.map(p => `<b>${p.n}</b> ${p.P < 100 ? p.P.toFixed(p.P < 10 ? 2 : 1) + ' d' : p.yrP.toFixed(1) + ' yr'}, ${p.mass}${p.mj || p.i != null && s.i ? '' : ' (min.)'}${p.hz ? ', habitable zone' : ''}${p.disp ? ', disputed' : ''}`).join('<br>') +
+    ` <span class="src">(${s.psrc || s.planets[0].src}; places along the orbits and their tilt illustrative unless measured)</span>`]);
+  return f;
+};
+function sbFacts(o) {   // a companion's or planet's card
+  const b = o.sb, s = o.sys, f = [];
+  if (b.kind === 'planet') {
+    f.push(['Orbits', `${s.name}, every ${b.P < 100 ? b.P.toFixed(b.P < 10 ? 3 : 2) + ' days' : b.yrP.toFixed(1) + ' years'}`], ['Distance', `${b.a < 0.1 ? b.a.toFixed(3) : b.a.toFixed(2)} AU from its star${b.e > 0.05 ? ` (orbit eccentricity ${b.e})` : ''}`],
+      ['Mass', `${b.mass}${b.mj || s.i ? '' : ' at least (only the minimum is known)'}`]);
+    if (b.hz) f.push(['Habitable zone', 'in it: liquid water could be possible on its surface']);
+    if (b.disp) f.push(['Status', 'disputed — not recovered by later studies']);
+    f.push(['Found by', `<span class="src">${b.src || s.psrc}</span>`]);
+  } else {
+    f.push(['Type', b.what], ['Width', `${b.R} × the Sun${b.kind === 'bd' ? ' (about Jupiter’s; estimated)' : ''}`], ['Surface', `~${b.T.toLocaleString('en-CA')} K`], ['Mass', b.M < 0.075 ? `${(b.M / 0.000954588).toFixed(1)} × Jupiter` : `${b.M.toFixed(3)} × the Sun`]);
+    if (b.pairOf) { const c = b.pairOf, i = c.inner; f.push(['Orbit', `with ${c.members.find(m => m !== b).name}, every ${i.P < 1 ? (i.P * 365.25).toFixed(1) + ' days' : i.P.toFixed(1) + ' years'}, ${i.a} AU apart <span class="src">(${i.src})</span>`]); }
+    else if (b.orb) f.push(['Orbit', `round ${b.parent === 'nscomp' ? '40 Eridani B' : s.name} every ${b.orb.P} years <span class="src">(${b.orb.src})</span>`]);
+    if (b.flare) f.push(['Flares', 'a flare star: brightens suddenly now and then']);
+  }
+  f.push(['From Sun', fmtLy(o.d)], ['Constellation', o.con]);
   return f;
 }
 // where everything is now (world ly, double precision)
@@ -3927,7 +4219,9 @@ const OBJ_SIZE = { 'Orion Nebula': 24, 'Carina Nebula': 230, 'Eagle Nebula': 70,
   'Pleiades': 43, 'Lagoon Nebula': 110, 'Westerlund 1': 10, 'Rosette Nebula': 130, 'Double Cluster': 140, 'Hercules Cluster (M13)': 145, 'M4': 75,
   'Ring Nebula': 1.3, 'Helix Nebula': 2.9, "Kepler's Supernova": 14, "Tycho's Supernova": 19, 'Vela Supernova Remnant': 130, "Cat's Eye Nebula": 0.3, 'Hyades': 20, "Horsehead Nebula": 3.5, "Trifid Nebula": 40, "North America Nebula": 100, "Dumbbell Nebula": 2.5, "Butterfly Nebula": 2, "Boomerang Nebula": 0.6, "Owl Nebula": 2, "Heart Nebula": 200, "Christmas Tree Cluster": 30, "Tarantula Nebula": 650, "Rho Ophiuchi Cloud": 50, 'Cygnus X-1': 0 };
 function spanFor(o) {
+  if (o.sb) { const b = o.sb; return b.kind === 'planet' ? b.a * NSYS.AU * 2.6 : b.pairOf ? b.pairOf.inner.a * NSYS.AU * 2.6 : Math.max(b.R * NSUN.RS * 14, (b.orb ? b.orb.a : 1) * NSYS.AU * 0.3); }
   if (o.span) return o.span;   // set for Alpha Centauri's stars
+  if (o.nsys) { const sy = o.nsys, pe = Math.max(0, ...sy.planets.map(p => p.a * (1 + p.e))); return Math.max(o.ns ? o.ns.R * NSUN.RS * 7 : 1e-9, 2.6 * (pe || Math.min(sy.ext, 200)) * NSYS.AU); }   // a system: its planets, or its nearer companions
   if (o.ns) return o.ns.comp ? Math.max(o.ns.R * NSUN.RS * 12, 3.2 * (o.ns.comp.orb ? o.ns.comp.orb.a * (1 + o.ns.comp.orb.e) : o.ns.comp.sep) / AU_PER_LY) : o.ns.R * NSUN.RS * 7;   // a near star: its disc (and companion) fills the view
   if (o.psr) return o.psr.torus ? o.psr.torus.r * 3 : o.psr.bin ? o.psr.bin.a * 3 * PSR.KM : 0.5;   // its wind nebula, its orbit, or just its neighbourhood
   if (o.name === 'Alpha Centauri') return 3.3 * ACEN.R;   // the whole triple: A and B with Proxima's orbit
@@ -4013,6 +4307,8 @@ function select(o, fly) {
     facts.push(['Star system', MULT.Sun], ['From Sun', '8.3 light-minutes (to Earth)'], ['From centre', fmtLy(R0) + ' (8.275 kpc)'],
       ['Height', '68 ly (20.8 pc) above the midplane'], ['Orbit speed', '~236 km/s around the galaxy'],
       ['', '<span class="src">Centre distance: S2 orbit, GRAVITY 2021 · height: Bennett &amp; Bovy 2019 · speed: Reid et al. 2019</span>']);
+  } else if (o.sb) {
+    facts.push(...sbFacts(o));
   } else if (o.type === 'field') {
     const i = o.fi, ds = describeStar(i);
     facts.push(['From Sun', fmtLy(o.d)], ['From centre', fmtLy(Math.hypot(o.x, o.y, o.z))]);
@@ -4020,7 +4316,7 @@ function select(o, fly) {
     if (!o.ns && !o.acen) { const e = fsunEst(i), w = e.R >= 10 ? Math.round(e.R) : e.R >= 1 ? e.R.toFixed(1) : e.R.toFixed(2);
       facts.push(['Width', `~${w} × the Sun <span class="src">(estimated from its brightness and spectral type; zoom in to see its face)</span>`], ['Surface', `~${(Math.round(e.T / 100) * 100).toLocaleString('en-CA')} K`]); }
     if (o.acen) facts.push(...acenFacts(o.acen).filter(f => f[0] !== 'Surface'));
-    if (o.ns) facts.push(...nsFacts(o));
+    if (o.ns) facts.push(...nsFacts(o)); if (o.nsys) facts.push(...NSYS.facts(o));
     if (ds.lum) facts.push(['Brightness', ds.lum.replace('about ', '~').replace(' as bright as the Sun', ' the Sun')]);
     facts.push(['Apparent magnitude', fmag[i].toFixed(2)], ['Height', height(o.z)],
       ['Direction', dirName(o.l)], ['Galactic l / b', `${o.l.toFixed(1)}° / ${signed(o.b)}°`],
@@ -4034,7 +4330,7 @@ function select(o, fly) {
     if (o.qso) { const q = o.qso; facts.push(['Black hole', `${q.Mtxt} <span class="src">(${q.Msrc})</span>`]); if (q.L) facts.push(['Shines like', q.L]); facts.push(['Seen as it was', `when the universe was ${(13.8 - q.lt).toFixed(1)} billion years old`]); }
     if (o.acen) facts.push(...acenFacts(o.acen));
     else if (MULT[o.name]) facts.push(['Star system', MULT[o.name]]);
-    if (o.ns) facts.push(...nsFacts(o));
+    if (o.ns) facts.push(...nsFacts(o)); if (o.nsys) facts.push(...NSYS.facts(o));
     facts.push(['From Sun', fmtLy(o.d)]);
     if (o !== GCO) facts.push([o.gal ? 'From our centre' : 'From centre', fmtLy(gc)]);
     if (o.name !== 'Sagittarius A*' && !o.qso && o.d < 1e8) facts.push(['Height', height(o.z)]);
@@ -4244,7 +4540,7 @@ if (EMBED) {
     addEventListener('keydown', e => { if ((e.code === 'Space' || e.key === ' ') && !e.repeat && !typing(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); parent.postMessage({ src: 'uas-mw', playtoggle: 1 }, '*'); } }, true); }
   (window.requestIdleCallback || setTimeout)(() => { try { if (!WEB.pts) webBuild(); if (!LANI.lines) laniBuild(); } catch (e) {} }, { timeout: 6000 });   // the cosmic web and Laniakea's streams: built now (~70 ms), not on the way out to them   // the Milky Way volume's first draw, done now while out of sight (not on the hand-over frame)
 }
-if (/[?&]debug=1/.test(location.search)) window.__mw = { GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
+if (/[?&]debug=1/.test(location.search)) window.__mw = { STARGL, NSYS: typeof NSYS !== "undefined" ? NSYS : null, NEBCOV, nebCovered, get screenPts() { return screenPts; }, GX, gxWarm, NSUN, drawNearSuns, pick, sunDive, get ssReady() { return ssReady; }, PROF, REGIONS, MWQ, PSR, QSO, ACEN, ACEN_A, fieldObj, get selected() { return selected; }, spanFor, GX, gal, view, opts, proj, helioToWorld, draw, SUNW, flyTo, select, OBJ, viewSpan, setupView, gcScale, drawGCNear, drawS2, drawBH, GC, get following() { return following; }, get ssReady() { return ssReady; } };
 
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -4348,7 +4644,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=ef80e7ef" data-place="info" defer></script>
+<script src="../music/music.js?v=725fe0be" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
