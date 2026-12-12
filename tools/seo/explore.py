@@ -109,7 +109,7 @@ def head(title, desc, path, graph, og='universe'):
 <div class="wrap">
 '''
 
-FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span>Soundtrack: <a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL">First Time Again</a> · <a href="https://ko-fi.com/universeatscale">Leave a tip ♥</a> · <a href="https://ko-fi.com/universeatscale/shop">Space wallpapers</a></span><span><a href="/credits/">Credits &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
+FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span>Soundtrack: <a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL">First Time Again</a> · <a href="https://ko-fi.com/universeatscale">Leave a tip ♥</a></span><span><a href="/credits/">Credits &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
 </div>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\\.)universeatscale\\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 ''' + STARS + '''</body>
