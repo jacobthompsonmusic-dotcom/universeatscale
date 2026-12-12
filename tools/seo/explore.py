@@ -109,7 +109,7 @@ def head(title, desc, path, graph, og='universe'):
 <div class="wrap">
 '''
 
-FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span><a href="/credits/">Credits &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
+FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span>Soundtrack: <a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL">First Time Again</a> · <a href="https://ko-fi.com/universeatscale">Leave a tip ♥</a> · <a href="https://ko-fi.com/universeatscale/shop">Wallpapers &amp; prints</a></span><span><a href="/credits/">Credits &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
 </div>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\\.)universeatscale\\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 ''' + STARS + '''</body>
@@ -137,7 +137,7 @@ def page(p):
             {'@type': 'ListItem', 'position': 3, 'name': p['name'], 'item': url}]},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in p['faq']]}]
     sc = scale_lines(p)
-    h = head(p['title'], p['desc'], path, graph)
+    h = head(p['title'], p['desc'], path, graph, og='explore/' + p['slug'] if os.path.exists(f"og/explore/{p['slug']}.jpg") else 'universe')
     h += f'''  <a class="back" href="/explore/">← Explore</a>
   <h1>{E(p['name'])}</h1>
   <p class="lede">{E(p['desc'])}</p>

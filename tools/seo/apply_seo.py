@@ -146,7 +146,7 @@ def block(f, p):
         f'<meta property="og:image" content="{img}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        f'<meta property="og:image:alt" content="{esc(p.get("crumb", "Universe at Scale"))}, from Universe at Scale">',
+        f'<meta property="og:image:alt" content="{esc(p["crumb"]) + ", from Universe at Scale" if p.get("crumb") else "The Milky Way and the Solar System in Universe at Scale, a true-scale 3D map of the universe"}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{t}">',
         f'<meta name="twitter:description" content="{d}">',
