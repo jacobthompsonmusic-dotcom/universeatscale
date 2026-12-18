@@ -400,13 +400,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=4d8407c4"></script>
-<script src="../shared/frame.js?v=4d8407c4"></script>
-<script src="../shared/clock.js?v=4d8407c4"></script>
-<script src="../shared/fold.js?v=4d8407c4"></script>
-<script src="baked/manifest.js?v=4d8407c4"></script>
-<script src="../shared/perf.js?v=4d8407c4"></script>
-<script src="../shared/galaxy-volume.js?v=4d8407c4"></script>
+<script src="../shared/commons.js?v=a6156706"></script>
+<script src="../shared/frame.js?v=a6156706"></script>
+<script src="../shared/clock.js?v=a6156706"></script>
+<script src="../shared/fold.js?v=a6156706"></script>
+<script src="baked/manifest.js?v=a6156706"></script>
+<script src="../shared/perf.js?v=a6156706"></script>
+<script src="../shared/galaxy-volume.js?v=a6156706"></script>
 <script>
 (() => {
 'use strict';
@@ -1097,6 +1097,10 @@ const scene = new THREE.Scene(), skyScene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.0005, 2e8), skyCam = new THREE.PerspectiveCamera(40, 1, 0.01, 3e6);
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.zoomSpeed = 1.2;
+// no zooming until everything is up: a scroll while the maps are still building jumps and lags. The joined page says when ('zoomok', once the
+// galaxy map has loaded and drawn); on its own the page allows it a moment after the first frame.
+const ZOOM0 = controls.enableZoom; controls.enableZoom = false; let ZOOM_OK = false;
+function zoomOn() { if (ZOOM_OK) return; ZOOM_OK = true; controls.enableZoom = ZOOM0; }
 controls.minDistance = 0.0002; let MAXD = SPAN_MAX * LY / (2 * TAN20); controls.maxDistance = MAXD;   // out to where the galaxy map takes over
 // everything lives in `space`, shifted so the thing you're looking at sits at the origin — that keeps tiny moons crisp 4.5 billion km from the Sun
 const space = new THREE.Group(); scene.add(space);
@@ -3292,6 +3296,7 @@ let lastWheel = 0, gestureHover = null;
 addEventListener('wheel', e => {
   if (e.target !== canvas && !labelBox.contains(e.target)) return;
   e.preventDefault(); e.stopPropagation();
+  if (!ZOOM_OK) return;
   const k = e.ctrlKey ? 0.012 : 0.0011, f = Math.exp(THREE.MathUtils.clamp(e.deltaY, -200, 200) * k);
   if (SKY.on) { skyZoom(f); return; }
   const now = performance.now();
@@ -4355,6 +4360,7 @@ if (EMBED) addEventListener('message', e => {
   }
   if (m.cmd === 'results') { if (m.id !== searchId || !sIn.value.trim()) return; extHits = m.results.map(r => ({ ...r, ext: true })); hits = [...localHits.slice(0, Math.max(4, 10 - extHits.length)), ...extHits]; renderHits(); return; }
   // phones on the joined page: give the graphics memory back while the galaxy map is showing, and take it again as you come back in
+  if (m.cmd === 'zoomok') { zoomOn(); return; }
   if (m.cmd === 'free') { if (paused && !FREED) { FREED = true; window.__uasFreeing = true; try { renderer.forceContextLoss(); } catch (e) {} setTimeout(() => { window.__uasFreeing = false; }, 500); } return; }
   if (m.cmd === 'prewarm' || m.cmd === 'enter' || m.cmd === 'resume' || m.cmd === 'fly' || m.cmd === 'pick') { if (FREED) { FREED = false; try { renderer.forceContextRestore(); } catch (e) {} } if (m.cmd === 'prewarm') return; }
   if (m.cmd === 'pick') { const o = [...LIST, ...PROBES].find(x => x.name === m.name); if (o) { wake(); flyTo(o); select(o); } return; }
@@ -4483,6 +4489,7 @@ function init() {
   requestAnimationFrame(frame);
   setTimeout(earthHiRes, 400);
   if (/[?&]debug=1/.test(location.search)) window.__ss = { SPROF, renderer, IDLE, RELIEF, reliefLoad, photoQ, MOONPHOTO, skyLaunch, skyOn: typeof skyOn === "function" ? skyOn : null, SKY, ECL, SSQ, MWV, moonGeo, moonAt, helioDwarf, MOONS, PLANETS, gmst, skyLon, SKY_LAT, T_of, helio, CK: UAS_CLOCK, camera, controls, deep, flyTo, goFar, enterFrom, byKey, preset, STARPOS, ZODIAC, scene, SUN, EARTH, relOf, galToScene, MW_AZ, Q_GAL, MW_Y, MW_Z, LY, AUS, screenOfGal(x, y, z) { const c = camera.clone(), fk = Math.tan(deep.fov * DEG / 2) / TAN20; if (deep.p > 0) c.position.sub(controls.target).multiplyScalar(1 / fk).add(controls.target); c.fov = deep.fov; c.far = 1e15; c.updateProjectionMatrix(); c.updateMatrixWorld(); const v = galToScene(x, y, z).multiplyScalar(LY).applyQuaternion(scene.quaternion).add(relOf(SUN)).project(c); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, get focus() { return focus; }, get simMs() { return simMs; } };
+  if (!EMBED) setTimeout(zoomOn, 1200);
   if (EMBED) { parent.postMessage({ src: 'uas-ss', ready: true }, '*'); document.querySelectorAll('a.homelink').forEach(a => a.target = '_top'); document.querySelector('a.homelink').addEventListener('click', e => { try { if (top.UAS_WELCOME) { e.preventDefault(); top.UAS_WELCOME(); } } catch (_) {} });   /* on the home page: just bring the welcome sign back */ document.body.classList.add('embed'); }
   // lift the black loading screen once the opening view has actually been drawn, Milky Way included (or after 2.5 s at most)
   const t0 = performance.now(), lift = () => { if (!LITE && !MWV.ready && performance.now() - t0 < 2500) return setTimeout(lift, 100);
@@ -4492,7 +4499,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=4d8407c4" data-place="info" defer></script>
+<script src="../music/music.js?v=a6156706" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
