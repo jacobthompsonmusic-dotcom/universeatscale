@@ -400,13 +400,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=a6156706"></script>
-<script src="../shared/frame.js?v=a6156706"></script>
-<script src="../shared/clock.js?v=a6156706"></script>
-<script src="../shared/fold.js?v=a6156706"></script>
-<script src="baked/manifest.js?v=a6156706"></script>
-<script src="../shared/perf.js?v=a6156706"></script>
-<script src="../shared/galaxy-volume.js?v=a6156706"></script>
+<script src="../shared/commons.js?v=65ba0ba6"></script>
+<script src="../shared/frame.js?v=65ba0ba6"></script>
+<script src="../shared/clock.js?v=65ba0ba6"></script>
+<script src="../shared/fold.js?v=65ba0ba6"></script>
+<script src="baked/manifest.js?v=65ba0ba6"></script>
+<script src="../shared/perf.js?v=65ba0ba6"></script>
+<script src="../shared/galaxy-volume.js?v=65ba0ba6"></script>
 <script>
 (() => {
 'use strict';
@@ -1099,8 +1099,8 @@ const controls = new THREE.OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.zoomSpeed = 1.2;
 // no zooming until everything is up: a scroll while the maps are still building jumps and lags. The joined page says when ('zoomok', once the
 // galaxy map has loaded and drawn); on its own the page allows it a moment after the first frame.
-const ZOOM0 = controls.enableZoom; controls.enableZoom = false; let ZOOM_OK = false;
-function zoomOn() { if (ZOOM_OK) return; ZOOM_OK = true; controls.enableZoom = ZOOM0; }
+const ZOOM0 = [controls.enableZoom, controls.enableRotate, controls.enablePan]; controls.enableZoom = controls.enableRotate = controls.enablePan = false; let ZOOM_OK = false;   // dragging waits too
+function zoomOn() { if (ZOOM_OK) return; ZOOM_OK = true; [controls.enableZoom, controls.enableRotate, controls.enablePan] = ZOOM0; }
 controls.minDistance = 0.0002; let MAXD = SPAN_MAX * LY / (2 * TAN20); controls.maxDistance = MAXD;   // out to where the galaxy map takes over
 // everything lives in `space`, shifted so the thing you're looking at sits at the origin — that keeps tiny moons crisp 4.5 billion km from the Sun
 const space = new THREE.Group(); scene.add(space);
@@ -4499,7 +4499,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a6156706" data-place="info" defer></script>
+<script src="../music/music.js?v=65ba0ba6" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
