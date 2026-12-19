@@ -27,7 +27,7 @@
 <meta property="og:image" content="https://universeatscale.com/og/home.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Universe at Scale, from Universe at Scale">
+<meta property="og:image:alt" content="The Milky Way and the Solar System in Universe at Scale, a true-scale 3D map of the universe">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Universe at Scale: Zoom from Earth to the Edge of the Universe in 3D">
 <meta name="twitter:description" content="A free, true-scale 3D map of space. See where every planet is right now, fly through 9,407 real Milky Way stars, and zoom from Earth to the edge of the observable universe.">
@@ -162,7 +162,7 @@
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=b3426ae6" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=477927c0" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -200,7 +200,7 @@
       <h2 id="credits-h">Credits</h2>
       <dl class="credits">
         <dt>Created by</dt><dd>Jacob Thompson <span>· design, code and music</span></dd>
-        <dt>Soundtrack</dt><dd><i>First Time Again</i> <span>by Jacob Thompson</span></dd>
+        <dt>Soundtrack</dt><dd><a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL"><i>First Time Again</i></a> <span>by Jacob Thompson · on Spotify</span></dd>
         <dt>Planets &amp; moons</dt><dd>NASA JPL <span>(orbital elements, Horizons, Small-Body Database)</span>, VSOP87 <span>(Bretagnon &amp; Francou)</span>, IAU rotation models</dd>
         <dt>The Moon &amp; eclipses</dt><dd>Jean Meeus, <i>Astronomical Algorithms</i> <span>· the astronomia library</span></dd>
         <dt>Stars</dt><dd>ESA Gaia DR3 &amp; Hipparcos <span>via the AT-HYG catalogue by David Nash</span></dd>
@@ -234,7 +234,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
-<script src="shared/tutorial.js?v=b3426ae6" defer></script>
+<script src="shared/tutorial.js?v=477927c0" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
@@ -293,8 +293,13 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   let ready = false, inside = false;
   addEventListener('message', e => {
     if (e.source !== uni.contentWindow || !e.data || e.data.src !== 'uas-uni' || !e.data.ready || ready) return;
-    ready = true; preload();
+    ready = true;
   });
+  // the maps are up and can be zoomed (universe/ sends 'live'): only now fetch the rest of the pictures, and let Enter through
+  let live = false, waiting = false; const enterBtn = document.getElementById('enter');
+  function goLive() { if (live) return; live = true; preload(); if (waiting) go(); }
+  addEventListener('message', e => { if (e.source === uni.contentWindow && e.data && e.data.src === 'uas-uni' && e.data.live) goLive(); });
+  setTimeout(goLive, 30000);   // never keep anyone out for good
   // desktop: while the sign is up, fetch every photograph and texture in the maps (planets, moons, nebulae, galaxies, the Milky Way),
   // so nothing pops in later. The button works at any moment; the line under it shows how far it's got.
   function preload() {
@@ -345,11 +350,14 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     if (!inside) return; inside = false;
     uni.inert = true; wel.hidden = false; bg.hidden = false; wel.scrollTop = 0; intro(true);
   }
-  addEventListener('keydown', e => { if (!inside && e.key === 'Enter' && document.activeElement === document.body) enter(true); });
-  document.getElementById('enter').onclick = () => {
-    try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the click itself starts the soundtrack (browsers need a click for sound)
+  function go() {
+    waiting = false; enterBtn.textContent = 'Enter the universe'; enterBtn.style.opacity = '';
+    try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the soundtrack starts with the way in (browsers need a click for sound)
     enter(true);
-  };
+  }
+  function tryEnter() { if (live) return go(); waiting = true; enterBtn.textContent = 'Getting ready…'; enterBtn.style.opacity = '0.75'; }   // still loading: hold the sign up until the maps can move
+  addEventListener('keydown', e => { if (!inside && e.key === 'Enter' && document.activeElement === document.body) tryEnter(); });
+  enterBtn.onclick = tryEnter;
   addEventListener('keydown', e => {   // once you're in, the space bar starts and stops the clock
     const t = e.target; if (!(e.code === 'Space' || e.key === ' ') || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !wel.hidden) return;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName))) return;
@@ -362,4 +370,4 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2026-12-07T15:29:34Z from f334032 -->
+<!-- preview built 2026-12-19T19:22:00Z from 265930f -->

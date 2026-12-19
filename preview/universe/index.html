@@ -211,6 +211,7 @@ const st = { driver: STOPS[start].map, ssReady: false, mwReady: false, pending: 
 if (/[?&]debug=1/.test(location.search)) window.__uni = st;
 const post = (el, m) => { try { el.contentWindow.postMessage(m, '*'); } catch (e) {} };
 const toSS = m => post(ssEl, { to: 'uas-ss', ...m }), toMW = m => post(mwEl, { to: 'uas-mw', ...m });
+function zoomOK() { if (st.zoomOk) return; st.zoomOk = true; toSS({ cmd: 'zoomok' }); if (parent !== window) post({ contentWindow: parent }, { src: 'uas-uni', live: true }); }   /* the home page's Enter waits for this */   // lets the Solar System's scroll/pinch zoom start
 
 function show() {   // which map is on top and takes the mouse
   const ss = st.driver === 'ss';
@@ -276,7 +277,7 @@ addEventListener('message', e => {
       else if (!m.sky && SKYV.on) { SKYV.on = false; document.body.classList.remove('skyv'); if (window.LADF && !SKYV.lad) LADF.set(false); if (!SKYV.tools) toolsFold(false); }
       return; }
     if (m.ready) {
-      st.ssReady = true; toMW({ cmd: 'ssready' }); if (document.body.classList.contains('walk')) toSS({ cmd: 'walk', on: true }); if (parent !== window) post({ contentWindow: parent }, { src: 'uas-uni', ready: true });   /* tells the welcome sign on the home page */ setTimeout(loadMW, LAZY_MW ? 2500 : 600);   // phones too, but a little later: building it mid-zoom (they share one thread) was the big stutter on the way out   // the two maps share one thread: let the first picture appear before the galaxy map starts up
+      st.ssReady = true; toMW({ cmd: 'ssready' }); setTimeout(zoomOK, LAZY_MW ? 1500 : 15000);   /* scroll-zoom stays off until the maps are up (desktop: see the galaxy map's ready below; 15 s at the latest) */ if (document.body.classList.contains('walk')) toSS({ cmd: 'walk', on: true }); if (parent !== window) post({ contentWindow: parent }, { src: 'uas-uni', ready: true });   /* tells the welcome sign on the home page */ setTimeout(loadMW, LAZY_MW ? 2500 : 600);   // phones too, but a little later: building it mid-zoom (they share one thread) was the big stutter on the way out   // the two maps share one thread: let the first picture appear before the galaxy map starts up
       if (st.driver === 'ss') { if (!st.started) { st.started = true; if (start !== 'solar-system') toSS(STOPS[start].cmd); } }
       else if (st.pending && st.pending.map === 'ss') toMW({ cmd: 'dive' });
       else toSS({ cmd: 'pause' });
@@ -292,7 +293,7 @@ addEventListener('message', e => {
     mark(m.span);
     if (m.q >= 0.999) toMap();
   } else if (m.src === 'uas-mw' && e.source === mwEl.contentWindow) {
-    if (m.ready) { st.mwReady = true; if (st.ssReady) toMW({ cmd: 'ssready' });
+    if (m.ready) { st.mwReady = true; if (st.ssReady) toMW({ cmd: 'ssready' }); if (!LAZY_MW) setTimeout(zoomOK, 3200);   /* after its warm-up draw (2.5 s) */
       setTimeout(() => toMW({ cmd: 'prefetch', names: TOUR_SIGHTS }), 8000);
       // draw the galaxy map once, out of sight, at the view the Solar System hands over to: its first draw there cost ~200 ms
       if (!LAZY_MW) setTimeout(() => { const L = st.lastSS; if (st.driver === 'ss' && !(L && L.q > 0)) toMW({ cmd: 'warm', yaw: L && L.yaw, tilt: L && L.tilt }); }, 2500); if (document.body.classList.contains('walk')) toMW({ cmd: 'walk', on: true });
@@ -525,7 +526,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'b3426ae6';
+const UAS_V = '477927c0';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -539,9 +540,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=b3426ae6"></script>
+<script src="../shared/fold.js?v=477927c0"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=b3426ae6" data-place="ladder" defer></script>
+<script src="../music/music.js?v=477927c0" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

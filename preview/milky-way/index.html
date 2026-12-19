@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=b3426ae6"></script>
-<script src="../shared/frame.js?v=b3426ae6"></script>
-<script src="../shared/clock.js?v=b3426ae6"></script>
-<script src="../shared/fold.js?v=b3426ae6"></script>
-<script src="../shared/perf.js?v=b3426ae6"></script>
-<script src="../shared/galaxy-volume.js?v=b3426ae6"></script>
+<script src="../shared/commons.js?v=477927c0"></script>
+<script src="../shared/frame.js?v=477927c0"></script>
+<script src="../shared/clock.js?v=477927c0"></script>
+<script src="../shared/fold.js?v=477927c0"></script>
+<script src="../shared/perf.js?v=477927c0"></script>
+<script src="../shared/galaxy-volume.js?v=477927c0"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -651,7 +651,7 @@ const GALAXIES = [
   ['Norma Cluster (Great Attractor)', 'gcluster', 220000000, 325.3, -7.3, 10000000, 'cl', 0, 0.9, 1, 'Norma', 'At the heart of the Great Attractor — the gravitational centre of our supercluster, hidden behind the Milky Way\'s disc. We are moving toward it at about 600 km/s.'],
   ['Perseus Cluster', 'gcluster', 240000000, 150.6, -13.3, 12000000, 'cl', 0, 0.85, 2, 'Perseus', 'The brightest cluster in X-rays. The black hole at its centre makes pressure waves in the hot gas — a B-flat about 57 octaves below middle C.'],
   ['Coma Cluster', 'gcluster', 321000000, 58.1, 88.0, 20000000, 'cl', 0, 0.9, 1, 'Coma Berenices', 'Over a thousand galaxies. In 1933 Fritz Zwicky noticed they move too fast to be held together by visible matter — the first evidence for dark matter.'],
-  ['Shapley Supercluster', 'gcluster', 650000000, 311.8, 30.7, 300000000, 'cl', 0, 0.75, 1, 'Centaurus', 'The biggest pile-up of galaxies in our part of the universe. Its gravity pulls on our supercluster too.'],
+  ['Shapley Supercluster', 'gcluster', 650000000, 311.8, 30.7, 300000000, 'scl', 0, 0.75, 1, 'Centaurus', 'The biggest pile-up of galaxies in our part of the universe. Its gravity pulls on our supercluster too.'],
   // the edge of what we can see: the most distant galaxies and star measured, and famous far-away clusters (comoving distance, Planck 2018)
   ['MoM-z14', 'galaxy', 3.3857e10, 236.728, 42.140, 241, 'blob', 0, 0.9, 1, 'Sextans', 'The most distant object ever measured: a galaxy seen as it was just 280 million years after the Big Bang, confirmed by the Webb telescope in 2025. Its light has travelled for 13.5 billion years, and the galaxy is now about 34 billion light-years away. It is tiny — a few hundred light-years across — yet surprisingly bright, and already rich in nitrogen.'],
   ['JADES-GS-z14-0', 'galaxy', 3.3745e10, 223.646, -54.474, 1600, 'blob', 0, 0.9, 2, 'Fornax', 'The record holder before MoM-z14, found by Webb in 2024 and seen 290 million years after the Big Bang. ALMA then found oxygen in it — so a whole earlier generation of stars had already lived and died there.'],
@@ -1057,18 +1057,64 @@ const SPR = {};
   gr.addColorStop(0, 'rgba(255,230,200,0.55)'); gr.addColorStop(0.35, 'rgba(240,215,190,0.18)'); gr.addColorStop(1, 'rgba(220,200,180,0)');
   g.fillStyle = gr; g.fillRect(0, 0, N, N);
   SPR.ell = c;
-  c = mk(); g = c.getContext('2d');
-  gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
-  gr.addColorStop(0, 'rgba(200,180,255,0.22)'); gr.addColorStop(1, 'rgba(160,140,230,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, N, N);
-  for (let i = 0; i < 260; i++) {
-    const rr = Math.abs(ga()) * N * 0.17, a = r() * 2 * Math.PI, x = N / 2 + Math.cos(a) * rr, y = N / 2 + Math.sin(a) * rr;
-    const sz = 1 + r() * r() * 6;
-    const gg = g.createRadialGradient(x, y, 0, x, y, sz);
-    gg.addColorStop(0, r() < 0.6 ? 'rgba(255,235,205,0.9)' : 'rgba(205,215,255,0.9)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gg; g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
+  // Galaxy clusters as a deep telescope image shows them (Hubble's Abell 1689, the SDSS Coma field): mostly smooth, cream-yellow
+  // ellipticals and lens-shaped S0s, crowded toward the centre (a King-like profile) round one giant cD galaxy with a huge faint
+  // halo; a few blue spirals, mostly on the outskirts; a very faint warm intracluster glow; tiny reddened galaxies far behind.
+  // Its own random stream, so the void sprite below keeps its layout. Illustrative: the look, not the catalogued members.
+  { const NC = 1024, h = NC / 2, rc = mulberry32(4471);
+    const gc = () => { let u = 0, v = 0; while (!u) u = rc(); while (!v) v = rc(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const gal = (g, x, y, sz, kind) => {   // 0 elliptical, 1 S0, 2 spiral, 3 faint background galaxy
+      const ang = rc() * Math.PI, flat = kind === 0 ? 0.6 + rc() * 0.4 : kind === 1 ? 0.3 + rc() * 0.4 : rc() < 0.3 ? 0.2 + rc() * 0.15 : 0.45 + rc() * 0.5;
+      const col = kind === 2 ? [190, 210, 255] : kind === 3 ? [255, 160, 115] : [255, 222 + rc() * 14 | 0, 170 + rc() * 25 | 0];
+      const a0 = kind === 3 ? 0.3 + rc() * 0.2 : 0.7 + rc() * 0.3;
+      g.save(); g.translate(x, y); g.rotate(ang); g.scale(1, flat);
+      const q = g.createRadialGradient(0, 0, 0, 0, 0, sz);
+      if (kind === 2) { q.addColorStop(0, `rgba(255,245,225,${a0})`); q.addColorStop(0.12, `rgba(${col},${a0 * 0.5})`); q.addColorStop(0.6, `rgba(${col},${a0 * 0.15})`); }
+      else { q.addColorStop(0, `rgba(255,248,232,${a0})`); q.addColorStop(0.08, `rgba(${col},${a0 * 0.7})`); q.addColorStop(0.3, `rgba(${col},${a0 * 0.2})`); q.addColorStop(0.65, `rgba(${col},${a0 * 0.05})`); }
+      q.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = q; g.beginPath(); g.arc(0, 0, sz, 0, 7); g.fill();
+      if (kind === 2 && sz > 6 && flat > 0.4) {   // two faint arms, with a pink star-forming knot or two
+        g.strokeStyle = `rgba(${col},${a0 * 0.22})`; g.lineWidth = sz * 0.1;
+        for (const s0 of [0, Math.PI]) { g.beginPath(); for (let t = 0; t <= 1; t += 0.1) { const th = s0 + t * 3.4, rr = sz * (0.12 + 0.7 * t); g.lineTo(rr * Math.cos(th), rr * Math.sin(th)); } g.stroke(); }
+        g.fillStyle = `rgba(255,150,190,${a0 * 0.5})`; for (let k = 0; k < 3; k++) { const th = rc() * 7, rr = sz * (0.3 + 0.4 * rc()); g.fillRect(rr * Math.cos(th), rr * Math.sin(th), 1.2, 1.2); }
+      }
+      g.restore();
+    };
+    const king = () => { const u = rc(); return Math.sqrt(u / (1 - u * 0.985)) * 0.11; };   // projected radius, a cored, long-tailed profile (fraction of the sprite)
+    // one cluster drawn into g at (cx, cy), radius R px; n members; cD: whether a giant central galaxy rules it
+    const cluster = (g, cx, cy, R, n, cD) => {
+      let q = g.createRadialGradient(cx, cy, 0, cx, cy, R);   // intracluster light: very faint, warm
+      q.addColorStop(0, 'rgba(255,225,185,0.10)'); q.addColorStop(0.25, 'rgba(240,210,180,0.035)'); q.addColorStop(1, 'rgba(220,200,180,0)');
+      g.fillStyle = q; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+      if (cD) { gal(g, cx, cy, R * 0.16, 0); gal(g, cx, cy, R * 0.05, 0); }
+      for (let i = 0; i < n; i++) {
+        const rr = Math.min(king() / 0.5, 1) * R, a = rc() * 2 * Math.PI, out = rr / R;
+        const kind = rc() < 0.12 + 0.55 * out * out ? 2 : rc() < 0.6 ? 0 : 1;   // spirals avoid the dense core (morphology–density relation)
+        const sz = (kind === 2 ? 3 : 2.2) + R * 0.05 * Math.pow(rc(), 5) * (1.4 - out);
+        gal(g, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, sz, kind);
+      }
+    };
+    const field = (g, n) => { for (let i = 0; i < n; i++) { const a = rc() * 2 * Math.PI, rr = h * Math.sqrt(rc()) * 0.95; gal(g, h + Math.cos(a) * rr, h + Math.sin(a) * rr, 1.2 + 2 * rc(), 3); } };
+    const cv = () => { const c = document.createElement('canvas'); c.width = c.height = NC; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter'; return [c, g]; };
+    let [c1, g1] = cv();
+    field(g1, 260); cluster(g1, h, h, h * 0.92, 420, true);
+    SPR.cl = c1;
+    // A supercluster (Shapley): a chain of rich clusters along a ridge (A3556, A3558, A3562 at its core), more clusters and groups
+    // round it, joined by faint filaments of galaxies. The layout is illustrative, the scale of the knots roughly right.
+    let [c2, g2] = cv();
+    field(g2, 500);
+    const knots = [[0, 0, 0.17, 260, 1], [-0.2, 0.03, 0.1, 120, 1], [0.21, -0.04, 0.11, 140, 1], [-0.38, 0.06, 0.07, 70, 0], [0.37, -0.1, 0.07, 70, 1],
+      [-0.1, -0.44, 0.1, 120, 1], [0.05, -0.33, 0.06, 50, 0], [0.18, 0.45, 0.09, 100, 1], [-0.45, -0.25, 0.05, 40, 0], [0.5, 0.2, 0.05, 40, 0], [-0.3, 0.42, 0.05, 40, 0]];
+    for (let i = 0; i < knots.length; i++) for (let j = i + 1; j < knots.length; j++) {   // filaments between neighbouring knots
+      const [x1, y1] = knots[i], [x2, y2] = knots[j], L = Math.hypot(x2 - x1, y2 - y1); if (L > 0.34) continue;
+      for (let k = 0; k < 90 * L / 0.34; k++) { const t = rc(), sx = 0.018 * gc(), sy = 0.018 * gc();
+        gal(g2, h + h * (x1 + (x2 - x1) * t + sx), h + h * (y1 + (y2 - y1) * t + sy), 1.6 + 2.5 * Math.pow(rc(), 3), rc() < 0.45 ? 2 : 0); }
+    }
+    let q2 = g2.createRadialGradient(h, h, 0, h, h, h * 0.7);   // the whole complex glows faintly where its galaxies crowd
+    q2.addColorStop(0, 'rgba(255,225,190,0.06)'); q2.addColorStop(1, 'rgba(255,225,190,0)'); g2.fillStyle = q2; g2.fillRect(0, 0, NC, NC);
+    for (const [x, y, R, n, cD] of knots) { cluster(g2, h + h * x, h + h * y, h * R * 1.5, n * 1.6 | 0, !!cD); if (cD) cluster(g2, h + h * x, h + h * y, h * R * 0.6, 0, true); }
+    SPR.scl = c2;
   }
-  SPR.cl = c;
   // a void: an emptier, darker interior, its walls a patchwork of galaxies like a Hubble or Webb deep field: little glowing
   // ellipticals (warm cream), spirals (blue-white with bright cores, some edge-on streaks) and faint, far reddened ones, gathered into
   // groups along the walls. Illustrative: these are not the void's catalogued galaxies, just their look and where they lie.
@@ -1560,10 +1606,14 @@ function drawGalaxy3D() {
     gl.uniform3f(U.uRight, CY, -SY, 0); gl.uniform3f(U.uUp, -SY * CT, -CY * CT, ST); gl.uniform3f(U.uFwd, -F[0], -F[1], -F[2]);
     // inside the bulge the light piles up and would clip to a flat white disc: lower the exposure there so its shape still shows
     const dGx = Math.hypot(view.x - GCO.x, view.y - GCO.y, view.z - GCO.z), expo = 1.2 * (0.28 + 0.72 * sstep(Math.log(Math.max(dGx, Ht / view.s * 0.5, 1)), Math.log(3000), Math.log(60000)));
-    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo); gl.uniform1f(U.uAlpha, 1);
+    // deep space: a few hundred to a few thousand ly out from the Sun you are still inside the disc, where a spacecraft would see black
+    // sky, sharp stars and only a faint band broken by dark dust. Dim the glow and deepen the black point there; the full glowing arms
+    // return as you pull out past ~3,000 ly. Untouched below ~40 ly, so the hand-over to the Solar System view still matches.
+    const Lsp = Math.log(Math.max(Ht / view.s, 1)), deep = sstep(Lsp, Math.log(40), Math.log(250)) * (1 - sstep(Lsp, Math.log(3000), Math.log(20000)));
+    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo * (1 - 0.65 * deep)); gl.uniform1f(U.uAlpha, 1);
     // from inside the disc the sky between the band is near-black: a deep black point, easing back to the softer curve as you
     // pull out to see the whole galaxy (it matches the Solar System view's curve at the hand-over)
-    gl.uniform1f(U.uGam, 1.2 + 0.6 * (1 - sstep(Math.log(Math.max(Ht / view.s, 1)), Math.log(3000), Math.log(40000))));
+    gl.uniform1f(U.uGam, 1.2 + 0.6 * (1 - sstep(Math.log(Math.max(Ht / view.s, 1)), Math.log(3000), Math.log(40000))) + 0.6 * deep);
     // the rays start on a plane just in front of the galaxy (its bounding sphere is ~63,000 ly), computed here in double precision
     const fw = [-F[0], -F[1], -F[2]], GB = 70000;
     if (PD === Infinity) { const k = view.x * fw[0] + view.y * fw[1] + view.z * fw[2] + GB;
@@ -2140,7 +2190,7 @@ function starSprite(key) {
   const S = Math.ceil(36 * dpr), c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), [r, gg, b] = key.split(',').map(Number), mix = (t, a) => `rgba(${r + (255 - r) * t | 0},${gg + (255 - gg) * t | 0},${b + (255 - b) * t | 0},${a})`;
   const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  gr.addColorStop(0, mix(0.75, 1)); gr.addColorStop(0.06, mix(0.35, 1)); gr.addColorStop(0.14, mix(0.05, 0.42)); gr.addColorStop(0.34, mix(0, 0.13)); gr.addColorStop(0.62, mix(0, 0.04)); gr.addColorStop(1, mix(0, 0));   // a pinpoint core in a soft coloured glow
+  gr.addColorStop(0, mix(0.75, 1)); gr.addColorStop(0.06, mix(0.35, 1)); gr.addColorStop(0.14, mix(0.05, 0.3)); gr.addColorStop(0.34, mix(0, 0.08)); gr.addColorStop(0.62, mix(0, 0.02)); gr.addColorStop(1, mix(0, 0));   // a pinpoint core in a soft coloured glow
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
   return STARSPR[k] = c;
 }
@@ -2206,7 +2256,7 @@ function drawField() {
     } else {   // a point of light: a near-white core with its colour in the glow round it, added like light
       ctx.globalAlpha = al;
       if (r < 0.9) { ctx.fillStyle = fcolW[i]; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r); }
-      else { const R = r * (LITE ? 3.8 : 5.6); ctx.drawImage(starSprite(fkey[i]), X - R, Y - R, 2 * R, 2 * R); }
+      else { const R = r * (LITE ? 3.8 : 4.6); ctx.drawImage(starSprite(fkey[i]), X - R, Y - R, 2 * R, 2 * R); }
       if (r >= 1 && TW.on && (i * 2654435761 >>> 0) % 3 === 0 && TW.pts.length < 1200) TW.pts.push(X, Y, r, al, i);   // a third of the brighter stars twinkle
     }
     fieldPts.push(i, X, Y);
@@ -2502,6 +2552,9 @@ function repivot() {
   if (!P) return;
   const vx = SY * ST, vy = CY * ST, vz = CT;
   const dd = (P.x - view.x) * vx + (P.y - view.y) * vy + (P.z - view.z) * vz;
+  // zoomed in close (a quasar's black hole, Sgr A*, a far galaxy) the pivot never leaps far along the line of sight — to the Milky Way's
+  // plane or a foreground star picked on screen — or the view would land in empty space, the object gone
+  if (viewSpan() < 25000 && Math.abs(dd) > 3 * viewSpan()) return;
   view.x += vx * dd; view.y += vy * dd; view.z += vz * dd;
 }
 // with something selected, zooming homes in on it (as long as it's on screen); otherwise zoom where the cursor is
@@ -4664,7 +4717,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=b3426ae6" data-place="info" defer></script>
+<script src="../music/music.js?v=477927c0" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
