@@ -77,20 +77,11 @@ void main() {
     // the face-on light, split in two: the smooth glow of old stars (thick layers) and the arms' detail on top of it (a thin layer)
     vec2 uv = (m.xy + GW) / (2.0 * GW);
     vec3 smo = GTEX(uv, 4.5).rgb, full = GTEX(uv, clamp(log2(max(foot, 1.0)), 1.0, 6.0)).rgb, arm = max(full - smo, 0.0);
-    // between the arms, as in Andromeda, M83 or NGC 6744: the old stars' disc doesn't stop, it fills the gaps with a smooth warm
-    // glow (the arms are only a few tens of per cent brighter in old starlight). Floor the smooth light at the very blurred disc.
-    float fl = dot(GTEX(uv, 7.0).rgb, vec3(0.3, 0.5, 0.2));
-    smo = max(smo, 1.0 * fl * vec3(1.08, 1.0, 0.84));
-    // dust lanes: in those spirals the dust sits in thin dark lanes on the inner (concave) edge of each arm, where the gas is
-    // shocked before it forms stars. Read the arms a little further out from the centre: dust here where an arm lies just outside.
-    vec2 ou = (m.xy * (1.0 + 400.0 / max(R, 400.0)) + GW) / (2.0 * GW);
-    float ar = dot(max(GTEX(ou, 2.0).rgb - smo, 0.0), vec3(0.33)) / (dot(smo, vec3(0.33)) + 0.01);
-    float lane = smoothstep(0.15, 0.9, ar);
     float wb = exp(-R * R / (5000.0 * 5000.0));
     float vOld = mix(0.84 * exp(-az / H1) / (2.0 * H1) + 0.16 * exp(-az / H2) / (2.0 * H2), exp(-az / HB) / (2.0 * HB), wb);
     vec3 sig = smo * vOld + 0.75 * arm * mix(exp(-az / HY) / (2.0 * HY), vOld, wb);
     float vert = 1.0;
-    float k = K0 * exp(-(R - RSUN) / RD) * exp(-az / HD) * smoothstep(1500.0, 4000.0, R) * (0.4 + 2.4 * lane) + K0 * 6.0 * exp(-R / 600.0) * exp(-az / 150.0);
+    float k = K0 * exp(-(R - RSUN) / RD) * exp(-az / HD) * smoothstep(1500.0, 4000.0, R) + K0 * 6.0 * exp(-R / 600.0) * exp(-az / 150.0);
     vec3 kap = k * vec3(0.75, 1.0, 1.32);
     vec3 tr = exp(-kap * dt);
     I += T * sig * vert * (kap.g > 1e-9 ? (1.0 - tr) / max(kap, 1e-9) : vec3(dt));   // exact for a uniform step
