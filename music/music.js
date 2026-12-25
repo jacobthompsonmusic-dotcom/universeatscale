@@ -211,6 +211,12 @@
         '<div><a class="go" href="' + SPOTIFY + '" target="_blank" rel="noopener">Open in Spotify</a><button class="no" type="button" aria-label="Close">×</button></div>';
       document.body.appendChild(toast); toast.querySelector('.no').onclick = function () { toast.remove(); }; return;
     }
+    // phones: logging in can't unlock whole tracks here (it only led people away to Spotify), so don't send anyone to log in: the music carries on in the page
+    if (matchMedia('(pointer: coarse)').matches) {
+      toast.innerHTML = '<p>On phones, Spotify usually plays only 30-second previews inside other sites. They\'ll keep playing here while you explore.</p>' +
+        '<div><button class="go stay" type="button">Keep playing here</button><a href="' + SPOTIFY + '" target="_blank" rel="noopener" style="color:#ffcf6e">Full album in Spotify ↗</a><button class="no" type="button" aria-label="Close">×</button></div>';
+      document.body.appendChild(toast); toast.querySelector('.no').onclick = toast.querySelector('.stay').onclick = function () { toast.remove(); }; return;
+    }
     toast.innerHTML = '<p>You\'re hearing 30-second previews. Log in to Spotify to hear the whole album.</p>' +
       '<div><a class="go" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Keep Listening</a><button class="no" type="button" aria-label="Close">×</button></div>';
     document.body.appendChild(toast);
