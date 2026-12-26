@@ -77,7 +77,7 @@
       p: 'Slide to slow the Sun down or speed it up, or press <b>True speed</b> to see it as it really is. ' +
          'Out on the galaxy map, the same switch draws the Sun’s 230-million-year orbit around the Milky Way.' },
     { t: 'Soundtrack', k: 'Tools', dim: 0.42, el: () => [u('.uas-mu-btn')], prep: tools,
-      p: '<b>♪</b> plays or pauses the music.' },
+      p: '<b>♪</b> opens the music.' },
     { t: 'Take a picture', k: 'Tools', dim: 0.42, el: () => [u('#snapbtn')], prep: tools,
       p: 'Saves a clean picture of whatever you’re looking at, without the menus or names.' },
     { t: 'Spacewalk', k: 'Tools', dim: 0.42, el: () => [u('#walkbtn')], prep: tools,
