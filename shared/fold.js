@@ -9,14 +9,14 @@
     '.uas-fold { display: block; position: absolute; top: 3px; right: 5px; z-index: 3; width: 28px; height: 28px; border: 0; background: none; color: rgba(236,228,206,0.6); font: 19px/28px Georgia, serif; cursor: pointer; padding: 0; }',
     '.uas-fold:hover, .uas-fold:focus-visible { color: #ffcf6e; outline: none; }',
     '.uas-tab { display: none; }',
-    '.uas-foldable-pad { padding-top: 26px !important; }',
+    '.uas-foldable-pad { padding-top: 34px !important; }',
     '.uas-folded.uas-folded { padding: 0 !important; width: auto !important; min-width: 0 !important; max-height: none !important; overflow: visible !important; }',
     '.uas-folded > :not(.uas-tab) { display: none !important; }',
     '.uas-folded > .uas-tab { display: block; border: 0; background: none; color: #f3e7c6; font: italic 15px "IM Fell English", Georgia, serif; letter-spacing: 0.02em; padding: 8px 14px; cursor: pointer; white-space: nowrap; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; }',
     '.uas-folded > .uas-tab:hover, .uas-folded > .uas-tab:focus-visible { color: #ffcf6e; outline: none; }',
     '@media (max-width: 760px), (max-height: 620px) {',
     '  .uas-fold { width: 34px; height: 34px; font-size: 22px; line-height: 34px; }',
-    '  .uas-foldable-pad { padding-top: 30px !important; }',
+    '  .uas-foldable-pad { padding-top: 36px !important; }',
     '  .uas-folded > .uas-tab { padding: 9px 15px; }',
     '}'
   ].join('\n');

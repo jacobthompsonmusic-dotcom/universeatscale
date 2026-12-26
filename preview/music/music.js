@@ -56,7 +56,7 @@
     '.uas-mu-toast{position:fixed;right:16px;bottom:84px;z-index:60;max-width:300px;padding:12px 14px;border-radius:12px;background:rgba(12,13,20,.94);border:1px solid rgba(255,207,110,.35);color:#d9dce6;font:italic 14px/1.4 "IM Fell English",Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}',
     '.uas-mu-toast p{margin:0 0 9px}.uas-mu-toast b{color:#ffcf6e;font-weight:normal}.uas-mu-toast div{display:flex;gap:8px;align-items:center}',
     '.uas-mu-toast .go{font:inherit;font-style:italic;color:#14100a;background:#ffcf6e;border:0;border-radius:999px;padding:5px 12px;cursor:pointer;text-decoration:none}',
-    '.uas-mu-toast{position:fixed}.uas-mu-toast .no{position:absolute;top:4px;right:8px;font-family:inherit;font-size:18px;line-height:1;color:#8d93a8;background:none;border:0;cursor:pointer;padding:4px}.uas-mu-toast p{padding-right:18px}',
+    '.uas-mu-toast{position:fixed}.uas-mu-toast .no{position:absolute;top:4px;right:8px;font-family:inherit;font-size:18px;line-height:1;color:#8d93a8;background:none;border:0;cursor:pointer;padding:4px}.uas-mu-toast p{padding-right:26px}',
     '@media (prefers-reduced-motion:reduce){.uas-mu-btn.invite,.uas-mu-btn.invite.arrive{animation:none;box-shadow:0 0 8px rgba(255,207,110,.15)}}',
     '.uas-mu-btn.playing .n{animation:uasmu 1.6s ease-in-out infinite}',
     '@keyframes uasmu{50%{opacity:.35}}',
