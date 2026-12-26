@@ -13,6 +13,9 @@
   var SITE = 'https://iamjacob.ca';
   var me = document.currentScript;
   var place = (me && me.getAttribute('data-place')) || 'corner';
+  // phones: Spotify's player only gives previews inside other sites, so the note opens a small panel with one button that plays the album in
+  // the Spotify app instead ([stated] Dec 26 2026: keep it non-intrusive). No player is loaded, so nothing here can interrupt the app's sound
+  var PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
   var embedded = window.name === 'uas-embed' || /[?&]embed=1/.test(location.search);
   // the lowest of the panels stacked in the top right (the object card, the sky view's zodiac wheel), if any is showing
   function lowestCard() {
@@ -76,6 +79,9 @@
     '.uas-mu-pop .frame.off{height:auto;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:6px}',
     '.uas-mu-pop .frame.off a{font-weight:600;font-size:13.5px}.uas-mu-pop .frame.off span{color:#8d93a8;font-size:11.5px}',
     '.uas-mu-pop .links{margin:5px 6px 1px;display:flex;justify-content:space-between;font-size:11px}',
+    '.uas-mu-pop.phone{width:auto;padding:12px 14px;text-align:center}',
+    '.uas-mu-pop.phone .play{display:block;padding:11px 20px;border-radius:999px;background:#ffcf6e;color:#14100a;font-style:italic;font-size:16px;line-height:1.2;white-space:nowrap}',
+    '.uas-mu-pop.phone p{margin:8px 0 0;font-size:12.5px}',
     '.uas-mu-info{top:16px;right:16px}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -97,6 +103,12 @@
     '<div class="frame"></div>' +
     '<div class="links"><a href="' + SPOTIFY + '" target="_blank" rel="noopener">Open in Spotify ↗</a>' +
     '<a href="' + SITE + '" target="_blank" rel="noopener">iamjacob.ca ↗</a></div>';
+
+  if (PHONE) {
+    pop.classList.add('phone');
+    pop.innerHTML = '<a class="play" href="' + SPOTIFY + '" target="_blank" rel="noopener">Play in Spotify</a><p>Press play there, then come back</p>';
+    pop.querySelector('.play').addEventListener('click', function () { setTimeout(close, 400); });   // put away by the time they're back
+  }
 
   function mount() {
     if (place === 'header') place = 'info';   // (older pages)
@@ -150,7 +162,7 @@
   var loaded = false;
   function open() {
     btn.classList.remove('invite');
-    if (!loaded) {
+    if (!loaded && !PHONE) {
       loaded = true;
       // Spotify's player only runs on the real site; previews (e.g. the Claude artifact) block outside players, so show a link there
       if (!/(^|\.)universeatscale\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
@@ -211,6 +223,12 @@
         '<div><a class="go" href="' + SPOTIFY + '" target="_blank" rel="noopener">Open in Spotify</a><button class="no" type="button" aria-label="Close">×</button></div>';
       document.body.appendChild(toast); toast.querySelector('.no').onclick = function () { toast.remove(); }; return;
     }
+    // phones: logging in can't unlock whole tracks here (it only led people away to Spotify), so don't send anyone to log in: the music carries on in the page
+    if (matchMedia('(pointer: coarse)').matches) {
+      toast.innerHTML = '<p>On phones, Spotify usually plays only 30-second previews inside other sites. They\'ll keep playing here while you explore.</p>' +
+        '<div><button class="go stay" type="button">Keep playing here</button><a href="' + SPOTIFY + '" target="_blank" rel="noopener" style="color:#ffcf6e">Full album in Spotify ↗</a><button class="no" type="button" aria-label="Close">×</button></div>';
+      document.body.appendChild(toast); toast.querySelector('.no').onclick = toast.querySelector('.stay').onclick = function () { toast.remove(); }; return;
+    }
     toast.innerHTML = '<p>You\'re hearing 30-second previews. Log in to Spotify to hear the whole album.</p>' +
       '<div><a class="go" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">Keep Listening</a><button class="no" type="button" aria-label="Close">×</button></div>';
     document.body.appendChild(toast);
@@ -225,6 +243,7 @@
   // the welcome page's 'Enter the universe' click starts the album (that click is the visitor's go-ahead for sound; browsers allow
   // nothing earlier). Signed in to Spotify: whole tracks; otherwise Spotify plays 30-second previews. The ♪ pulses while it plays.
   window.UAS_MUSIC_PLAY = function () {
+    if (PHONE) return;
     if (!/(^|\.)universeatscale\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) return;
     if (!loaded) { loaded = true; btn.classList.remove('invite'); startPlayer(pop.querySelector('.frame'), true); }
     else if (window.__uasPlayer) window.__uasPlayer.play();

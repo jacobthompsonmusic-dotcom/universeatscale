@@ -84,6 +84,7 @@
 
   #labels { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
   .lab { position:absolute; left:0; top:0; transform:translate(10px,-50%); white-space:nowrap; font:italic 15px "IM Fell English", Georgia, serif; color:rgba(235,230,222,0.85); text-shadow:0 0 3px rgba(0,0,0,0.55); pointer-events:auto; cursor:pointer; padding:2px 4px; border-radius:5px; }
+  @media (pointer: coarse) { .lab { pointer-events:none !important; } }   /* touch: a drag can start on a name; tapLabel still picks it */
   .lab.cull { visibility:hidden !important; }   /* lost its place to a more important (or nearer) name: see declutter() */
   .lab.big { font-weight:600; font-size:13px; color:#fff6e6; }
   .lab.site { font-size:12px; color:rgba(255,226,170,0.92); pointer-events:auto; cursor:pointer; transform:none; }
@@ -254,7 +255,9 @@
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
     #info.uas-folded { top:64px; bottom:auto; left:16px; right:auto; }   /* a folded card's tab sits up under the Planets tab, clear of the bottom row */
     #time.uas-folded { right:auto; }
-    #time #timex { display:block; }
+    #time:not(.uas-folded) { padding-top:40px; }
+    #time #timex { display:block; position:absolute; top:0; right:0; width:44px; height:40px; min-width:0; padding:0; border:0; background:none; color:#ffcf6e; font:26px/40px Georgia, serif; }   /* the way out: top right, a full fingertip wide */
+    #time:not(.uas-folded)::before { content:'Clock'; position:absolute; top:10px; left:14px; font:italic 16px "IM Fell English", Georgia, serif; color:#f3e7c6; }
   }
   #timex { display:none; border:0; background:none; color:rgba(236,228,206,0.6); font:22px/1 Georgia, serif; padding:4px 8px; cursor:pointer; }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
@@ -400,13 +403,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=32dbc3a0"></script>
-<script src="../shared/frame.js?v=32dbc3a0"></script>
-<script src="../shared/clock.js?v=32dbc3a0"></script>
-<script src="../shared/fold.js?v=32dbc3a0"></script>
-<script src="baked/manifest.js?v=32dbc3a0"></script>
-<script src="../shared/perf.js?v=32dbc3a0"></script>
-<script src="../shared/galaxy-volume.js?v=32dbc3a0"></script>
+<script src="../shared/commons.js?v=fba3888b"></script>
+<script src="../shared/frame.js?v=fba3888b"></script>
+<script src="../shared/clock.js?v=fba3888b"></script>
+<script src="../shared/fold.js?v=fba3888b"></script>
+<script src="baked/manifest.js?v=fba3888b"></script>
+<script src="../shared/perf.js?v=fba3888b"></script>
+<script src="../shared/galaxy-volume.js?v=fba3888b"></script>
 <script>
 (() => {
 'use strict';
@@ -2962,7 +2965,7 @@ function showSee(o) {
   cp.addEventListener('click', e => { if (window.UAS_KEEPMORE) return;   // (the guided tour keeps it open while it shows TOP and SIDE VIEW)
     if (e.target !== mb && e.target.closest('button') && e.target.id !== 'zin' && e.target.id !== 'zout') { cp.classList.remove('more'); mb.setAttribute('aria-expanded', false); } }); }
 document.getElementById('info-see').onclick = () => { if (selected) setSee(selected, !selected.see); };
-document.getElementById('info-sky').onclick = e => { e.stopPropagation(); const m = document.getElementById('skymenu'); m.hidden = false; if (window.timeFold) timeFold.set(false); };   // the hemisphere choice opens by the clock
+document.getElementById('info-sky').onclick = e => { e.stopPropagation(); if (TOUCHY) { skyOn(homeHemi()); return; } const m = document.getElementById('skymenu'); m.hidden = false; if (window.timeFold) timeFold.set(false); };   // the hemisphere choice opens by the clock
 
 // ===================================================================
 //  labels
@@ -3272,9 +3275,45 @@ function looseUnder(X, Y) {   // (labels on or off: a click anywhere near a body
   for (const o of LIST) if (o.pick) { const d = Math.max(0, Math.hypot(o.ax - X, o.ay - Y) - Math.max(0, o.px)); if (d < da || (d < da + 4 && o.pr < a.pr)) { da = Math.min(d, da); a = o; } }
   return a && da < R ? a : null;
 }
-canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; collapse(true); UAS_FOLD.foldAll(); });   // a tap on the map puts the menus away
+// fingers: OrbitControls swallows the browser's own click and dblclick on a touch screen, so taps are counted here
+const TOUCHY = matchMedia('(pointer: coarse)').matches, SLOP = 14, TAP = { ids: new Set(), multi: false, last: null };
+canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY];
+  if (e.pointerType === 'touch') { if (e.isPrimary) { TAP.ids.clear(); TAP.multi = false; } TAP.ids.add(e.pointerId); if (TAP.ids.size > 1) { TAP.multi = true; TAP.last = null; } }
+  collapse(true); UAS_FOLD.foldAll(); });   // a tap on the map puts the menus away
+canvas.addEventListener('pointercancel', e => { TAP.ids.delete(e.pointerId); downAt = null; });
 canvas.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;   // (a click with a little hand wobble still counts)
+  const touch = e.pointerType === 'touch'; if (touch) { TAP.ids.delete(e.pointerId); if (TAP.multi) return; }   // the end of a pinch is not a tap
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (touch ? SLOP : 8)) { TAP.last = null; return; }   // (a click with a little hand wobble still counts)
+  if (!touch) return pickAt(e);
+  const now = performance.now(), L = TAP.last;
+  if (L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) { TAP.last = null; doubleTap(L.o); return; }   // the first tap's pick wins, wherever things have slid to since
+  if (!(bodyUnder(e.clientX, e.clientY, 6) || !tapLabel(e.clientX, e.clientY))) { /* its name was tapped: picked */ } else pickAt(e);
+  TAP.last = { t: now, x: e.clientX, y: e.clientY, o: selected };
+});
+// on a touch screen names let the finger through (so a drag can start on one); a tap on a name still picks it
+function tapLabel(X, Y) {
+  for (const el of labelBox.children) { if (el.style.display === 'none' || el.classList.contains('mark') || el.classList.contains('nearstar')) continue;
+    const r = el.getBoundingClientRect(); if (r.width && X > r.left - 6 && X < r.right + 6 && Y > r.top - 8 && Y < r.bottom + 8) { el.click(); return true; } }
+  return false;
+}
+function doubleTap(o) {   // zoom in: to what was tapped, closer still if we're already there, or just closer on empty sky
+  if (o && o.in) o = o.planet; else if (o && o.kind === 'site') o = o.body;
+  if (SKY.on) { if (o && o !== EARTH) flyTo(o); else skyZoom(0.6); return; }
+  if (!o || o === focus) { if (!ZOOM_OK) return; const L = camera.position.distanceTo(controls.target); if (o && L > radiusOf(o) * 200) flyTo(o); else dolly(0.5); return; }
+  flyTo(o);
+}
+if (TOUCHY) {   // steadier fingers: a tap's wobble doesn't turn the view, and a pinch only zooms (two fingers sliding together still move)
+  controls.rotateSpeed = 1.25;
+  let one = null, two = null; const T2 = t => [Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  addEventListener('touchstart', e => { if (e.target !== canvas) return; const t = e.touches; one = t.length === 1 ? [t[0].clientX, t[0].clientY] : null; two = t.length === 2 ? { a: T2(t), mode: '' } : null; controls.panSpeed = two ? 0 : 1; }, { capture: true, passive: true });
+  addEventListener('touchmove', e => { if (e.target !== canvas) return; const t = e.touches;
+    if (one && t.length === 1) { if (Math.hypot(t[0].clientX - one[0], t[0].clientY - one[1]) < SLOP) { e.stopImmediatePropagation(); return; } one = null; }
+    if (two && t.length === 2) { const b = T2(t), dz = Math.abs(b[0] - two.a[0]), dp = Math.hypot(b[1] - two.a[1], b[2] - two.a[2]);
+      if (!two.mode && Math.max(dz, dp) > 12) { two.mode = dp > dz ? 'pan' : 'zoom'; controls.panSpeed = two.mode === 'pan' ? 1 : 0; }
+      if (two.mode === 'zoom' && b[0] > two.a[0] && !SKY.on && ZOOM_OK) { const a = aimAt(); if (a) approach(a); } }   // pinching in with something picked heads for it, as the wheel does
+  }, { capture: true, passive: true });
+}
+function pickAt(e) {
   const fg = giantOf(focus);
   if (fg && fg.rings) { // a ring of the planet you're visiting?
     mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
@@ -3290,7 +3329,7 @@ canvas.addEventListener('pointerup', e => {
   const best = bodyUnder(e.clientX, e.clientY, 20) || looseUnder(e.clientX, e.clientY);
   if (best) return select(best);
   select(null);
-});
+}
 canvas.addEventListener('dblclick', e => { const b = (selected && selected.kind !== 'site' && !selected.in && performance.now() - (select.t || 0) < 700 ? selected : null) || bodyUnder(e.clientX, e.clientY, 14) || looseUnder(e.clientX, e.clientY); if (b) flyTo(b); });   // (the pick from the first click wins: the card opening can slide the view)
 let lastWheel = 0, gestureHover = null;
 addEventListener('wheel', e => {
@@ -3739,6 +3778,7 @@ function skyOn(hemi) {
     if (!opts.constel) document.querySelector('.tg[data-k="constel"]').click();
     opts.orbits = false;
   }
+  SKY.launch = null; SKY.lifted = false;   // (asked for mid-lift-off: stay on the ground)
   SKY.on = true; if (focus !== EARTH) setFocus(EARTH);
   controls.enabled = false; EARTH.mesh.visible = false; EARTH.clouds.visible = false; if (EARTH.atm) EARTH.atm.visible = false;
   skyGround.visible = skyDome.visible = true; document.body.classList.add('sky'); skyPanel.hidden = false; skyWhere(); select(null);
@@ -4022,7 +4062,13 @@ skyPanel.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { SKY.place
 // "See the sky" beside Now, always: it asks which hemisphere, then takes you there; glowing after you choose a date
 const skyBtn = document.getElementById('skybtn');
 const skyMenu = document.getElementById('skymenu');
-skyBtn.onclick = e => { e.stopPropagation(); skyMenu.hidden = !skyMenu.hidden; };   // first choose a hemisphere
+// touch screens go straight there (the little menu was easy to miss, and a near-miss closed it): your own hemisphere, by your place or time zone; North/South switch in the sky
+function homeHemi() {
+  if (SKY.place) return SKY.place.lat < 0 ? 's' : 'n';
+  let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+  return /^(Australia|Antarctica)\/|Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Port_Moresby|Guadalcanal|Efate|Tahiti|Rarotonga|Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Luanda|Lubumbashi|Kinshasa|Dar_es_Salaam|Blantyre|Maseru|Mbabane|Antananarivo|Mauritius|Reunion|Jakarta|Makassar|Jayapura|Dili|Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Belem|Maceio|Araguaina|Santarem|Buenos_Aires|Argentina|Montevideo|Asuncion|La_Paz|Lima|Guayaquil|Santiago|Punta_Arenas|Stanley/.test(z) ? 's' : 'n';
+}
+skyBtn.onclick = e => { e.stopPropagation(); if (TOUCHY) { skyBtn.classList.remove('glow'); skyOn(homeHemi()); return; } skyMenu.hidden = !skyMenu.hidden; };   // first choose a hemisphere
 skyMenu.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { skyMenu.hidden = true; skyBtn.classList.remove('glow'); skyOn(b.dataset.sh); });
 addEventListener('pointerdown', e => { if (!skyMenu.hidden && !skyMenu.contains(e.target) && e.target !== skyBtn) skyMenu.hidden = true; });
 // the intro panel's heading follows you: 'Earth' when you're at Earth, 'The Solar System' otherwise
@@ -4499,7 +4545,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=32dbc3a0" data-place="info" defer></script>
+<script src="../music/music.js?v=fba3888b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

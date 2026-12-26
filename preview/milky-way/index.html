@@ -210,12 +210,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=32dbc3a0"></script>
-<script src="../shared/frame.js?v=32dbc3a0"></script>
-<script src="../shared/clock.js?v=32dbc3a0"></script>
-<script src="../shared/fold.js?v=32dbc3a0"></script>
-<script src="../shared/perf.js?v=32dbc3a0"></script>
-<script src="../shared/galaxy-volume.js?v=32dbc3a0"></script>
+<script src="../shared/commons.js?v=fba3888b"></script>
+<script src="../shared/frame.js?v=fba3888b"></script>
+<script src="../shared/clock.js?v=fba3888b"></script>
+<script src="../shared/fold.js?v=fba3888b"></script>
+<script src="../shared/perf.js?v=fba3888b"></script>
+<script src="../shared/galaxy-volume.js?v=fba3888b"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -815,7 +815,7 @@ const height = z => Math.abs(z) < 0.5 ? 'In the midplane' : `${fmtLy(Math.abs(z)
 // Phones (tier > 0) don't paint the face-on galaxy (a second or more of work there): they load the 2048-px picture the
 // Solar System uses (milky-way/galaxy-disc.jpg, painted from this same canvas by tools/gd recipe, on black) and draw it added on
 // top rather than laid over. Everything else paints it here, also on black.
-const GAL_JPG = true /* preview: NASA/JPL-Caltech (R. Hurt) face-on painting everywhere */, GAL_WAIT = new Set();
+const GAL_JPG = window.UAS_PERF.tier > 0, GAL_WAIT = new Set();
 // ---------- pre-render the galaxy, face-on ----------
 const gal = document.createElement('canvas'); gal.width = gal.height = GAL_JPG ? 2048 : S;
 if (GAL_JPG) { GAL_WAIT.add('gal'); const im = new Image(); im.decoding = 'async';
@@ -4438,11 +4438,11 @@ cv.addEventListener('pointerdown', e => {
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (isOrbit(e)) repivot();
   setupView();
-  if (pointers.size === 1) drag = { X: e.clientX, Y: e.clientY, v: { ...view }, moved: 0, orbit: isOrbit(e), btn: e.button };
+  if (pointers.size === 1) drag = { X: e.clientX, Y: e.clientY, v: { ...view }, moved: 0, orbit: isOrbit(e), btn: e.button, touch: e.pointerType === 'touch' };
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
     gest = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, s: view.s };
-    drag = null;
+    gest.mx0 = gest.mx; gest.my0 = gest.my; gest.mode = ''; drag = null; lastTap = null;
   }
   anim = null;
 });
@@ -4453,18 +4453,22 @@ cv.addEventListener('pointermove', e => {
     const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     // two fingers slide the view with them (as in the Solar System), then the pinch zooms about the point between them
-    const u = (mx - gest.mx) / view.s, v = (my - gest.my) / view.s; gest.mx = mx; gest.my = my;
+    // with something picked, a pinch only zooms (toward it): the fingers' drift used to push it away
+    if (!gest.mode) { const dz = Math.abs(d - gest.d), dp = Math.hypot(mx - gest.mx0, my - gest.my0); if (Math.max(dz, dp) > 12) gest.mode = dp > dz ? 'pan' : 'zoom'; }
+    const hold = selected && gest.mode !== 'pan' ? 0 : 1;
+    const u = hold * (mx - gest.mx) / view.s, v = hold * (my - gest.my) / view.s; gest.mx = mx; gest.my = my;
     view.x -= CY * u + SY * CT * v; view.y -= -SY * u + CY * CT * v; view.z += ST * v; setupView();
     const f = (gest.s * d / gest.d) / view.s;   // unclamped, as with the wheel: the hand-over to the Solar System waits right at the zoom limit (zoomAt and steerIn clamp)
     if (!(f > 1 && selected && steerIn(mx, my, f, false))) { const [ax, ay] = zoomAnchor(mx, my, f); zoomAt(ax, ay, f); }
   } else if (drag) {
     const dx = e.clientX - drag.X, dy = e.clientY - drag.Y;
-    drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-    if (drag.moved > 6) {
+    const wob = drag.touch ? 14 : 6, still = drag.moved <= wob; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));   // a finger wobbles more than a mouse
+    if (drag.touch && still && drag.moved > wob) { drag.X = e.clientX; drag.Y = e.clientY; }   // start turning from here: no jump
+    else if (drag.moved > wob) {
       if (drag.orbit) {
         cv.classList.add('orbiting');
-        view.yaw = drag.v.yaw + dx * 0.006 * (Math.cos(drag.v.tilt) < 0 ? -1 : 1);
-        view.tilt = clampTilt(drag.v.tilt - dy * 0.006);
+        view.yaw = drag.v.yaw + dx * (drag.touch ? 0.0075 : 0.006) * (Math.cos(drag.v.tilt) < 0 ? -1 : 1);
+        view.tilt = clampTilt(drag.v.tilt - dy * (drag.touch ? 0.0075 : 0.006));
       } else {
         cv.classList.add('dragging');
         const u = dx / view.s, v = dy / view.s;
@@ -4497,17 +4501,18 @@ cv.addEventListener('pointermove', e => {
 });
 const endPtr = e => {
   pointers.delete(e.pointerId);
-  if (drag && drag.moved <= 8 && e.type === 'pointerup' && drag.btn !== 2) {   // (a click with a little hand wobble still counts)   // a click (not a drag) picks, whichever way drags turn
-    const o = pick(e.clientX, e.clientY, true); select(o || null, false);
-    if (e.pointerType === 'touch') {   // a second tap within 0.35 s, close to the first: fly in
-      const now = performance.now();
-      if (lastTap && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { lastTap = null; tapFlyAt = now; flyIn(e.clientX, e.clientY); }
-      else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  if (drag && drag.moved <= (drag.touch ? 14 : 8) && e.type === 'pointerup' && drag.btn !== 2) {   // (a click with a little hand wobble still counts)   // a click (not a drag) picks, whichever way drags turn
+    const now = performance.now(), touch = e.pointerType === 'touch', L = lastTap;
+    if (touch && L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) {   // a second tap close to the first: fly in, to what the first one picked (not to whatever is under the finger now)
+      lastTap = null; tapFlyAt = now; if (L.o) { if (selected !== L.o) select(L.o, false); SELT = now; } flyIn(e.clientX, e.clientY);
+    } else {
+      const o = (touch && fingerPick(e.clientX, e.clientY)) || pick(e.clientX, e.clientY, true); select(o || null, false);
+      if (touch) lastTap = { t: now, x: e.clientX, y: e.clientY, o: o || null };
     }
   }
   if (pointers.size < 2) gest = null;
   if (pointers.size === 0) drag = null;
-  else if (pointers.size === 1 && !drag) { const [p] = [...pointers.values()]; repivot(); setupView(); drag = { X: p[0], Y: p[1], v: { ...view }, moved: 10, orbit: true }; }   // the finger left behind carries on turning
+  else if (pointers.size === 1 && !drag) { const [p] = [...pointers.values()]; repivot(); setupView(); drag = { X: p[0], Y: p[1], v: { ...view }, moved: 99, orbit: true, touch: true }; }   // the finger left behind carries on turning
   cv.classList.remove('dragging', 'orbiting');
 };
 cv.addEventListener('pointerup', endPtr);
@@ -4515,6 +4520,9 @@ cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('pointerleave', () => { document.getElementById('tip').style.display = 'none'; if (hover) { hover = null; draw(); } });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomTo(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), true); }, { passive: false });
 let lastTap = null, tapFlyAt = 0;
+function fingerPick(X, Y) {   // a fingertip: a named object within 34 px wins over the thousands of tiny unnamed stars around it
+  let a = null, da = 34; for (const p of screenPts) { const d = Math.hypot(p.X - X, p.Y - Y); if (d < da || (a && d < da + 4 && p.o.pr < a.pr)) { da = Math.min(d, da); a = p.o; } } return a;
+}
 cv.addEventListener('dblclick', e => { if (performance.now() - tapFlyAt > 600) flyIn(e.clientX, e.clientY); });
 function flyIn(X, Y) {
   const e = { clientX: X, clientY: Y };
@@ -4717,7 +4725,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=32dbc3a0" data-place="info" defer></script>
+<script src="../music/music.js?v=fba3888b" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
