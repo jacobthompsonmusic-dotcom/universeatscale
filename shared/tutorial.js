@@ -41,11 +41,12 @@
 
   // ---------- the steps ----------
   const M = touch ? 'Tap' : 'Click';
+  const PHONE = matchMedia('(max-width: 760px)').matches || (touch && matchMedia('(max-height: 620px)').matches);   // no zoom panel there: pinch, and the view buttons sit in Layers
   const STEPS = [
     { t: 'Let’s look around', center: true, next: 'Begin',
       p: 'A one-minute tour of the controls. Everything stays live, so try each one as we go.' },
-    { t: 'Zoom in and out', k: 'Navigation', dim: 0.42, el: () => [s('#zin'), s('#zout')], wait: 25000,
-      p: (touch ? 'The same as pinching. ' : 'The same as your scroll wheel. ') +
+    { t: 'Zoom in and out', k: 'Navigation', dim: 0.42, center: PHONE, el: () => [s('#zin'), s('#zout')], wait: 25000,
+      p: (PHONE ? 'Pinch with two fingers. ' : touch ? 'The same as pinching. ' : 'The same as your scroll wheel. ') +
          'Keep zooming out past Neptune and you leave the Solar System behind: the nearest stars, then the Milky Way, then the whole observable universe.' },
     { t: 'Change your angle', k: 'Navigation', dim: 0.12, el: () => [s('#p-top'), s('#p-edge')],
       prep: () => { try { SD().defaultView.UAS_KEEPMORE = true; STATE.keepMore = true; } catch (e) {}
@@ -56,7 +57,7 @@
       p: 'The <b>Scale</b> list leaps straight to any level, from Earth out to the whole universe. The lit name shows where you are now. Watch: off to the Milky Way.',
       demo: [[1600, () => { const g = u('#ladder button[data-go="milky-way"]'); if (g) { g.click(); pulse(); } }]] },
     { t: 'Home', k: 'Navigation', dim: 0.42, el: () => [ssOn() ? s('#p-home') : m('#gohome')], wait: 20000,
-      p: 'Lost? <b>HOME</b>, always at the foot of this column, flies you back to Earth from anywhere, even from the edge of the universe. Watch it bring us home.',
+      p: 'Lost? <b>HOME</b>, ' + (PHONE ? 'in the Layers menu' : 'always at the foot of this column') + ', flies you back to Earth from anywhere, even from the edge of the universe. Watch it bring us home.',
       demo: [[2200, () => press(ssOn() ? s('#p-home') : m('#gohome'))]] },
     { t: 'Layers', k: 'Layers', dim: 0.15, el: () => [s('#legend .toggles')], wait: 45000,
       p: 'Switch parts of the picture on and off: orbits, names, the stars behind, magnetic fields. ' +

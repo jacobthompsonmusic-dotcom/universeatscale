@@ -49,7 +49,7 @@
   #ladder button[data-go]:hover, #ladder button[data-go]:focus-visible { color: #e9ecf5; background: rgba(255, 255, 255, 0.06); outline: none; }
   #ladder button[data-go].on { color: #14110a; background: #ffcf6e; }
   @media (max-height: 420px) { #ladder { display: none; } }
-  @media (max-width: 760px) { #ladder { width: auto; min-width: 116px; } }   /* phones: starts as a small 'Scale' tab, top right */
+  @media (max-width: 760px) { #ladder { width: auto; min-width: 116px; } body.skyv #ladder { display: none; } }   /* phones: starts as a small 'Scale' tab, top right */
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   #walkbtn { position: fixed; z-index: 31; box-sizing: border-box; min-width: 34px; padding: 0 9px; display: flex; align-items: center; justify-content: center;
     border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(12,13,20,0.72); color: #ffcf6e; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) { #tourfade, #tourcap { transition-duration: .2s; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="../shared/close.js?v=55620657"></script>
+<script src="../shared/close.js?v=0c80c358"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -274,8 +274,8 @@ addEventListener('message', e => {
   if (m.user && (e.source === ssEl.contentWindow || e.source === mwEl.contentWindow)) { if (TOUR.on && performance.now() > TOUR.grace) tourStop(); return; }
   if (m.src === 'uas-ss' && e.source === ssEl.contentWindow) {
     if (m.sky !== undefined) {   // the sky from Earth: the Scale list folds to its tab and the tools fold to theirs just under it, as they were before when you leave
-      if (m.sky && !SKYV.on) { SKYV.on = true; SKYV.lad = !!(window.LADF && LADF.folded()); SKYV.tools = document.body.classList.contains('toolsfold'); if (window.LADF) LADF.set(true); toolsFold(true); document.body.classList.add('skyv'); }
-      else if (!m.sky && SKYV.on) { SKYV.on = false; document.body.classList.remove('skyv'); if (window.LADF && !SKYV.lad) LADF.set(false); if (!SKYV.tools) toolsFold(false); }
+      if (m.sky && !SKYV.on) { SKYV.on = true; SKYV.lad = !!(window.LADF && LADF.folded()); SKYV.tools = document.body.classList.contains('toolsfold'); if (window.LADF) LADF.set(true); toolsFold(true); document.body.classList.add('skyv'); dispatchEvent(new Event('resize')); }
+      else if (!m.sky && SKYV.on) { SKYV.on = false; document.body.classList.remove('skyv'); if (window.LADF && !SKYV.lad) LADF.set(false); if (!SKYV.tools) toolsFold(false); dispatchEvent(new Event('resize')); }
       return; }
     if (m.ready) {
       st.ssReady = true; toMW({ cmd: 'ssready' }); setTimeout(zoomOK, LAZY_MW ? 1500 : 15000);   /* scroll-zoom stays off until the maps are up (desktop: see the galaxy map's ready below; 15 s at the latest) */ if (document.body.classList.contains('walk')) toSS({ cmd: 'walk', on: true }); if (parent !== window) post({ contentWindow: parent }, { src: 'uas-uni', ready: true });   /* tells the welcome sign on the home page */ setTimeout(loadMW, LAZY_MW ? 2500 : 600);   // phones too, but a little later: building it mid-zoom (they share one thread) was the big stutter on the way out   // the two maps share one thread: let the first picture appear before the galaxy map starts up
@@ -355,7 +355,7 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
     if (hasHelp) put(helpBtn, 1, 1);
     put(toolsX, hasHelp ? 0 : 1, 1);
     toolsTab.style.top = top0 + 'px'; toolsTab.style.height = bh + 'px'; toolsTab.style.right = R + 'px'; toolsTab.hidden = false;
-    if (SKYV.on && lad) { const lr = lad.getBoundingClientRect(); if (lr.height) { toolsTab.style.top = (lr.bottom + 6) + 'px'; toolsTab.style.right = (innerWidth - lr.right) + 'px'; } } } }   // in the sky: right under the folded Scale tab
+    if (SKYV.on && lad) { const lr = lad.getBoundingClientRect(); if (lr.height) { toolsTab.style.top = (lr.bottom + 6) + 'px'; toolsTab.style.right = (innerWidth - lr.right) + 'px'; } else { toolsTab.style.top = toolsTab.style.right = '16px'; } } } }   // in the sky: right under the folded Scale tab (on phones the Scale tab is hidden there, so in its corner)
   { // the right-hand column (Scale list and tools): the maps keep their cards and the zodiac wheel clear of it
     let left = innerWidth; const lad = document.getElementById('ladder'), see = el => { if (!el || el.hidden) return; const r = el.getBoundingClientRect(); if (r.width && r.height && r.top < 0.7 * innerHeight) left = Math.min(left, r.left); };
     if (!document.body.classList.contains('walk')) { see(lad); for (const el of [snapBtn, walkBtn, tourBtn, helpBtn, toolsX, toolsTab, document.querySelector('.uas-mu-btn')]) see(el); }
@@ -527,7 +527,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '55620657';
+const UAS_V = '0c80c358';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -541,9 +541,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=55620657"></script>
+<script src="../shared/fold.js?v=0c80c358"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=55620657" data-place="ladder" defer></script>
+<script src="../music/music.js?v=0c80c358" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

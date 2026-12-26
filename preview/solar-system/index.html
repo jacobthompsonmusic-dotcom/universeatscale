@@ -232,34 +232,40 @@
   @media (max-width: 760px) {
     #top { width:calc(100% - 32px); }
     body.embed #top { width:calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
-    body.embed.sky #skypanel { left:112px; right:104px; transform:none; max-width:none; }   /* the sky bar fits between the Planets and Scale tabs */
+    body.sky #top, body.sky a.homelink { display:none !important; }   /* standing on Earth: no Search tab or arrow to the welcome page (nor the joined page's Scale tab); Leave the sky is the way out */
+    body.embed.sky #skypanel { left:16px; right:100px; transform:none; max-width:none; padding:6px 8px; gap:8px; flex-wrap:nowrap; } body.embed.sky #skypanel button { white-space:nowrap; }   /* one row, up to the Tools tab */
     #controls:not(.more) #p-all, #controls:not(.more) #p-top, #controls:not(.more) #p-edge, #controls:not(.more) #p-far, #controls:not(.more) #p-back { display:none; }
     #p-back { font-size:10px !important; letter-spacing:0 !important; }
     #p-more { display:block !important; font-size:20px !important; letter-spacing:0 !important; }
     body.sky #p-more { display:none !important; }
     #info { top:auto; bottom:62px; left:0; right:0; width:auto; max-height:208px; padding:12px 16px; z-index:5; }   /* the full width of the phone, about a quarter of its height; scroll for the rest */
-    body:has(#info[style*="block"]:not(.uas-folded)) #controls:not(.uas-folded):not(.more) { bottom:278px; } #controls.more:not(.uas-folded) { z-index:6; }   /* the open Zoom buttons step up above the full-width card */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; padding-right: 30px; }   /* the name is the first line */
     body:has(#time:not(.uas-folded)) #legend.uas-folded { display: none !important; }   /* clock open: the Layers tab steps aside (it sat on the clock) */
-    #time:not(.uas-folded) { right: 104px !important; }   /* clear of the Zoom tab */
     #time .brk { display: none; }   /* rows: speed controls · rate · −date+ · buttons (the full-width rate and date make the breaks; a break element added an empty row's gap) */
     #top.collapsed .switch { display:none; }
     #legend { bottom:150px; max-height:50vh; overflow-y:auto; }   /* above the time bar */
     body:has(#time.uas-folded) #legend { bottom:62px; }
-    body:has(#time.uas-folded) #legend.uas-folded { bottom:16px; left:96px; }   /* clock put away: the Layers tab sits beside its tab */
-    #time { left:16px; right:84px; transform:none; flex-wrap:wrap; justify-content:center; }
+    body:has(#time.uas-folded) #legend.uas-folded { bottom:16px; left:auto; right:16px; }   /* clock put away: the Layers tab sits at the right end of its bar */
+    #time { left:0; right:0; bottom:0; transform:none; flex-wrap:wrap; justify-content:center; }
     #time input[type=range] { flex:1 1 40px; min-width:0; width:auto; height:28px; }
-    #time .date { flex:0 0 calc(100% - 68px); min-width:0; font-size:13px; padding:6px 4px; overflow:hidden; text-overflow:ellipsis; }   /* − date + on one row */
-    #time:not(.uas-folded) { gap:6px; padding:7px 8px; }
+    #time .date { flex:1 1 calc(100% - 140px); min-width:0; font-size:13px; padding:6px 4px; overflow:hidden; text-overflow:ellipsis; }   /* − date + Now on one row */
+    #time:not(.uas-folded) { gap:6px; padding:7px 12px max(10px, env(safe-area-inset-bottom)); border-radius:14px 14px 0 0; border-width:1px 0 0; }   /* the whole bottom of the phone, edge to edge */
     #time .spd { flex-basis:100%; text-align:center; min-width:0; font-size:12.5px; line-height:1; margin:-2px 0 -1px; }   /* the rate: a slim caption under the slider, not a row of its own */
-    #scale { bottom:168px; }   /* above the clock bar, which wraps to three rows on a phone */
+    #scale { bottom:184px; } body:has(#time.uas-folded) #scale { bottom:66px; }   /* above the clock bar, which wraps to three rows on a phone */
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
     #info.uas-folded { top:64px; bottom:auto; left:16px; right:auto; }   /* a folded card's tab sits up under the Planets tab, clear of the bottom row */
-    #time.uas-folded { right:auto; }
+    #time.uas-folded { left:16px; right:116px; bottom:16px; } #time.uas-folded > .uas-tab { width:100%; max-width:none; height:36px; border:0; background:none; }   /* put away: a bar along the bottom, up to the Layers tab */
     #time:not(.uas-folded) { padding-top:40px; }
     #time #timex { display:block; position:absolute; top:3px; right:5px; }   /* the way out: top right (look: shared/close.js) */
     #time:not(.uas-folded)::before { content:'Clock'; position:absolute; top:10px; left:14px; font:italic 16px "IM Fell English", Georgia, serif; color:#f3e7c6; }
+    body.sky #time:not(.uas-folded)::before { content:'When & Where'; }   /* standing on Earth it sets the place too */
   }
+  /* phones: no zoom panel (pinch zooms); its view buttons sit in the Layers panel */
+  body.nozoom #controls { display:none !important; }
+  .views { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .views button { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--text); font:italic 15px "IM Fell English", Georgia, serif; cursor:pointer; }
+  .views button br { display:none; }
+  body.sky .views button:not(#p-home) { display:none; }
   #timex { display:none; border:0; background:none; color:rgba(236,228,206,0.6); font:22px/1 Georgia, serif; padding:4px 8px; cursor:pointer; }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
@@ -272,7 +278,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=55620657"></script>
+<script src="../shared/close.js?v=0c80c358"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -405,13 +411,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=55620657"></script>
-<script src="../shared/frame.js?v=55620657"></script>
-<script src="../shared/clock.js?v=55620657"></script>
-<script src="../shared/fold.js?v=55620657"></script>
-<script src="baked/manifest.js?v=55620657"></script>
-<script src="../shared/perf.js?v=55620657"></script>
-<script src="../shared/galaxy-volume.js?v=55620657"></script>
+<script src="../shared/commons.js?v=0c80c358"></script>
+<script src="../shared/frame.js?v=0c80c358"></script>
+<script src="../shared/clock.js?v=0c80c358"></script>
+<script src="../shared/fold.js?v=0c80c358"></script>
+<script src="baked/manifest.js?v=0c80c358"></script>
+<script src="../shared/perf.js?v=0c80c358"></script>
+<script src="../shared/galaxy-volume.js?v=0c80c358"></script>
 <script>
 (() => {
 'use strict';
@@ -2600,7 +2606,7 @@ function openDir() {
   return h.multiplyScalar(Math.cos(17.4 * DEG)).addScaledVector(Y, -Math.sin(17.4 * DEG)).negate().normalize();   // from the Sun out to the camera
 }
 document.getElementById('p-all').onclick = () => flyTo(SUN, 1.1e7, openDir());
-document.getElementById('p-home').onclick = () => { if (SKY.on) { SKY.track = null; SKY.az = SKY.hemi === 's' ? 0 : 180; SKY.alt = 22; SKY.fov = 75; return; }   /* in the sky: back to the opening look */ const e = byKey('earth'); flyTo(e); select(e); };   // HOME: back to Earth from anywhere in the Solar System
+document.getElementById('p-home').onclick = () => { if (SKY.on) { SKY.track = null; SKY.az = SKY.hemi === 's' ? 0 : 180; SKY.alt = skyAlt0(); SKY.fov = 75; return; }   /* in the sky: back to the opening look */ const e = byKey('earth'); flyTo(e); select(e); };   // HOME: back to Earth from anywhere in the Solar System
 document.getElementById('p-back').onclick = () => { // a giant gets a closer framing so its crescent fills the view
   const o = focus.isSun ? (selected && !selected.in && !selected.isSun && selected.kind !== 'site' ? selected : null) : focus; if (!o) return;
   const D = o.kind === 'giant' ? o.R * (o.key === 'saturn' ? 7.5 : 6) : Math.min(camera.position.distanceTo(controls.target), defaultDist(o));
@@ -3773,7 +3779,7 @@ function skyOn(hemi) {
   if (EMBED && !SKY.on) parent.postMessage({ src: 'uas-ss', sky: true }, '*');   // the joined page puts its Scale list and tools away while you're on the ground
   if (topFold && !SKY.on && !topFold.folded()) { SKY.topOpen = true; topFold.set(true); }   // the planets/search panel starts put away in the sky
   skyPhotoLoad();
-  fly = null; SKY.hemi = hemi; SKY.az = hemi === 's' ? 0 : 180; SKY.alt = 22; SKY.fov = 75;   // face the side of the sky the Sun, Moon and planets cross
+  fly = null; SKY.hemi = hemi; SKY.az = hemi === 's' ? 0 : 180; SKY.alt = skyAlt0(); SKY.fov = 75;   // face the side of the sky the Sun, Moon and planets cross
   if (!SKY.on) {
     SKY.saved = { constel: opts.constel, orbits: opts.orbits, helix: opts.helix, mag: opts.mag };
     for (const k of ['helix', 'mag']) if (opts[k]) document.querySelector(`.tg[data-k="${k}"]`).click();   // galactic motion and magnetic fields mean nothing from the ground: off while standing there, back on after
@@ -4080,8 +4086,10 @@ function introFollow(camD) {
   introH.textContent = atE ? 'Earth' : INTRO0[0];
   introP.innerHTML = atE ? 'Our planet as it is at this moment: day and night, the clouds, the lights of the cities. <b>See the sky</b> stands you on the ground to look up at this moment\'s sky, from either hemisphere; pick a date to see any night (or eclipse) between 1800 and 2050. Scroll <b>out</b> to leave for the planets and the stars.' : INTRO0[1];
 }
-function skyBtnShow() { skyBtn.hidden = SKY.on; if (SKY.on) skyMenu.hidden = true; }   // always there beside Now, except while you're standing in the sky
-skyPanel.querySelectorAll('[data-az]').forEach(b => b.onclick = () => { SKY.az = +b.dataset.az; SKY.alt = 22; });
+function skyAlt0() { return innerWidth <= 760 ? 26 : 22; }   // where you first look, degrees up: on a phone the sky runs down to the open When & Where panel
+function skyBtnShow() { if (window.timeFold) timeFold.relabel();   // in the sky the clock's tab reads When & Where
+  skyBtn.hidden = SKY.on; if (SKY.on) skyMenu.hidden = true; }   // always there beside Now, except while you're standing in the sky
+skyPanel.querySelectorAll('[data-az]').forEach(b => b.onclick = () => { SKY.az = +b.dataset.az; SKY.alt = skyAlt0(); });
 document.getElementById('sky-exit').onclick = () => skyOff(false);
 // looking round: drag the sky, scroll or pinch to zoom the lens
 { let drag = null;
@@ -4103,9 +4111,14 @@ const topPanel = document.getElementById('top'), aboutBtn = document.getElementB
 const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.textContent = 'i'; aboutBtn.classList.toggle('on', !c); aboutBtn.setAttribute('aria-label', c ? 'Show intro' : 'Hide intro'); };
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
-if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
 var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top' });   // starts put away on a phone
-var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
+var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: () => SKY.on ? 'When & Where' : 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
+if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); HOME and the view buttons move into Layers
+  document.body.classList.add('nozoom'); const row = document.createElement('div'); row.className = 'views';
+  for (const id of ['p-home', 'p-top', 'p-edge', 'p-far']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; row.appendChild(b); }
+  document.querySelector('#legend .toggles').after(row);
+  row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
+}
 
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
   const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('time'), () => timeFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
@@ -4547,7 +4560,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=55620657" data-place="info" defer></script>
+<script src="../music/music.js?v=0c80c358" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

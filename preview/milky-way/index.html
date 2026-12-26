@@ -162,26 +162,31 @@
   #top.collapsed h1, #top.collapsed p { display:none; }
   @media (min-width: 761px) { body.embed #info { right: var(--rr, 140px); } }
   @media (max-width: 760px) {
-    #gohome { font-size: 10.5px !important; letter-spacing: 0 !important; }
     #top { width: calc(100% - 32px); }
     #top h1, #top p, #about { display: none !important; }   /* phones: the search menu is just the search box and its × — no title, intro or i button */
     #top.panel:not(.uas-folded) { padding-top: 8px !important; } #top .searchrow { padding-right: 34px; } #top > .uas-fold { top: 12px; }   /* the × sits beside the box */
     body.embed #top { width: calc(100% - 120px); }   /* joined page: clear of the Scale and Tools tabs on the right */
     #orbpanel:not(.uas-folded) { top: 110px; left: 16px; right: 16px; width: auto; transform: none; }   /* below the tab rows */
     #info { top: auto; bottom: 62px; left: 0; right: 0; width: auto; max-height: 208px; padding: 12px 16px; overflow-y: auto; z-index: 5; }   /* the full width of the phone, about a quarter of its height; scroll for the rest */
-    body:has(#info[style*="block"]:not(.uas-folded)) #controls:not(.uas-folded):not(.more) { bottom:278px; } #controls.more:not(.uas-folded) { z-index:6; }   /* the open Zoom buttons step up above the full-width card */
     #info .chip { display: none; } #info h2 { margin-top: 0 !important; padding-right: 30px; }   /* the name is the first line */
     #readout, #note { display: none; }
-    #t1panel, #acpanel, #qpanel, #ppanel { left: 16px; right: 84px; width: auto; bottom: 64px; max-height: 42vh; overflow-y: auto; }
+    #t1panel, #acpanel, #qpanel, #ppanel { left: 16px; right: 16px; width: auto; bottom: 64px; max-height: 42vh; overflow-y: auto; }
     #legend { max-height: 62vh; overflow-y: auto; z-index: 4; }
     #info.uas-folded { top: 64px; bottom: auto; left: 16px; right: auto; }   /* a folded card's tab sits up under the Search tab, clear of the bottom row */
     /* phones: the key in two tight columns with the layer switches under it, so both fit without scrolling */
-    #legend:not(.uas-folded) { left: 16px; right: 84px; width: auto; display: flex; flex-direction: column; }
+    #legend.uas-folded { left: auto; right: 16px; }   /* the same corner as on the Solar System */
+    #legend:not(.uas-folded) { left: 16px; right: 16px; width: auto; display: flex; flex-direction: column; }
     #legend .toggles { margin: 10px 0 0; max-width: none; }
     #legend-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; font-size: 11.5px; }
     #legend .row { margin: 2px 0; gap: 6px; line-height: 1.25; }
     #scale { bottom: 24px; }
   }
+
+  /* phones: no zoom panel (pinch zooms); its view buttons sit in the Layers panel */
+  body.nozoom #controls { display:none !important; }
+  .views { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .views button { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--text); font:italic 15px "IM Fell English", Georgia, serif; cursor:pointer; }
+  .views button br { display:none; }
 
   .homelink { display:inline-block; margin-bottom:10px; font:italic 15px "IM Fell English", Georgia, serif; letter-spacing:0.02em; color:var(--muted); text-decoration:none; }
   .homelink:hover, .homelink:focus-visible { color:var(--accent); }
@@ -194,7 +199,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=55620657"></script>
+<script src="../shared/close.js?v=0c80c358"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -215,12 +220,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=55620657"></script>
-<script src="../shared/frame.js?v=55620657"></script>
-<script src="../shared/clock.js?v=55620657"></script>
-<script src="../shared/fold.js?v=55620657"></script>
-<script src="../shared/perf.js?v=55620657"></script>
-<script src="../shared/galaxy-volume.js?v=55620657"></script>
+<script src="../shared/commons.js?v=0c80c358"></script>
+<script src="../shared/frame.js?v=0c80c358"></script>
+<script src="../shared/clock.js?v=0c80c358"></script>
+<script src="../shared/fold.js?v=0c80c358"></script>
+<script src="../shared/perf.js?v=0c80c358"></script>
+<script src="../shared/galaxy-volume.js?v=0c80c358"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -4720,7 +4725,12 @@ if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — openin
     for (const [el] of P) was.set(el, isOpen(el)); });
   for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
 }
-if (UAS_FOLD.phone.matches) UAS_FOLD.foldable(document.getElementById('controls'), { title: 'Zoom', arrow: '▴' });   // phones: the zoom/views buttons start put away too
+if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); HOME and the view buttons move into Layers
+  document.body.classList.add('nozoom'); const row = document.createElement('div'); row.className = 'views';
+  for (const id of ['gohome', 'go3d', 'spin']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; if (id === 'spin') b.textContent = 'Spin ↻'; row.appendChild(b); }
+  document.querySelector('#legend .toggles').after(row);
+  row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
+}
 UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined }); }
 
@@ -4730,7 +4740,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=55620657" data-place="info" defer></script>
+<script src="../music/music.js?v=0c80c358" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
