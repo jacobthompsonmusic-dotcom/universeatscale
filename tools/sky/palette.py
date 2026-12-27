@@ -38,3 +38,4 @@ else:
         im = Image.fromarray(out); im.save(f'{R}mw16_{i}.jpg', quality=84, optimize=True, progressive=True); full.paste(im, (8192 * i, 0))
     full.resize((8192, 4096), Image.LANCZOS).save(R + 'mw8k.jpg', quality=86, optimize=True, progressive=True)
     full.resize((2048, 1024), Image.LANCZOS).save(R + 'mw2k.jpg', quality=88, optimize=True, progressive=True)
+    full.resize((4096, 2048), Image.LANCZOS).save(R + 'mw4k.jpg', quality=74, optimize=True, progressive=True)   # phones
