@@ -56,5 +56,15 @@
     if (parent !== window) send(parent, d); for (const k of kids()) send(k, d); }
   addEventListener('message', e => { const g = e.data && e.data.uasFoldOpen; if (!g || typeof g !== 'string' || !phone.matches) return; foldGroup(g);
     const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, e.data); } });   // from one map: pass it on to the other
-  window.UAS_FOLD = { foldable, foldAll, phone, join, opened };
+  // the info card's facts, as <dt>/<dd> pairs. Phones: two short facts share a line (a later short one moves up beside an earlier one); long ones keep a whole line
+  const plain = v => String(v).replace(/<[^>]*>/g, ''), short = r => plain(r[0]).length <= 12 && plain(r[1]).length <= 14;
+  function facts(rows) {
+    const one = ([k, v], c) => `<dt${c ? ` class="${c}"` : ''}>${k}</dt><dd${c ? ` class="${c}"` : ''}>${v}</dd>`;
+    if (innerWidth > 760) return rows.map(r => one(r)).join('');
+    const left = rows.slice(); let h = '';
+    while (left.length) { const r = left.shift(), i = short(r) ? left.findIndex(short) : -1;
+      h += i < 0 ? one(r) : one(r, 'half') + one(left.splice(i, 1)[0], 'half'); }
+    return h;
+  }
+  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, facts };
 })();
