@@ -14,6 +14,7 @@
     '.uas-folded > :not(.uas-tab) { display: none !important; }',
     '.uas-folded > .uas-tab { display: block; border: 0; background: none; color: #f3e7c6; font: italic 15px "IM Fell English", Georgia, serif; letter-spacing: 0.02em; padding: 8px 14px; cursor: pointer; white-space: nowrap; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; }',
     '.uas-folded > .uas-tab:hover, .uas-folded > .uas-tab:focus-visible { color: #ffcf6e; outline: none; }',
+    '.uas-home { right: 16px; bottom: 62px; z-index: 3; box-sizing: border-box; width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; color: #f3e7c6; cursor: pointer; }',
     '@media (max-width: 760px), (max-height: 620px) {',
     '  .uas-fold { width: 34px; height: 34px; font-size: 22px; line-height: 34px; }',
     '  .uas-foldable-pad { padding-top: 36px !important; }',
@@ -66,5 +67,21 @@
       h += i < 0 ? one(r) : one(r, 'half') + one(left.splice(i, 1)[0], 'half'); }
     return h;
   }
-  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, facts };
+  // phones: Home as a house icon on its own, just above the Layers tab; it moves up above whatever is open in that corner
+  function homeButton(btn, panels) {
+    btn.className = 'panel uas-home';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.6V20h4.2v-5.6h3.6V20H18V9.6"/></svg>';
+    btn.addEventListener('pointerdown', e => e.stopPropagation());
+    document.body.appendChild(btn);
+    const SIZE = 42, BASE = 62, GAP = 8; let queued = false;
+    const place = () => { queued = false; let b = BASE;
+      const rs = panels.map(p => p.getBoundingClientRect()).filter(r => r.width && r.height && r.right > innerWidth - 16 - SIZE).sort((x, y) => y.bottom - x.bottom);
+      for (const r of rs) if (r.top < innerHeight - b + GAP && r.bottom > innerHeight - b - SIZE - GAP) b = Math.max(b, innerHeight - r.top + GAP);
+      btn.style.bottom = b + 'px'; };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
+    const mo = new MutationObserver(queue), ro = new ResizeObserver(queue);
+    for (const p of panels) { mo.observe(p, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); ro.observe(p); }
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', queue); queue();
+  }
+  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, facts, homeButton };
 })();

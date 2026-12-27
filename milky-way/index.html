@@ -4733,10 +4733,11 @@ if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — openin
     for (const [el] of P) was.set(el, isOpen(el)); });
   for (const [el] of P) { was.set(el, isOpen(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }); }
 }
-if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); HOME and the view buttons move into Layers
+if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); the view buttons move into Layers, Home becomes a house icon above it
   document.body.classList.add('nozoom'); const row = document.createElement('div'); row.className = 'views';
-  for (const id of ['gohome', 'go3d', 'spin']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; if (id === 'spin') b.textContent = 'Spin ↻'; row.appendChild(b); }
+  for (const id of ['go3d', 'spin']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; if (id === 'spin') b.textContent = 'Spin ↻'; row.appendChild(b); }
   document.querySelector('#legend .toggles').after(row);
+  { const h = document.getElementById('gohome'); UAS_FOLD.homeButton(h, ['info', 'legend', 't1panel', 'acpanel', 'qpanel', 'ppanel'].map(id => document.getElementById(id))); h.addEventListener('click', () => { if (legFold) legFold.set(true); }); }   // Home: a house icon above the Layers tab
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
 UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too

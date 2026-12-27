@@ -271,10 +271,10 @@
   .views { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
   .views button { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--text); font:italic 15px "IM Fell English", Georgia, serif; cursor:pointer; }
   .views button br { display:none; }
-  body.sky .views button:not(#p-home) { display:none; }
+  body.sky .views { display:none; }
   body.nozoom #legend .hint { display:none; }   /* phones: just the buttons, no explanatory text */
   body.nozoom #legend { box-sizing:border-box; max-width:calc(100% - 32px); }
-  body.nozoom #legend .views { flex-wrap:nowrap; gap:4px; } body.nozoom #legend .views button { flex:1 1 auto; padding:5px 4px; font-size:13.5px; white-space:nowrap; }   /* HOME, TOP VIEW, SIDE VIEW, STARS on one row */
+  body.nozoom #legend .views { flex-wrap:nowrap; gap:4px; } body.nozoom #legend .views button { flex:1 1 auto; padding:5px 4px; font-size:13.5px; white-space:nowrap; }   /* TOP VIEW, SIDE VIEW, STARS on one row */
   #timex { display:none; border:0; background:none; color:rgba(236,228,206,0.6); font:22px/1 Georgia, serif; padding:4px 8px; cursor:pointer; }
   .arrsvg { width:1em; height:0.72em; vertical-align:-0.02em; display:inline-block; }
   body.walk > :not(canvas):not(#labels):not(#skydirs):not(#hx-dir):not(script):not(style) { display:none !important; }   /* spacewalk: just the view (and its names) */
@@ -4127,10 +4127,11 @@ aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top' });   // starts put away on a phone
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: () => SKY.on ? 'When & Where' : 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
-if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); HOME and the view buttons move into Layers
+if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); the view buttons move into Layers, Home becomes a house icon above it
   document.body.classList.add('nozoom'); const row = document.createElement('div'); row.className = 'views';
-  for (const id of ['p-home', 'p-top', 'p-edge', 'p-far']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; row.appendChild(b); }
+  for (const id of ['p-top', 'p-edge', 'p-far']) { const b = document.getElementById(id); if (b.innerHTML.includes('<br>')) b.textContent = b.innerHTML.replace('<br>', ' '); b.className = ''; row.appendChild(b); }
   document.querySelector('#legend .toggles').after(row);
+  { const h = document.getElementById('p-home'); UAS_FOLD.homeButton(h, ['info', 'time', 'legend'].map(id => document.getElementById(id))); h.addEventListener('click', () => { if (legFold) legFold.set(true); }); }   // Home: a house icon above the Layers tab
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
 
