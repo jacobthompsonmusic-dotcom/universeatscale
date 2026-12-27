@@ -287,7 +287,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=fa98dfe1"></script>
+<script src="../shared/close.js?v=79d7d45c"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=fa98dfe1"></script>
-<script src="../shared/frame.js?v=fa98dfe1"></script>
-<script src="../shared/clock.js?v=fa98dfe1"></script>
-<script src="../shared/fold.js?v=fa98dfe1"></script>
-<script src="baked/manifest.js?v=fa98dfe1"></script>
-<script src="../shared/perf.js?v=fa98dfe1"></script>
-<script src="../shared/galaxy-volume.js?v=fa98dfe1"></script>
+<script src="../shared/commons.js?v=79d7d45c"></script>
+<script src="../shared/frame.js?v=79d7d45c"></script>
+<script src="../shared/clock.js?v=79d7d45c"></script>
+<script src="../shared/fold.js?v=79d7d45c"></script>
+<script src="baked/manifest.js?v=79d7d45c"></script>
+<script src="../shared/perf.js?v=79d7d45c"></script>
+<script src="../shared/galaxy-volume.js?v=79d7d45c"></script>
 <script>
 (() => {
 'use strict';
@@ -3005,7 +3005,7 @@ function makeLabels() {
 const GC_LY = 26990, GC_DIR = (() => { const l = 359.944 * DEG, b = -0.046 * DEG; return galToScene(Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)); })();
 const gcEl = document.createElement('div'); gcEl.className = 'lab gc'; gcEl.title = 'Direction of the centre of the Milky Way, about 27,000 light-years away';
 labelBox.appendChild(gcEl);
-gcEl.addEventListener('click', ev => { ev.stopPropagation(); if (EMBED) parent.postMessage({ src: 'uas-ss', go: 'milky-way' }, '*'); });
+gcEl.addEventListener('click', ev => { ev.stopPropagation(); if (EMBED) parent.postMessage({ src: 'uas-ss', go: 'galactic-centre' }, '*'); });
 function updateGC() {
   const ga = sstep(Math.log(camNom.distanceTo(controls.target) / AUS), Math.log(70000), Math.log(110000));   // only once you're out past the Oort cloud
   if (ga < 0.01) { gcEl.style.display = 'none'; return; }
@@ -3303,9 +3303,10 @@ canvas.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > (touch ? SLOP : 8)) { TAP.last = null; return; }   // (a click with a little hand wobble still counts)
   if (!touch) return pickAt(e);
   const now = performance.now(), L = TAP.last;
-  if (L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) { TAP.last = null; doubleTap(L.o); return; }   // the first tap's pick wins, wherever things have slid to since
+  if (L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) { TAP.last = null; if (L.o) cardUp(); doubleTap(L.o); return; }   // the first tap's pick wins, wherever things have slid to since
   if (sunArrowAt(e.clientX, e.clientY)) { flyTo(SUN); TAP.last = { t: now, x: e.clientX, y: e.clientY, o: SUN }; return; }   // the arrow to the Sun: one tap goes there
   if (!(bodyUnder(e.clientX, e.clientY, 6) || !tapLabel(e.clientX, e.clientY))) { /* its name was tapped: picked */ } else pickAt(e);
+  cardUp();
   TAP.last = { t: now, x: e.clientX, y: e.clientY, o: selected };
 });
 function sunArrowAt(X, Y) {   // (nothing when the arrow is hidden: its box has no width)
@@ -3318,6 +3319,7 @@ function tapLabel(X, Y) {
     const r = el.getBoundingClientRect(); if (r.width && X > r.left - 6 && X < r.right + 6 && Y > r.top - 8 && Y < r.bottom + 8) { el.click(); return true; } }
   return false;
 }
+const cardUp = () => { if (selected && infoFold && infoFold.folded()) infoFold.set(false); };   // a finger tap on something brings its card up, even if its × had put it away
 function doubleTap(o) {   // zoom in: to what was tapped, closer still if we're already there, or just closer on empty sky
   if (o && o.in) o = o.planet; else if (o && o.kind === 'site') o = o.body;
   if (SKY.on) { if (o && o !== EARTH) flyTo(o); else skyZoom(0.6); return; }
@@ -4443,7 +4445,7 @@ if (EMBED) addEventListener('message', e => {
   if (m.cmd === 'walk') { document.body.classList.toggle('walk', !!m.on); bumpIdle(); return; }
   if (m.cmd === 'pause') paused = true;
   else if (m.cmd === 'resume') wake();
-  else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; wake(); }
+  else if (m.cmd === 'enter') { enterFrom(m.s, m.yaw, m.tilt); entry = m.rate ? { rate: m.rate, t: performance.now() } : null; if (m.card) { select(SUN); cardUp(); } wake(); }
   else if (m.cmd === 'fly') { wake(); if (m.key === 'all') document.getElementById('p-all').onclick(); else if (m.key === 'far') goFar(m.span); else if (byKey(m.key)) flyTo(byKey(m.key)); if (m.dur && fly) fly.dur = m.dur; if (m.turn && fly) fly.turn = m.turn; }   // turn: [start, end] of the flight (0–1) over which the look swings to the new target
   else if (m.cmd === 'playtoggle') { playBtn.click(); }
   else if (m.cmd === 'diag') { if (m.k === 'labels') document.body.classList.toggle('diag-nolab', !m.on);
@@ -4574,7 +4576,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=fa98dfe1" data-place="info" defer></script>
+<script src="../music/music.js?v=79d7d45c" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

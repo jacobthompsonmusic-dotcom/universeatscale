@@ -192,6 +192,7 @@
   .views { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
   .views button { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--text); font:italic 15px "IM Fell English", Georgia, serif; cursor:pointer; }
   .views button br { display:none; }
+  body.nozoom #legend .views { flex-wrap:nowrap; gap:4px; } body.nozoom #legend .views button { flex:1 1 auto; padding:5px 4px; font-size:13.5px; white-space:nowrap; }   /* phones: the view buttons on one row, as on the Solar System */
 
   .homelink { display:inline-block; margin-bottom:10px; font:italic 15px "IM Fell English", Georgia, serif; letter-spacing:0.02em; color:var(--muted); text-decoration:none; }
   .homelink:hover, .homelink:focus-visible { color:var(--accent); }
@@ -204,7 +205,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=fa98dfe1"></script>
+<script src="../shared/close.js?v=79d7d45c"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -225,12 +226,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=fa98dfe1"></script>
-<script src="../shared/frame.js?v=fa98dfe1"></script>
-<script src="../shared/clock.js?v=fa98dfe1"></script>
-<script src="../shared/fold.js?v=fa98dfe1"></script>
-<script src="../shared/perf.js?v=fa98dfe1"></script>
-<script src="../shared/galaxy-volume.js?v=fa98dfe1"></script>
+<script src="../shared/commons.js?v=79d7d45c"></script>
+<script src="../shared/frame.js?v=79d7d45c"></script>
+<script src="../shared/clock.js?v=79d7d45c"></script>
+<script src="../shared/fold.js?v=79d7d45c"></script>
+<script src="../shared/perf.js?v=79d7d45c"></script>
+<script src="../shared/galaxy-volume.js?v=79d7d45c"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -381,7 +382,7 @@ void main() {
 </div>
 <div id="scale"><div class="bar" id="scale-bar"></div><span id="scale-label"></span></div>
 <div id="tip"></div>
-<button id="gc" title="The centre of the Milky Way — click to go there"></button>
+<button id="gc" title="The centre of the Milky Way — click to see the whole galaxy from above"></button>
 <div id="note">Star positions: Gaia DR3 &amp; Hipparcos parallaxes (AT-HYG v3.2) · Sun–centre distance 8.275 kpc (GRAVITY 2021) · far-side arms extrapolated</div>
 
 <script>
@@ -2594,7 +2595,7 @@ function zoomAnchor(X, Y, f) {
 function handOver(s, into, rate) {
   if (view.tilt < 0) { view.tilt = -view.tilt; view.yaw += Math.PI; }   // the same line of sight, the right way up
   view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; view.s = s; anim = null; following = true; draw();
-  parent.postMessage({ src: 'uas-mw', dive: true, into: !!into, s, rate: rate || 0, yaw: view.yaw, tilt: view.tilt }, '*');   // into: carry on in to the planets
+  parent.postMessage({ src: 'uas-mw', dive: true, into: !!into, card: !!into && cardOpen() && selected.type === 'sun', s, rate: rate || 0, yaw: view.yaw, tilt: view.tilt }, '*');   // into: carry on in to the planets
 }
 function sunDive(X, Y, f) {
   if (!EMBED || !ssReady || f <= 1 || viewSpan() > 60) return false;
@@ -2616,7 +2617,7 @@ function sunDive(X, Y, f) {
   anim = null; draw(); return true;
 }
 function diveToSun() {   // fly to the Sun, then hand over to the Solar System (on its own page, open it)
-  const M = Math.min(Wd, Ht); select(null);
+  const M = Math.min(Wd, Ht); if (!(UAS_FOLD.phone.matches && selected && selected.type === 'sun')) select(null);   // (phones: the Sun's card stays up on the way in)
   // from far out (Local Group and beyond) the view's centre may be the Milky Way's heart: re-centre on the Sun first (27,000 ly is nothing
   // at that scale), or the flight would close in on Sagittarius A* and only swing over to the Sun at the end
   if (viewSpan() > 5e6) { anim = null; view.x = SUNW.x; view.y = SUNW.y; view.z = SUNW.z; setupView(); }
@@ -2670,7 +2671,9 @@ function zoomAt(X, Y, f) {
 
 // While the centre of the galaxy is off screen, a pointer on the edge shows the way to it (hidden once you've pulled back out of the galaxy)
 const GC = OBJ.find(o => o.name === 'Sagittarius A*'), gcEl = document.getElementById('gc');
-gcEl.onclick = () => select(GC, true);
+// a click on the pointer pulls out to the whole galaxy from overhead, with Sagittarius A* in the middle (and picked, so zooming in heads for it)
+function gcOverhead() { select(GC); flyTo(GC.x, GC.y, GC.z, 118000, { orient: { yaw: 0, tilt: 0 } }); }
+gcEl.onclick = gcOverhead;
 function updateGC() {
   if (following || viewSpan() > 250000) { gcEl.style.display = 'none'; return; }
   let [X, Y] = proj(GC.x, GC.y, GC.z); if (!isFinite(X)) [X, Y] = projFlat(GC.x, GC.y, GC.z);
@@ -4514,14 +4517,16 @@ cv.addEventListener('pointermove', e => {
     } else tip.style.display = 'none';
   }
 });
+const cardUp = () => { if (selected && infoFold && infoFold.folded()) infoFold.set(false); };   // a finger tap on something brings its card up, even if its × had put it away
 const endPtr = e => {
   pointers.delete(e.pointerId);
   if (drag && drag.moved <= (drag.touch ? 14 : 8) && e.type === 'pointerup' && drag.btn !== 2) {   // (a click with a little hand wobble still counts)   // a click (not a drag) picks, whichever way drags turn
     const now = performance.now(), touch = e.pointerType === 'touch', L = lastTap;
     if (touch && L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) {   // a second tap close to the first: fly in, to what the first one picked (not to whatever is under the finger now)
-      lastTap = null; tapFlyAt = now; if (L.o) { if (selected !== L.o) select(L.o, false); SELT = now; } flyIn(e.clientX, e.clientY);
+      lastTap = null; tapFlyAt = now; if (L.o) { if (selected !== L.o) select(L.o, false); SELT = now; cardUp(); } flyIn(e.clientX, e.clientY);
     } else {
       const o = (touch && fingerPick(e.clientX, e.clientY)) || pick(e.clientX, e.clientY, true); select(o || null, false);
+      if (touch) cardUp();
       if (touch) lastTap = { t: now, x: e.clientX, y: e.clientY, o: o || null };
     }
   }
@@ -4618,6 +4623,7 @@ if (EMBED) {
     else if (m.cmd === 'diag') { if (m.k === 'mwStars') opts.stars = m.on; else if (m.k === 'mwTwinkle') { if (TW.cv) TW.cv.style.visibility = m.on ? '' : 'hidden'; } else DIAGM[m.k] = !m.on; GX.key = ''; draw(); }
     else if (m.cmd === 'prefetch') {   // the journey's sights, readied quietly in the background: their photos, the black hole, the CMB
       const names = (m.names || []).slice(); const next = () => { const n = names.shift(); if (!n) { try { if (!LITE && !bhGL && !bhFailed) bhInit(); } catch (e) {} return; } if (NEB[n]) nebImg(n); (window.requestIdleCallback || setTimeout)(next, { timeout: 1500 }); }; next(); }
+    else if (m.cmd === 'go' && m.key === 'gc') { following = false; gcOverhead(); }
     else if (m.cmd === 'go') { following = false; select(null);
       if (m.key === 'stars') flyTo(SUNW.x, SUNW.y, SUNW.z, 60);
       else document.getElementById({ milkyway: 'goall', lg: 'golg', lan: 'golan', obs: 'goobs' }[m.key]).onclick(); }
@@ -4745,7 +4751,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=fa98dfe1" data-place="info" defer></script>
+<script src="../music/music.js?v=79d7d45c" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
