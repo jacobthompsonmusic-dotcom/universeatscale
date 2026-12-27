@@ -287,7 +287,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=2a646b2e"></script>
+<script src="../shared/close.js?v=ad628014"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=2a646b2e"></script>
-<script src="../shared/frame.js?v=2a646b2e"></script>
-<script src="../shared/clock.js?v=2a646b2e"></script>
-<script src="../shared/fold.js?v=2a646b2e"></script>
-<script src="baked/manifest.js?v=2a646b2e"></script>
-<script src="../shared/perf.js?v=2a646b2e"></script>
-<script src="../shared/galaxy-volume.js?v=2a646b2e"></script>
+<script src="../shared/commons.js?v=ad628014"></script>
+<script src="../shared/frame.js?v=ad628014"></script>
+<script src="../shared/clock.js?v=ad628014"></script>
+<script src="../shared/fold.js?v=ad628014"></script>
+<script src="baked/manifest.js?v=ad628014"></script>
+<script src="../shared/perf.js?v=ad628014"></script>
+<script src="../shared/galaxy-volume.js?v=ad628014"></script>
 <script>
 (() => {
 'use strict';
@@ -3304,9 +3304,14 @@ canvas.addEventListener('pointerup', e => {
   if (!touch) return pickAt(e);
   const now = performance.now(), L = TAP.last;
   if (L && now - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48) { TAP.last = null; doubleTap(L.o); return; }   // the first tap's pick wins, wherever things have slid to since
+  if (sunArrowAt(e.clientX, e.clientY)) { flyTo(SUN); TAP.last = { t: now, x: e.clientX, y: e.clientY, o: SUN }; return; }   // the arrow to the Sun: one tap goes there
   if (!(bodyUnder(e.clientX, e.clientY, 6) || !tapLabel(e.clientX, e.clientY))) { /* its name was tapped: picked */ } else pickAt(e);
   TAP.last = { t: now, x: e.clientX, y: e.clientY, o: selected };
 });
+function sunArrowAt(X, Y) {   // (nothing when the arrow is hidden: its box has no width)
+  if (!SUN.el.classList.contains('edge')) return false;
+  const r = SUN.el.getBoundingClientRect(); return r.width > 0 && X > r.left - 8 && X < r.right + 8 && Y > r.top - 10 && Y < r.bottom + 10;
+}
 // on a touch screen names let the finger through (so a drag can start on one); a tap on a name still picks it
 function tapLabel(X, Y) {
   for (const el of labelBox.children) { if (el.style.display === 'none' || el.classList.contains('mark') || el.classList.contains('nearstar')) continue;
@@ -4569,7 +4574,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=2a646b2e" data-place="info" defer></script>
+<script src="../music/music.js?v=ad628014" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
