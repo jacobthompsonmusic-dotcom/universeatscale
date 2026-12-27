@@ -287,7 +287,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=6190bfff"></script>
+<script src="../shared/close.js?v=2a646b2e"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=6190bfff"></script>
-<script src="../shared/frame.js?v=6190bfff"></script>
-<script src="../shared/clock.js?v=6190bfff"></script>
-<script src="../shared/fold.js?v=6190bfff"></script>
-<script src="baked/manifest.js?v=6190bfff"></script>
-<script src="../shared/perf.js?v=6190bfff"></script>
-<script src="../shared/galaxy-volume.js?v=6190bfff"></script>
+<script src="../shared/commons.js?v=2a646b2e"></script>
+<script src="../shared/frame.js?v=2a646b2e"></script>
+<script src="../shared/clock.js?v=2a646b2e"></script>
+<script src="../shared/fold.js?v=2a646b2e"></script>
+<script src="baked/manifest.js?v=2a646b2e"></script>
+<script src="../shared/perf.js?v=2a646b2e"></script>
+<script src="../shared/galaxy-volume.js?v=2a646b2e"></script>
 <script>
 (() => {
 'use strict';
@@ -2453,7 +2453,7 @@ function stepFly(t) {
   const l0 = Math.log(Math.max(fly.d0, 1e-4)), l1 = Math.log(fly.dist), d = Math.exp(l0 + (l1 - l0) * e);
   const dir = fly.dir0.clone().applyQuaternion(new THREE.Quaternion().slerp(fly.q, e));
   camera.position.copy(dir.multiplyScalar(d));
-  if (k >= 1) { const o = fly.o; fly = null; if (CARD === o) cardBack(); }
+  if (k >= 1) fly = null;
 }
 
 // ===================================================================
@@ -2703,7 +2703,7 @@ function select(o) {
   if (typeof infoFold !== 'undefined' && infoFold) { if (o !== prevSel) { infoFold.set(false); document.getElementById('info').scrollTop = 0; } else infoFold.relabel(); }   // a new pick opens its card, at the top
 }
 // the card's × folds it to a tab named after what's selected; the selection stays (click empty space to let go of it)
-var infoFold = UAS_FOLD.foldable(document.getElementById('info'), { closeBtn: document.querySelector('#info .close'), title: () => selected ? (selected.name || document.getElementById('info-nm').textContent) : 'Info', startFolded: false, arrow: UAS_FOLD.phone.matches ? '▴' : '▾' });
+var infoFold = UAS_FOLD.foldable(document.getElementById('info'), { closeBtn: document.querySelector('#info .close'), title: () => selected ? (selected.name || document.getElementById('info-nm').textContent) : 'Info', startFolded: false, keep: true, arrow: UAS_FOLD.phone.matches ? '▴' : '▾' });   // keep: taps, double taps and drags on the map leave the card up; only its own × puts it away
 document.getElementById('info-go').onclick = () => { if (selected && focus !== selected) flyTo(selected); };
 // ---- seeing through the clouds: the surfaces under Venus's and Titan's atmospheres have been mapped from orbit (Earth's clouds can simply be cleared)
 const ROCKY_DAY = {   // sunrise to sunrise, and one turn against the stars; axis tilt from the orbit
@@ -3313,14 +3313,10 @@ function tapLabel(X, Y) {
     const r = el.getBoundingClientRect(); if (r.width && X > r.left - 6 && X < r.right + 6 && Y > r.top - 8 && Y < r.bottom + 8) { el.click(); return true; } }
   return false;
 }
-// phones: a double tap puts the card away so the flight has the whole screen; it comes back on arrival (unless something else was picked, or the clock or layers opened, on the way)
-let CARD = null;
-function cardBack() { const o = CARD; CARD = null; if (o && selected === o && infoFold && infoFold.folded() && timeFold.folded() && legFold.folded()) infoFold.set(false); }
 function doubleTap(o) {   // zoom in: to what was tapped, closer still if we're already there, or just closer on empty sky
   if (o && o.in) o = o.planet; else if (o && o.kind === 'site') o = o.body;
-  CARD = o || null;
-  if (SKY.on) { if (o && o !== EARTH) flyTo(o); else { skyZoom(0.6); cardBack(); } return; }
-  if (!o || o === focus) { if (!ZOOM_OK) return; const L = camera.position.distanceTo(controls.target); if (o && L > radiusOf(o) * 200) flyTo(o); else { dolly(0.5); cardBack(); } return; }   // (already there: the card is straight back)
+  if (SKY.on) { if (o && o !== EARTH) flyTo(o); else skyZoom(0.6); return; }
+  if (!o || o === focus) { if (!ZOOM_OK) return; const L = camera.position.distanceTo(controls.target); if (o && L > radiusOf(o) * 200) flyTo(o); else dolly(0.5); return; }
   flyTo(o);
 }
 if (TOUCHY) {   // steadier fingers: a tap's wobble doesn't turn the view, and a pinch only zooms (two fingers sliding together still move)
@@ -4573,7 +4569,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=6190bfff" data-place="info" defer></script>
+<script src="../music/music.js?v=2a646b2e" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
