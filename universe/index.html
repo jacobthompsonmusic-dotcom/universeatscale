@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) { #tourfade, #tourcap { transition-duration: .2s; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="../shared/close.js?v=d7715e67"></script>
+<script src="../shared/close.js?v=fa98dfe1"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -339,7 +339,7 @@ if (LAZY_MW) toolsFold(true);   // phones: the tools start put away behind their
 const walkBtn = document.getElementById('walkbtn'), helpBtn = document.getElementById('helpbtn'), tourBtn = document.getElementById('tourbtn');
 helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-to card, any time (it lives on the home page)
 (function follow() { const mu = document.querySelector('.uas-mu-btn'); if (mu && !document.body.classList.contains('walk')) { const r = mu.getBoundingClientRect();
-  // the tools sit in a neat 3-wide grid under the Scale list, at every level: ♪, Camera, Spacewalk on top; Journey, How to explore, × beneath.
+  // the tools sit in a neat 3-wide grid under the Scale list, at every level: ♪, Camera, × on top; Journey, How to explore, Spacewalk beneath.
   // The soundtrack script still decides where the grid goes (its own spot for ♪, read from its style); the note itself is moved to the first cell
   if (r.width) { let hasHelp = false; try { hasHelp = !!top.UAS_HOWTO; } catch (e) {}
     const T = parseFloat(mu.style.top), Rr = parseFloat(mu.style.right), top0 = isFinite(T) ? T : r.top, R = isFinite(Rr) ? Rr : innerWidth - r.right, bh = r.height;
@@ -347,13 +347,13 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
     if (ladOpen) follow.lw = lad.offsetWidth;   // the grid keeps the open list's width when the list is folded (the sky): folded, it was squeezed into the Scale tab's width and the buttons overlapped
     const lw = ladOpen ? lad.offsetWidth : Math.max(follow.lw || 0, 3 * bh + 12), gap = 6, cw = innerWidth <= 760 ? bh : Math.max(bh, (lw - 2 * gap) / 3);
     const B = document.body.style; B.setProperty('--toolw', cw + 'px');
-    const phoneCol = innerWidth <= 760;   // phones: the tools in one column down the side
-    const at = (col, row) => phoneCol ? [top0 + (row * 3 + (2 - col)) * (bh + gap), R] : [top0 + row * (bh + gap), R + col * (cw + gap)];
+    const phoneCol = innerWidth <= 760;   // phones: the tools in one column down the side, under the × (which sits where the Tools tab was)
+    const at = (col, row) => phoneCol ? [top0 + (row * 3 + (2 - col) + 1) * (bh + gap), R] : [top0 + row * (bh + gap), R + col * (cw + gap)];
     const put = (el, col, row) => { const [t, rr] = at(col, row); el.style.top = t + 'px'; el.style.height = bh + 'px'; el.style.width = cw + 'px'; el.style.right = rr + 'px'; el.hidden = false; };
     { const [t, rr] = at(2, 0); B.setProperty('--mut', t + 'px'); B.setProperty('--mur', rr + 'px'); document.body.classList.add('toolgrid'); }
-    put(snapBtn, 1, 0); put(walkBtn, 0, 0); put(tourBtn, 2, 1);
+    put(snapBtn, 1, 0); if (phoneCol) put(walkBtn, 0, 0); else put(walkBtn, hasHelp ? 0 : 1, 1); put(tourBtn, 2, 1);
     if (hasHelp) put(helpBtn, 1, 1);
-    put(toolsX, hasHelp ? 0 : 1, 1);
+    put(toolsX, 0, 0); if (phoneCol) toolsX.style.top = top0 + 'px';   // the × comes first: top of the phone column, top right of the desktop grid
     toolsTab.style.top = top0 + 'px'; toolsTab.style.height = bh + 'px'; toolsTab.style.right = R + 'px'; toolsTab.hidden = false;
     if (SKYV.on && lad) { const lr = lad.getBoundingClientRect(); if (lr.height) { toolsTab.style.top = (lr.bottom + 6) + 'px'; toolsTab.style.right = (innerWidth - lr.right) + 'px'; } else { toolsTab.style.top = toolsTab.style.right = '16px'; } } } }   // in the sky: right under the folded Scale tab (on phones the Scale tab is hidden there, so in its corner)
   { // the right-hand column (Scale list and tools): the maps keep their cards and the zodiac wheel clear of it
@@ -527,7 +527,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'd7715e67';
+const UAS_V = 'fa98dfe1';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -541,9 +541,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=d7715e67"></script>
+<script src="../shared/fold.js?v=fa98dfe1"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=d7715e67" data-place="ladder" defer></script>
+<script src="../music/music.js?v=fa98dfe1" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
