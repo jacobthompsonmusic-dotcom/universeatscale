@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) { #tourfade, #tourcap { transition-duration: .2s; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="../shared/close.js?v=e6b6507b"></script>
+<script src="../shared/close.js?v=79d7d45c"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -233,7 +233,7 @@ function runPending() { const p = st.pending; if (!p || p.map !== st.driver) ret
 function ssCard() { try { const d = ssEl.contentDocument, i = d.getElementById('info'); return i.style.display === 'block' && !i.classList.contains('uas-folded'); } catch (e) { return true; } }   // is the Solar System's info card open?
 function toMap() { st.driver = 'mw'; show(); toSS({ cmd: 'pause' }); toMW({ cmd: 'release', card: ssCard() }); runPending();
   if (LAZY_MW) setTimeout(() => { if (st.driver === 'mw') toSS({ cmd: 'free' }); }, 1500); }   // phones: the Solar System gives its graphics memory back while out here
-function toSolar(m) { st.driver = 'ss'; ssEl.style.opacity = 0; show(); toSS({ cmd: 'enter', s: m.s, yaw: m.yaw, tilt: m.tilt, rate: m.rate || 0 }); setTimeout(runPending, 60); }
+function toSolar(m) { st.driver = 'ss'; ssEl.style.opacity = 0; show(); toSS({ cmd: 'enter', s: m.s, yaw: m.yaw, tilt: m.tilt, rate: m.rate || 0, card: !!m.card }); setTimeout(runPending, 60); }
 
 function go(key) {
   const s = STOPS[key]; if (!s) return;
@@ -528,7 +528,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = 'e6b6507b';
+const UAS_V = '79d7d45c';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -542,9 +542,9 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=e6b6507b"></script>
+<script src="../shared/fold.js?v=79d7d45c"></script>
 <script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=e6b6507b" data-place="ladder" defer></script>
+<script src="../music/music.js?v=79d7d45c" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
