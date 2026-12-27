@@ -60,7 +60,7 @@
 
   /* the sign sits over a field of stars (#bgstars), the live view loading out of sight beneath;
      below the first screen (credits, tip) it turns solid */
-  #welcome { position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain;
+  #welcome { position: fixed; inset: 0; z-index: 5; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     background: linear-gradient(to bottom, rgba(5,6,11,0.28) 0, rgba(5,6,11,0.16) 70vh, rgba(5,6,11,0.85) 100vh, var(--sky) 115vh) local;
     transition: opacity .75s ease, transform .9s cubic-bezier(.3, 0, .2, 1); }
   /* behind the sign: just a field of stars (the map loads underneath, out of sight, and shows as you enter) */
@@ -152,6 +152,7 @@
   footer { border-top: 1px solid var(--rule); padding: 20px 0 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13.5px; color: var(--dim); }
 
   @media (max-width: 640px) {
+    h1 { font-size: clamp(58px, 17.5vw, 84px); }   /* phones: the title nearly fills the width */
     .credits { grid-template-columns: 1fr; gap: 2px; }
     .credits dt { text-align: left; margin-top: 14px; }
     section { padding: 44px 0; }
@@ -371,4 +372,4 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2026-12-26T03:30:30Z from 1b3bfbd -->
+<!-- preview built 2026-12-27T14:21:01Z from e6d6530 -->
