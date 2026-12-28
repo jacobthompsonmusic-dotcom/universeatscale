@@ -57,14 +57,6 @@
     if (parent !== window) send(parent, d); for (const k of kids()) send(k, d); }
   addEventListener('message', e => { const g = e.data && e.data.uasFoldOpen; if (!g || typeof g !== 'string' || !phone.matches) return; foldGroup(g);
     const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, e.data); } });   // from one map: pass it on to the other
-  // the info card's facts, as <dt>/<dd> pairs. Phones: short facts share lines, two by two; long ones keep a whole line
-  const plain = v => String(v).replace(/<[^>]*>/g, ''), short = r => plain(r[0]).length <= 12 && plain(r[1]).length <= 14;
-  function facts(rows) {
-    const one = ([k, v], c) => `<dt${c ? ` class="${c}"` : ''}>${k}</dt><dd${c ? ` class="${c}"` : ''}>${v}</dd>`;
-    if (innerWidth > 760) return rows.map(r => one(r)).join('');
-    const S = rows.filter(short), n = S.length >= 4 ? S.length & ~1 : 0, pair = S.slice(0, n);   // only with two pairs or more, kept together, so they read as a second column: a lone pair looked stranded out at the side
-    return rows.map(r => r === pair[0] ? pair.map(p => one(p, 'half')).join('') : pair.includes(r) ? '' : one(r)).join('');
-  }
   // phones: Home as a house icon on its own, just above the Layers tab; it moves up above whatever is open in that corner
   function homeButton(btn, panels) {
     btn.className = 'panel uas-home';
@@ -81,5 +73,5 @@
     for (const p of panels) { mo.observe(p, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); ro.observe(p); }
     mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', queue); queue();
   }
-  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, facts, homeButton };
+  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, homeButton };
 })();

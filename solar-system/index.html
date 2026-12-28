@@ -254,7 +254,7 @@
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
     #info { padding-top:10px; } #info h2 { margin-bottom:6px; }
     #info h2 + .go { margin:0 0 8px; padding:5px 12px; }
-    #info dl { grid-template-columns:fit-content(118px) 1fr auto 1fr; gap:2px 12px; line-height:1.3; } #info dd:not(.half) { grid-column:2 / -1; }   /* tight rows; two short facts share a line (UAS_FOLD.facts) */
+    #info dl { grid-template-columns:fit-content(118px) 1fr; gap:2px 12px; line-height:1.3; }   /* tight rows, one fact to a row */
     body:has(#info[style*="block"]:not(.uas-folded)) #scale { display:none; }   /* card open: no scale bar showing through it */
     #info.uas-folded { top:auto; bottom:62px; left:16px; right:16px; padding:0; }   /* put away: a bar at the bottom, where the card opens, above the Clock and Layers tabs */
     body:has(#info[style*="block"].uas-folded) #scale { bottom:112px; }
@@ -288,7 +288,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=7aecb9d7"></script>
+<script src="../shared/close.js?v=a8290751"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=7aecb9d7"></script>
-<script src="../shared/frame.js?v=7aecb9d7"></script>
-<script src="../shared/clock.js?v=7aecb9d7"></script>
-<script src="../shared/fold.js?v=7aecb9d7"></script>
-<script src="baked/manifest.js?v=7aecb9d7"></script>
-<script src="../shared/perf.js?v=7aecb9d7"></script>
-<script src="../shared/galaxy-volume.js?v=7aecb9d7"></script>
+<script src="../shared/commons.js?v=a8290751"></script>
+<script src="../shared/frame.js?v=a8290751"></script>
+<script src="../shared/clock.js?v=a8290751"></script>
+<script src="../shared/fold.js?v=a8290751"></script>
+<script src="baked/manifest.js?v=a8290751"></script>
+<script src="../shared/perf.js?v=a8290751"></script>
+<script src="../shared/galaxy-volume.js?v=a8290751"></script>
 <script>
 (() => {
 'use strict';
@@ -2703,7 +2703,7 @@ function select(o) {
     if (F && F.note && o.kind === 'planet') f.push(['Magnetosphere', F.note]);
     if (o.name === 'Ganymede') f.push(['Magnetic field', 'Its own, the only moon’s: about 0.007 gauss at the equator (Galileo, 1996)'], ['Magnetosphere', 'A small one, about two Ganymede radii out, nested inside Jupiter’s; the lines from its polar caps join Jupiter’s field, and its auroral ovals glow at about 45° latitude']);
   }
-  document.getElementById('info-facts').innerHTML = UAS_FOLD.facts(f);
+  document.getElementById('info-facts').innerHTML = f.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   document.getElementById('info-blurb').textContent = o.blurb; showSiteList(o);
   const go = document.getElementById('info-go'); go.style.display = isRing || o.kind === 'site' || (o.kind === 'probe' && !o.au) ? 'none' : 'inline-block'; showSee(o);
   go.textContent = focus === o ? 'Centred here' : 'Fly here'; go.classList.toggle('on', focus === o);
@@ -4586,7 +4586,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=7aecb9d7" data-place="info" defer></script>
+<script src="../music/music.js?v=a8290751" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
