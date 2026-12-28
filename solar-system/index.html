@@ -80,7 +80,7 @@
   #info-seenote { margin:10px 0 0; font-size:12.5px; line-height:1.45; color:rgba(232,226,212,0.62); }
   #info .go + .go { margin-left:6px; }
   #info .go { margin-top:14px; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,0.05); color:var(--text); font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
-  #info .go.on { background:rgba(240,181,106,0.18); border-color:rgba(240,181,106,0.45); cursor:default; }
+  #info #info-go.on { display:none !important; } #info #info-go.on + .go { margin-left:0; }   /* already there: no button to fly here */
 
   #labels { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
   .lab { position:absolute; left:0; top:0; transform:translate(10px,-50%); white-space:nowrap; font:italic 15px "IM Fell English", Georgia, serif; color:rgba(235,230,222,0.85); text-shadow:0 0 3px rgba(0,0,0,0.55); pointer-events:auto; cursor:pointer; padding:2px 4px; border-radius:5px; }
@@ -253,7 +253,7 @@
     #scale { bottom:184px; } body:has(#time.uas-folded) #scale { bottom:66px; }   /* above the clock bar, which wraps to three rows on a phone */
     body.sky #skypanel #sky-where, body.sky #skypanel .seg:nth-of-type(3) { display:none; }   /* phones: the sky bar keeps just North/South and Leave */
     #info { padding-top:10px; } #info h2 { margin-bottom:6px; }
-    #info-acts { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 8px; } #info #info-acts .go { margin:0; padding:5px 10px; font-size:13.5px; white-space:nowrap; } #info #info-acts #info-go.on { display:none !important; } #info-acts:not(:has(.go:not([style*="none"], #info-go.on))) { display:none; }
+    #info-acts { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 8px; } #info #info-acts .go { margin:0; padding:5px 10px; font-size:13.5px; white-space:nowrap; } #info-acts:not(:has(.go:not([style*="none"], #info-go.on))) { display:none; }
     #info dl { grid-template-columns:fit-content(118px) 1fr; gap:2px 12px; line-height:1.3; }   /* tight rows, one fact to a row */
     body:has(#info[style*="block"]:not(.uas-folded)) #scale { display:none; }   /* card open: no scale bar showing through it */
     #info.uas-folded { top:auto; bottom:62px; left:16px; right:16px; padding:0; }   /* put away: a bar at the bottom, where the card opens, above the Clock and Layers tabs */
@@ -288,7 +288,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=664770f1"></script>
+<script src="../shared/close.js?v=1501a326"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=664770f1"></script>
-<script src="../shared/frame.js?v=664770f1"></script>
-<script src="../shared/clock.js?v=664770f1"></script>
-<script src="../shared/fold.js?v=664770f1"></script>
-<script src="baked/manifest.js?v=664770f1"></script>
-<script src="../shared/perf.js?v=664770f1"></script>
-<script src="../shared/galaxy-volume.js?v=664770f1"></script>
+<script src="../shared/commons.js?v=1501a326"></script>
+<script src="../shared/frame.js?v=1501a326"></script>
+<script src="../shared/clock.js?v=1501a326"></script>
+<script src="../shared/fold.js?v=1501a326"></script>
+<script src="baked/manifest.js?v=1501a326"></script>
+<script src="../shared/perf.js?v=1501a326"></script>
+<script src="../shared/galaxy-volume.js?v=1501a326"></script>
 <script>
 (() => {
 'use strict';
@@ -2706,7 +2706,7 @@ function select(o) {
   document.getElementById('info-facts').innerHTML = f.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   document.getElementById('info-blurb').textContent = o.blurb; showSiteList(o);
   const go = document.getElementById('info-go'); go.style.display = isRing || o.kind === 'site' || (o.kind === 'probe' && !o.au) ? 'none' : 'inline-block'; showSee(o);
-  go.textContent = focus === o ? 'Centred here' : 'Fly here'; go.classList.toggle('on', focus === o);
+  go.classList.toggle('on', focus === o);
   info.style.display = 'block';
   if (typeof infoFold !== 'undefined' && infoFold) { if (o !== prevSel) { infoFold.set(false); document.getElementById('info').scrollTop = 0; } else infoFold.relabel(); }   // a new pick opens its card, at the top
 }
@@ -4587,7 +4587,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=664770f1" data-place="info" defer></script>
+<script src="../music/music.js?v=1501a326" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
