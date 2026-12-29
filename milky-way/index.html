@@ -108,6 +108,7 @@
   #info .close { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 8px;
     border: 0; background: none; color: var(--muted); font-size:18px; cursor: pointer; }
   #info .close:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+  @media (min-width: 761px) { #info.sys { width: 272px; padding: 14px 15px; } } #info.sys h2 { font-size: 19px; margin: 4px 0 8px; } #info.sys dl { font-size: 12.5px; gap: 3px 10px; margin-bottom: 8px; } #info.sys .blurb { font-size: 12.5px; }
   #info .chip { display: inline-flex; align-items: center; gap: 6px; font-size:13.5px; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--muted); }
   #info h2 { margin: 6px 0 12px; font: 600 22px/1.2 "IM Fell English SC", Georgia, serif; }
@@ -354,6 +355,7 @@ void main() {
     <button class="tg on" data-k="grid">Distance rings</button>
     <button class="tg on" data-k="orbits" title="Orbit lines inside star systems, round pulsars and round Sagittarius A*">Orbits</button>
     <button class="tg on" data-k="labels">Labels</button>
+    <button class="tg on" data-k="gdots" title="Out beyond the Milky Way: the coloured dots (and names) of the galaxies, clusters and quasars. The photographs stay.">Dots</button>
     <button class="tg on" data-k="stars">Star field</button>
     <button class="tg on" data-k="voids">Voids</button>
     <button class="tg on" data-k="web" title="The cosmic web: galaxies strung along filaments round empty voids (illustrative)">Cosmic web</button>
@@ -1323,7 +1325,7 @@ function cardShift() {
   CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
-const opts = { scl: false, arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false, orbits: true };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
+const opts = { scl: false, arms: false, grid: true, labels: true, gdots: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false, orbits: true };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
 let sky = null, hover = null, selected = null, anim = null;
 let CY = 1, SY = 0, CT = 1, ST = 0;
 // Close in, the map is drawn through a real camera with a 40° lens (the same as the Solar System view), so you see the Milky Way
@@ -1633,7 +1635,7 @@ function drawGalaxy3D() {
     // sky, sharp stars and only a faint band broken by dark dust. Dim the glow and deepen the black point there; the full glowing arms
     // return as you pull out past ~3,000 ly. Untouched below ~40 ly, so the hand-over to the Solar System view still matches.
     const Lsp = Math.log(Math.max(Ht / view.s, 1)), deep = sstep(Lsp, Math.log(40), Math.log(250)) * (1 - sstep(Lsp, Math.log(3000), Math.log(20000)));
-    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo * (1 - 0.65 * deep)); gl.uniform1f(U.uAlpha, 1);
+    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo * (1 - 0.92 * deep));   /* Dec 2026, Jacob: the glow left inside the disc read as a grey fog; a real view from in there is near-black with stars: it now drops almost away */ gl.uniform1f(U.uAlpha, 1);
     // from inside the disc the sky between the band is near-black: a deep black point, easing back to the softer curve as you
     // pull out to see the whole galaxy (it matches the Solar System view's curve at the hand-over)
     gl.uniform1f(U.uGam, 1.2 + 0.6 * (1 - sstep(Math.log(Math.max(Ht / view.s, 1)), Math.log(3000), Math.log(40000))) + 0.6 * deep);
@@ -2463,6 +2465,7 @@ function drawObjects() {
     if (!isFinite(X) || X < -40 || X > Wd + 40 || Y < -40 || Y > Ht + 40) continue;
     if (NSUN.occ.length && nsHidden(X, Y, o)) continue;   // behind a near star's disc
     const lk = legKey(o); seen.add(lk); if (HIDE.has(lk) && o !== selected) continue;
+    if (!opts.gdots && o.gal && farOut() && o !== selected && o !== hover) continue;   // the Dots toggle (Dec 2026): beyond the galaxy, just the pictures
     if (NEBCOV.length && o !== selected && o !== hover && nebCovered(X, Y, dep)) continue;   // behind a photographed cloud or galaxy
     vis.push({ o, X, Y, dep });
   }
@@ -2508,19 +2511,24 @@ function drawObjects() {
     const font = (big ? '600 14.5px' : '500 13.5px') + ' "IM Fell English", Georgia, serif', w = lblW(font, name), h = big ? 15 : 14, bx = X + off;
     const boxes = [[bx, Y - h / 2, w, h]];
     if (sub) boxes.push([bx, Y + 7, 72, 14]);
-    lbl(pr, boxes, () => {
-      ctx.globalAlpha = dimO; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const la = put.a; lbl(pr, boxes, () => {
+      ctx.globalAlpha = dimO * la; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(4,5,10,0.65)'; ctx.fillText(name, bx + 1, Y + 1);
       ctx.fillStyle = color; ctx.fillText(name, bx, Y);
       if (sub) { ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 13.5px "IM Fell English", Georgia, serif'; ctx.fillStyle = 'rgba(255,226,122,0.7)'; ctx.fillText(sub, bx, Y + 14); }
     }, d);
   };
+  put.a = 1;
   for (const { o, X, Y, dep } of screenPts) {
     if (o.type === 'magnetar' && o !== selected && o !== hover && viewSpan() > 20000) continue;   // magnetars are named once you zoom into the disc
+    // zoomed right into a photographed cloud (Dec 2026, Jacob): its name fades away as the picture fills the view, so you just see the picture
+    put.a = 1; { const e = NEB[o.name]; if (e) { const sz = (o.gal ? o.diam : e.w) * view.s * (proj(o.x, o.y, o.z)[3] || 1), M = Math.min(Wd, Ht);
+      put.a = 1 - sstep(sz, 0.35 * M, 0.65 * M); if (put.a < 0.02) continue; } }
     const big = o.pr <= 1, pr = o === selected ? -10 : o === hover ? -9 : o.pr;
     const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : 10;
     put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null, -(dep || 0));   // (dep grows toward you)
   }
+  put.a = 1;
   // named background stars once you're close in
   if (viewSpan() < (LITE ? 120 : 320)) {   // phones: names only close in, and only for the brightest stars
     for (let k = 0; k < fieldPts.length; k += 3) {
@@ -3491,8 +3499,8 @@ NSYS.facts = o => {   // the host's card: what circles it
       c.orb ? ['Their orbit', `round ${s.name}: ~${Math.round(c.orb.a)} AU, every ~${Math.round(c.orb.P)} years <span class="src">(${c.orb.src}; tilt illustrative)</span>`] : c.sep ? ['Distance', c.sepNote] : ['Shared centre', 'they orbit a point between them']);
     else f.push(['Companion', `${c.name}: ${c.what}, ${c.R} × the Sun's width`], ['Their orbit', `every ${c.orb.P} years, ${c.orb.a} AU across on average <span class="src">(${c.orb.src}${c.orb.Om == null ? '; tilt illustrative' : ''})</span>`]);
   }
-  if (s.planets && s.planets.length) f.push(['Planets', s.planets.map(p => `<b>${p.n}</b> ${p.P < 100 ? p.P.toFixed(p.P < 10 ? 2 : 1) + ' d' : p.yrP.toFixed(1) + ' yr'}, ${p.mass}${p.mj || p.i != null && s.i ? '' : ' (min.)'}${p.hz ? ', habitable zone' : ''}${p.disp ? ', disputed' : ''}`).join('<br>') +
-    ` <span class="src">(${s.psrc || s.planets[0].src}; places along the orbits and their tilt illustrative unless measured)</span>`]);
+  // just the names (Dec 2026, Jacob: the cards were too big); each planet's own card has its orbit and mass once you're in the system
+  if (s.planets && s.planets.length) f.push(['Planets', s.planets.map(p => /\s/.test(p.n) ? p.n : `${s.name} ${p.n}`).join(', ')]);
   return f;
 };
 function sbFacts(o) {   // a companion's or planet's card
@@ -4477,6 +4485,7 @@ function select(o, fly) {
       facts.push(['Photo', `<span class="src">${e.c} · ${e.l}, via <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(e.f.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a> · shown at about its real size</span>`]); }
   }
   document.getElementById('info-facts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  info.classList.toggle('sys', !!(o.nsys || o.type === 'planets' || o.name === 'TRAPPIST-1'));   // a star with planets: a smaller card
   document.getElementById('info-blurb').textContent = blurb || '';
   { const go = document.getElementById('info-go'), bh = o === GCO, sun = o.type === 'sun' && (!EMBED || ssReady);
     go.style.display = bh || sun || o.qso || o.psr ? 'inline-block' : 'none';
