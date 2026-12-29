@@ -212,7 +212,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=a4870eec"></script>
+<script src="../shared/close.js?v=70f0df64"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -233,12 +233,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=a4870eec"></script>
-<script src="../shared/frame.js?v=a4870eec"></script>
-<script src="../shared/clock.js?v=a4870eec"></script>
-<script src="../shared/fold.js?v=a4870eec"></script>
-<script src="../shared/perf.js?v=a4870eec"></script>
-<script src="../shared/galaxy-volume.js?v=a4870eec"></script>
+<script src="../shared/commons.js?v=70f0df64"></script>
+<script src="../shared/frame.js?v=70f0df64"></script>
+<script src="../shared/clock.js?v=70f0df64"></script>
+<script src="../shared/fold.js?v=70f0df64"></script>
+<script src="../shared/perf.js?v=70f0df64"></script>
+<script src="../shared/galaxy-volume.js?v=70f0df64"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -558,7 +558,7 @@ const OBJ = [
   ['Izar', 'star', 202, 39.4, 6, 'Boötes', 'Nicknamed Pulcherrima, "the most beautiful" — a gold and blue double in a small telescope.'],
   ['Nunki', 'star', 228, 9.6, 6, 'Sagittarius', 'Part of the handle of the Teapot, the star pattern that points toward the galactic centre.'],
   ['Schedar', 'star', 228, 121.4, 6, 'Cassiopeia', 'An orange giant forming one point of Cassiopeia\'s W.'],
-  ['Spica', 'star', 250, 316.1, 5, 'Virgo', 'Two hot blue stars so close together they are stretched into egg shapes, orbiting each other every four days.'],
+  ['Spica', 'star', 250, 316.1, 5, 'Virgo', 'Two hot blue stars so close together that each pulls the other slightly egg-shaped (the bigger one is about 5% longer toward its partner), orbiting each other every four days.'],
   ['Bellatrix', 'star', 250, 196.9, 5, 'Orion', 'Orion\'s left shoulder, a hot blue giant. Its name means "female warrior".'],
   ['Mimosa', 'star', 280, 302.5, 6, 'Crux', 'The second-brightest star of the Southern Cross, a blue giant.'],
   ['Mira', 'star', 300, 167.8, 5, 'Cetus', '"The Wonderful": a pulsing red giant that swells from invisible to bright and back every 11 months. It drags a tail of shed gas 13 light-years long.'],
@@ -2975,7 +2975,7 @@ var NSUN = (() => {
     ['Arcturus', 25.4, 4286, 'interferometry and spectroscopy (Ramírez & Allende Prieto 2011)'],
     ['Aldebaran', 45.1, 3910, 'lunar occultations (Richichi & Roccatagliata 2005)'],
     ['Capella', 11.98, 4970, 'interferometry (Torres et al. 2015)', { comp: { name: 'Capella Ab', R: 8.83, T: 5730, src: 'interferometry (Torres et al. 2015)', what: 'a second yellow giant', sep: 0.74, per: 0.285 } }],
-    ['Spica', 7.47, 25300, 'spectroscopy (Tkachenko et al. 2016)', { comp: { name: 'Spica B', R: 3.74, T: 20900, src: 'spectroscopy (Tkachenko et al. 2016)', what: 'a hot blue star, four days round', sep: 0.13, per: 0.011 } }],
+    ['Spica', 7.47, 25300, 'spectroscopy (Tkachenko et al. 2016)', { tidal: [0.05, 0.012], comp: { name: 'Spica B', R: 3.74, T: 20900, src: 'spectroscopy (Tkachenko et al. 2016)', what: 'a hot blue star, four days round', sep: 0.13, per: 0.011 } }],
     ['Castor', 2.4, 10286, EST, { note: 'six stars in all: A and B are each a close pair, and C (YY Geminorum) is a pair of red dwarfs', comp: { name: 'Castor B', R: 1.6, T: 8842, src: EST, what: 'a white star (itself a close pair)', sep: 104, per: 445 } }],
     ['Porrima', 1.4, 7100, EST, { comp: { name: 'Porrima B', R: 1.4, T: 7100, src: EST, what: 'its twin', sep: 43, per: 169 } }],
     ['Algol', 2.73, 13000, 'eclipsing-binary light curves (Baron et al. 2012)', { note: 'a third star, Algol C, circles the pair every 1.9 years', comp: { name: 'Algol B', R: 3.48, T: 4500, src: 'eclipsing-binary light curves (Baron et al. 2012)', what: 'an orange subgiant that eclipses A every 2.87 days', sep: 0.062, per: 0.00786 } }],
@@ -3220,9 +3220,15 @@ function drawNearSuns() {
         const q = Math.sqrt((1 - sinP * sinP) + (st.Rp / st.R) ** 2 * sinP * sinP);
         ob = { ang: Math.atan2(sy, sx) - Math.PI / 2, q, pole: st.rgbP.join(','), eq: st.rgbE.join(','), pv: sinP };
       }
+      if (!ob && st.tidal && cr) {   // a very close pair (Spica): each star pulled long toward the other. The stretch is from the Roche model for
+        // the measured sizes, masses and separation (Tkachenko et al. 2016), plus Spica A's fast spin: A ~5% longer along the line, B ~1%.
+        // Seen end-on the stretch hides, so it's projected: how much of the line between them lies across the sky from here
+        const [cx, cy] = proj(o.x + cr[0], o.y + cr[1], o.z + cr[2]), dx = cx - x, dy = cy - y, s3 = Math.hypot(cr[0], cr[1], cr[2]) * Sx;
+        const sn = Math.min(1, Math.hypot(dx, dy) / Math.max(s3, 1e-30)), e = st.tidal[0], L = Math.hypot((1 + 2 * e / 3) * sn, (1 - e / 3) * Math.sqrt(1 - sn * sn));
+        if (isFinite(cx) && L > 0) { ob = { ang: Math.atan2(dy, dx), q: (1 - e / 3) / L, tidalL: L }; } }
       let bright = A;
       if (st.flare) { const k = (t / 90 + st.seed * 7) % 1; bright = A * (1 + 0.35 * Math.exp(-(((k - 0.05) / 0.012) ** 2)) + 0.15 * Math.exp(-(k - 0.05) / 0.06) * (k > 0.05)); }
-      sunDisc(x, y, rs, st.rgb, Math.min(1, bright), t, st.seed, ob, st.T, st.R);
+      sunDisc(x, y, rs * (ob && ob.tidalL ? ob.tidalL : 1), st.rgb, Math.min(1, bright), t, st.seed, ob, st.T, st.R);
       if (bright > A * 1.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, (bright - A) * 0.6); ctx.drawImage(glowSprite('#ffe8d0'), x - rs * 3 - 8, y - rs * 3 - 8, rs * 6 + 16, rs * 6 + 16); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       if (rs > 1.5) NSUN.big.add(o);
       if (rs > 3) NSUN.occ.push({ x, y, r: rs * (ob ? Math.min(1, ob.q) : 1) * 0.98, o });   // nothing behind its disc shows through
@@ -3232,7 +3238,10 @@ function drawNearSuns() {
       const c = st.comp, [cx, cy, , cf] = proj(o.x + cr[0], o.y + cr[1], o.z + cr[2]); if (!isFinite(cx)) continue;
       const sep = Math.hypot(cx - x, cy - y); if (sep < 4) continue;
       const crs = c.R * NSUN.RS * view.s * cf, ca = sstep(sep, 4, 20);
-      if (crs >= 0.7) sunDisc(cx, cy, crs, c.rgb, ca, t, st.seed + 0.5, null, c.T, c.R);
+      let cob = null, cL = 1;
+      if (st.tidal) { const s3 = Math.hypot(cr[0], cr[1], cr[2]) * view.s * cf, sn = Math.min(1, sep / Math.max(s3, 1e-30)), e = st.tidal[1];   // the companion, stretched toward its star
+        cL = Math.hypot((1 + 2 * e / 3) * sn, (1 - e / 3) * Math.sqrt(1 - sn * sn)); cob = { ang: Math.atan2(y - cy, x - cx), q: (1 - e / 3) / cL }; }
+      if (crs >= 0.7) sunDisc(cx, cy, crs * cL, c.rgb, ca, t, st.seed + 0.5, cob, c.T, c.R);
       else { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ca; ctx.drawImage(glowSprite(FRM.starHex(c.T)), cx - 9, cy - 9, 18, 18); ctx.fillStyle = `rgb(${c.rgb.join(',')})`; ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       if (opts.labels && sep > 26) { ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(230,234,245,${0.8 * ca})`; ctx.fillText(c.name, cx + Math.max(crs, 3) + 6, cy + 5); }
     }
@@ -4788,7 +4797,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=a4870eec" data-place="info" defer></script>
+<script src="../music/music.js?v=70f0df64" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
