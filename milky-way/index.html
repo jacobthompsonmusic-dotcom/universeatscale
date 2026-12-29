@@ -2013,8 +2013,9 @@ function drawShape(rg, Rr) {
   rg.scr = null;
   if (Rr < 10 || Rr > 30 * Math.max(Wd, Ht)) return;
   // only once you've pulled back far enough for it to be out there in the view, not lined up behind the galaxy you're looking at
-  const span = viewSpan(), dv = Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z), far = sstep(Math.log(span), Math.log(0.6 * dv), Math.log(1.5 * dv)) * (1 - sstep(PT, 0, 1e-3));   // only once you're well out: the whole structure in view
+  const span = viewSpan(), dv = Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z); let far = sstep(Math.log(span), Math.log(0.6 * dv), Math.log(1.5 * dv)) * (1 - sstep(PT, 0, 1e-3));   // only once you're well out: the whole structure in view
   if (far < 0.01 && rg !== selected) return;
+  far *= 1 - sstep(Rr, 12 * Math.max(Wd, Ht), 30 * Math.max(Wd, Ht));   // and fades before it's too big to draw, rather than vanishing
   const sel = rg === selected || rg === hover, a = Math.min(1, (Rr - 10) / 25) * far, P = rg.shape.map(q => proj(q.x, q.y, q.z));
   if (P.some(p => !isFinite(p[0]))) return;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2123,6 +2124,7 @@ function drawGalaxies() {
     if (!isFinite(X)) continue;
     if (rg.shape) { drawShape(rg, Rr); continue; }
     if (isScl(rg) && !opts.scl && rg !== selected) continue;   // supercluster outlines: their own layer, off to start
+    if (rg.members) regionMembers(rg, Rr);   // its quasars or bursts fade in and out on their own (Dec 2026: they used to vanish with the outline's cut-offs)
     if (Rr < 40 || Rr > 40 * Math.max(Wd, Ht)) continue;
     // declutter: a structure is the subject while it fits on screen; once it's much bigger than the view it's just context, so it fades,
     // and the debated or proposed ones stay faint unless picked
@@ -2139,8 +2141,26 @@ function drawGalaxies() {
     ctx.strokeStyle = rg.edge ? 'rgba(255,170,120,0.55)' : rg.cmb ? `rgba(150,200,255,${sel ? 0.8 : 0.35})` : `rgba(201,182,255,${sel ? 0.8 : 0.4})`;
     ctx.lineWidth = sel ? 2 : rg.edge ? 2 : 1.2; ctx.setLineDash(rg.edge || rg.cmb ? [] : [6, 6]);
     ctx.beginPath(); ctx.arc(X, Y, Rr, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    const mFar = sel ? 1 : sstep(Math.log(viewSpan()), Math.log(0.5 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)), Math.log(1.2 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)));
-    if (rg.members && mFar > 0.02) {   // what it's made of: its quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
+    if (rg.edge) {
+      const gg = ctx.createRadialGradient(X, Y, Rr * 0.97, X, Y, Rr * 1.03);
+      gg.addColorStop(0, 'rgba(255,150,100,0)'); gg.addColorStop(0.5, 'rgba(255,150,100,0.25)'); gg.addColorStop(1, 'rgba(255,150,100,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(X, Y, Rr * 1.03, 0, Math.PI * 2); ctx.arc(X, Y, Rr * 0.97, Math.PI * 2, 0, true); ctx.fill();
+    }
+    const la = sel ? 1 : sstep(keep / (rg.debated ? 0.5 : 1), 0.35, 0.85);   // the name fades with the outline (it used to pop in at a threshold, worst for the faint debated ones)
+    if (opts.labels && la > 0.03) {
+      const f = 'italic 14px "IM Fell English", Georgia, serif', t = rg.name.toUpperCase().split('').join('\u200A'), w = lblW(f, t), edge = rg.edge;
+      const ly = rg.cmb ? Math.max(40, Y - Rr + 24) : Y - Rr - 10 > 14 ? Y - Rr - 10 : Y + Rr + 14 < Ht ? Y + Rr + 14 : 14, cmb = rg.cmb;   // the CMB's name sits just inside its top edge
+      lbl(sel ? -9 : 1, [X - w / 2, ly - 7, w, 14], () => { ctx.globalAlpha = la; ctx.font = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = edge ? 'rgba(255,190,150,0.9)' : cmb ? 'rgba(180,215,255,0.9)' : 'rgba(215,200,255,0.85)'; ctx.fillText(t, X, ly); });
+    }
+  }
+}
+
+function regionMembers(rg, Rr) {   // a structure's quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
+  const [X, Y] = proj(rg.x, rg.y, rg.z); if (!isFinite(X)) return;
+  const sel = rg === selected || rg === hover, M = Math.max(Wd, Ht);
+  const mFar = (sel ? 1 : sstep(Math.log(viewSpan()), Math.log(0.5 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)), Math.log(1.2 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)))) * sstep(Rr, 30, 90) * (sel ? 1 : 1 - sstep(Rr, 8 * M, 30 * M));
+  if (mFar > 0.02) {   // what it's made of: its quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
       const [n, kind, ax, ay, az] = rg.members;
       if (!rg.mpts) { let sd = n * 977; const rr = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296), g = () => Math.sqrt(-2 * Math.log(rr() + 1e-9)) * Math.cos(6.2832 * rr());
         const u = [rr() - 0.5, rr() - 0.5, rr() - 0.5], ul = Math.hypot(...u); u.forEach((v, i) => u[i] = v / ul); const w = [u[1], -u[0], 0.3], wl = Math.hypot(...w); w.forEach((v, i) => w[i] = v / wl);
@@ -2154,20 +2174,7 @@ function drawGalaxies() {
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(qx, qy, rq * 3, 0, 7); ctx.fill(); }
       ctx.restore(); ctx.globalAlpha = 1; if (grb && sel) requestAnimationFrame(() => draw());
     }
-    if (rg.edge) {
-      const gg = ctx.createRadialGradient(X, Y, Rr * 0.97, X, Y, Rr * 1.03);
-      gg.addColorStop(0, 'rgba(255,150,100,0)'); gg.addColorStop(0.5, 'rgba(255,150,100,0.25)'); gg.addColorStop(1, 'rgba(255,150,100,0)');
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(X, Y, Rr * 1.03, 0, Math.PI * 2); ctx.arc(X, Y, Rr * 0.97, Math.PI * 2, 0, true); ctx.fill();
-    }
-    if (opts.labels && (sel || keep > 0.45)) {
-      const f = 'italic 14px "IM Fell English", Georgia, serif', t = rg.name.toUpperCase().split('').join('\u200A'), w = lblW(f, t), edge = rg.edge;
-      const ly = rg.cmb ? Math.max(40, Y - Rr + 24) : Y - Rr - 10 > 14 ? Y - Rr - 10 : Y + Rr + 14 < Ht ? Y + Rr + 14 : 14, cmb = rg.cmb;   // the CMB's name sits just inside its top edge
-      lbl(sel ? -9 : 1, [X - w / 2, ly - 7, w, 14], () => { ctx.font = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = edge ? 'rgba(255,190,150,0.9)' : cmb ? 'rgba(180,215,255,0.9)' : 'rgba(215,200,255,0.85)'; ctx.fillText(t, X, ly); });
-    }
-  }
 }
-
 function drawBubble() {
   const [X, Y, , pf] = proj(BUBBLE.x, BUBBLE.y, BUBBLE.z), R = BUBBLE.r * view.s * pf;
   if (!isFinite(X)) return;
