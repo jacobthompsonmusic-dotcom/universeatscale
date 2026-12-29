@@ -3188,7 +3188,8 @@ function starGlowSprite(rgb, kind) {
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
   const w = f => rgb.map(c => Math.round(c + (255 - c) * f)).join(',');
   if (kind === 'c') { gr.addColorStop(0, `rgba(${w(0.4)},0.9)`); gr.addColorStop(0.18, `rgba(${w(0.3)},0.55)`); gr.addColorStop(0.45, `rgba(${w(0.15)},0.12)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
-  else { gr.addColorStop(0, `rgba(${w(0.6)},0.8)`); gr.addColorStop(0.08, `rgba(${w(0.45)},0.6)`); gr.addColorStop(0.25, `rgba(${w(0.25)},0.16)`); gr.addColorStop(0.6, `rgba(${w(0.15)},0.035)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
+  else for (const t of [0, 0.015, 0.03, 0.05, 0.08, 0.12, 0.17, 0.24, 0.33, 0.45, 0.6, 0.78, 1]) {   // no edge (Dec 2026): the same smooth falloff as the Solar System's Sun, 1/(1+(r/a)²)^p eased to 0
+    const v = 0.8 * Math.pow(1 + (t / 0.035) * (t / 0.035), -0.8) * Math.pow(Math.max(0, 1 - t * t), 2); gr.addColorStop(t, `rgba(${w(0.6 - 0.5 * Math.min(1, t / 0.3))},${v.toFixed(4)})`); }
   g.fillStyle = gr; g.fillRect(0, 0, N, N); return (SGLOW[key] = cv);
 }
 function starGlow(x, y, rs, rgb, A, T) {
@@ -4649,7 +4650,7 @@ document.querySelectorAll('.tg').forEach(b => b.onclick = () => { opts[b.dataset
   if (EMBED && b.dataset.k === 'zodiac') parent.postMessage({ src: 'uas-mw', opt: 'zodiac', on: opts.zodiac }, '*');
   if (EMBED && b.dataset.k === 'orbits') parent.postMessage({ src: 'uas-mw', opt: 'orbits', on: opts.orbits }, '*');
   if (EMBED && b.dataset.k === 'orbit') parent.postMessage({ src: 'uas-mw', opt: 'helix', on: opts.orbit }, '*');   // the same switch as the Solar System's
-  if (b.dataset.k === 'orbit' && opts.orbit && viewSpan() < 40000) orbView(); });
+  });   // (Galactic motion no longer flies to the whole-orbit view: it shows from wherever you are, Dec 2026)
 if (EMBED) {
   try { if (parent.document.body.classList.contains('walk')) document.body.classList.add('walk'); } catch (e) {}   // loaded mid-spacewalk
   document.body.classList.add('embed'); document.querySelectorAll('a.homelink').forEach(a => a.target = '_top'); document.querySelector('a.homelink').addEventListener('click', e => { try { if (top.UAS_WELCOME) { e.preventDefault(); top.UAS_WELCOME(); } } catch (_) {} });   /* on the home page: just bring the welcome sign back */
@@ -4805,7 +4806,8 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
 if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('gohome'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
-UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too
+{ const tf = UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top', sync: 'search' });   // on a phone the search panel starts put away too
+  if (tf && !UAS_FOLD.phone.matches) tf.set(true); }   // desktop too, as in the Solar System (Dec 2026): it opens only when you open it, and keeps one state across both maps
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined, keep: id === 'orbpanel' }); }
 
 addEventListener('resize', resize);

@@ -1231,10 +1231,11 @@ const starMat = new THREE.ShaderMaterial({
       float sSky = clamp(5.6 - 0.72 * m, 1.5, 8.0), aSky = clamp(1.4 - 0.13 * m, 0.0, 1.0) * smoothstep(7.6, 6.5, m) * smoothstep(uLim + 0.6, uLim - 0.6, m) * smoothstep(uAdapt + 0.8, uAdapt - 0.8, m);   // uAdapt: the eye dazzled by the Sun or a bright planet; uLim: the faintest that shows (an eclipse's twilight)
       float fr = clamp(0.75 + (6.0 - aM) * 0.17, 0.55, 2.6);            // the galaxy map's star dots, sized by true brightness
       float sMap = 2.0 * fr + 0.8, aMap = clamp(0.45 + (5.0 - aM) * 0.07, 0.28, 1.0) * aOn;
-      gl_PointSize = mix(sSky, sMap, uMix) * uPR; vA = mix(aSky, aMap, uMix); vCol = aCol;
+      gl_PointSize = mix(sSky * 1.25, sMap, uMix) * uPR;   // (sky stars a touch bigger: the soft profile below is narrower than the old disc) vA = mix(aSky, aMap, uMix); vCol = aCol;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
-  fragmentShader: `varying vec3 vCol; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vCol, vA * smoothstep(1.0, 0.45, r)); }`,
+  fragmentShader: `varying vec3 vCol; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r >= 1.0) discard;   // a soft point of light: a bright core and a faint halo, with no rim (Dec 2026)
+    gl_FragColor = vec4(vCol, vA * min(1.0, 1.15 * exp(-r * r * 5.5) + 0.16 * (1.0 - r) * (1.0 - r))); }`,
   transparent: true, depthTest: false, depthWrite: false });
 {
   const bin = atob(STARS_B64), n = bin.length / 16, bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1495,12 +1496,20 @@ vec2 sunCells(vec3 p, float t) {   // distance to the nearest and second-nearest
 };
 SUN.mesh = new THREE.Mesh(SPH(SUN.R, 128, 64), SUN.mat); SUN.root.add(SUN.mesh);
 SUN.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eqToScene(vec(286.13, 63.87)).normalize());   // the Sun's own pole
-SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,240,200,0.9)'], [0.18, 'rgba(255,220,160,0.55)'], [0.45, 'rgba(255,200,130,0.12)'], [1, 'rgba(255,190,120,0)']]), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+// A light's glow with no edge (Dec 2026, Jacob: the Sun's glare looked like a lamp, a flat white disc with a rim). The light falls off as
+// 1 / (1 + (r/a)^2)^p, the shape scattered light takes in an eye or a lens, bright in the middle and fading smoothly over a wide halo,
+// eased to nothing at the sprite's edge; white at the core, warming outward. a: core width (fraction of the sprite's radius), p: falloff.
+function softGlow(a, p, core, rim, peak = 1) {
+  const T = [0, 0.015, 0.03, 0.05, 0.08, 0.12, 0.17, 0.24, 0.33, 0.45, 0.6, 0.78, 1];
+  return T.map(t => { const v = peak * Math.pow(1 + (t / a) * (t / a), -p) * Math.pow(Math.max(0, 1 - t * t), 2), m = Math.min(1, t / 0.3);
+    const c = core.map((x, i) => Math.round(x + (rim[i] - x) * m)); return [t, `rgba(${c[0]},${c[1]},${c[2]},${v.toFixed(4)})`]; });
+}
+SUN.corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite(softGlow(0.16, 1.1, [255, 240, 205], [255, 196, 128], 0.85)), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
 SUN.corona.scale.set(SUN.R * 6, SUN.R * 6, 1); SUN.root.add(SUN.corona);
 // the glare picture is uploaded and blended premultiplied: some iPhones/iPads garbled its faint outer colours into cyan flecks when
 // un-premultiplying the canvas (found with ?diag=1, Nov 2026). Phones/tablets only: desktop keeps the original look (Jacob preferred it)
 const GLARE_PM = LITE || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: GLARE_PM }));
+SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite(softGlow(0.035, 0.8, [255, 252, 244], [255, 214, 168])), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: GLARE_PM }));
 SUN.glare.material.map.premultiplyAlpha = GLARE_PM;
 SUN.root.add(SUN.glare);
 // soft bloom (Dec 2026): light bleeding round the brightest things — the Sun, a sunlit ice moon, the glint off Earth's sea — as it does in
@@ -2613,11 +2622,7 @@ function setHelix(on) {
     : `The Sun carries every planet around the Milky Way's centre at <b>${Math.round(HX.kmS)} km/s</b>, heading for Cygnus — one lap takes about 230 million years. The planets don't trail behind it: their orbits are tilted <b>${Math.round(HX.tilt)}°</b> to the way we're going, so each one traces a slanted corkscrew.`;
   helixText();
   if (SKY.on) return;
-  // a side-on view: looking along the planets' plane, square to the direction of travel, so the tilt shows
-  setFocus(SUN); select(null);
-  const side = new THREE.Vector3().crossVectors(HX.dir, new THREE.Vector3(0, 1, 0)).normalize(), D = 9 * AUS;
-  const to = new THREE.Vector3().addScaledVector(side, D * 0.94).addScaledVector(new THREE.Vector3(0, 1, 0), D * 0.34);   // round the Sun itself
-  HX.tw = { from: camera.position.clone(), fromT: controls.target.clone(), to, t0: performance.now(), dur: 2200 };   // the look comes back to the Sun too (from a planet it stayed on the planet's spot)
+  // (Dec 2026, Jacob: it used to swing the camera to a side-on view of the Sun; now the view stays where you are)
   if (!HX.clk) HX.clk = { playing };   // (how the clock was, for when Galactic motion goes off)
   if (!playing) { playing = true; playBtn.textContent = '❚❚'; }
   logTarget = Math.log10(20 * 86400); speedIn.value = Math.round(logTarget / MAXLOG * 1000);   // 20 days a second: the inner planets coil round in seconds
@@ -4460,7 +4465,7 @@ const topPanel = document.getElementById('top'), aboutBtn = document.getElementB
 const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.textContent = 'i'; aboutBtn.classList.toggle('on', !c); aboutBtn.setAttribute('aria-label', c ? 'Show intro' : 'Hide intro'); };
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
-var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top' });   // starts put away on a phone
+var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top', sync: 'search' });   // starts put away on a phone
 if (topFold && !UAS_FOLD.phone.matches) topFold.set(true);   // desktop too: the planet picker starts as its Search tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: () => SKY.on ? 'When & Where' : 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); the view buttons move into Layers, Home becomes a house icon above it
