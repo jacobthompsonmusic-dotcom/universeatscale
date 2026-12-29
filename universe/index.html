@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) { #tourfade, #tourcap { transition-duration: .2s; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="../shared/close.js?v=35f97b91"></script>
+<script src="../shared/close.js?v=6d562f57"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -346,9 +346,9 @@ helpBtn.onclick = () => { try { top.UAS_HOWTO(); } catch (e) {} };   // the how-
     const T = parseFloat(mu.style.top), Rr = parseFloat(mu.style.right), top0 = isFinite(T) ? T : r.top, R = isFinite(Rr) ? Rr : innerWidth - r.right, bh = r.height;
     const lad = document.getElementById('ladder'), ladOpen = lad && innerWidth > 760 && !lad.classList.contains('uas-folded') && lad.offsetWidth > 60;
     if (ladOpen) follow.lw = lad.offsetWidth;   // the grid keeps the open list's width when the list is folded (the sky): folded, it was squeezed into the Scale tab's width and the buttons overlapped
-    const lw = ladOpen ? lad.offsetWidth : Math.max(follow.lw || 0, 3 * bh + 12), gap = 6, cw = innerWidth <= 760 ? bh : Math.max(bh, (lw - 2 * gap) / 3);
+    const gap = 6, cw = bh;   // Dec 2026: one column at every width (Jacob: 'stack down, not across')
     const B = document.body.style; B.setProperty('--toolw', cw + 'px');
-    const phoneCol = innerWidth <= 760;   // phones: the tools in one column down the side, under the × (which sits where the Tools tab was)
+    const phoneCol = true;   // the tools in one column down the side, under the × (which sits where the Tools tab was), on phones and desktop alike
     const at = (col, row) => phoneCol ? [top0 + (row * 3 + (2 - col) + 1) * (bh + gap), R] : [top0 + row * (bh + gap), R + col * (cw + gap)];
     const put = (el, col, row) => { const [t, rr] = at(col, row); el.style.top = t + 'px'; el.style.height = bh + 'px'; el.style.width = cw + 'px'; el.style.right = rr + 'px'; el.hidden = false; };
     { const [t, rr] = at(2, 0); B.setProperty('--mut', t + 'px'); B.setProperty('--mur', rr + 'px'); document.body.classList.add('toolgrid'); }
@@ -528,7 +528,7 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
 })();
 addEventListener('hashchange', () => go(hash()));
 show(); mark(Math.pow(10, STOPS[start].log));
-const UAS_V = '35f97b91';
+const UAS_V = '6d562f57';
 const MW_SRC = '../milky-way/index.html?v=' + UAS_V + dbg.replace('?', '&');
 ssEl.src = '../solar-system/index.html?v=' + UAS_V + dbg.replace('?', '&');
 // phones: load the galaxy map only once it's needed — zooming out past the Oort cloud, or a stop or search result out there —
@@ -542,9 +542,10 @@ if (STOPS[start].map === 'mw') loadMW();
 else if (!LAZY_MW) setTimeout(loadMW, 4000);   // desktop: after the Solar System is up (see its ready message), or 4 s at the latest
 })();
 </script>
-<script src="../shared/fold.js?v=35f97b91"></script>
-<script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up</script>
-<script src="../music/music.js?v=35f97b91" data-place="ladder" defer></script>
+<script src="../shared/fold.js?v=6d562f57"></script>
+<script>window.LADF = UAS_FOLD.foldable(document.getElementById('ladder'), { title: 'Scale', arrow: '▾', group: 'top', onToggle: () => dispatchEvent(new Event('resize')) }); UAS_FOLD.join('top', TOOLM);   // the soundtrack note below it moves up
+if (window.LADF && !UAS_FOLD.phone.matches && innerWidth < 1920) LADF.set(true);   // desktop too starts with the Scale list as its tab, unless the first screen is very large (1920 px or wider)</script>
+<script src="../music/music.js?v=6d562f57" data-place="ladder" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

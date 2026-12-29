@@ -120,6 +120,7 @@
 
   #controls { bottom:16px; right:16px; padding:8px; display:flex; flex-direction:column; gap:6px; z-index:2; }
   #controls button { width:54px; height:40px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,0.04); color:var(--text); font:italic 19.5px "IM Fell English", Georgia, serif; cursor:pointer; }
+  #controls button.icon { display:flex; align-items:center; justify-content:center; padding:0; }
   #controls button.txt { font-size:12.5px; font-weight:600; letter-spacing:0.04em; }
   #p-more { display:none !important; }
   #controls button.two { font-size:10.5px; line-height:1.05; letter-spacing:0.06em; }
@@ -288,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=35f97b91"></script>
+<script src="../shared/close.js?v=6d562f57"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -367,7 +368,6 @@
     <button class="tg" data-k="mag">Magnetic fields</button>
     <button class="tg" data-k="helix" title="See the Sun carry the planets around the Milky Way">Galactic motion</button>
   </div>
-  <div class="hint">Planets, moons, the Sun and every distance are to true scale. Double-click a name to fly there; click empty space to close a card. The stars behind are real, each at its measured distance.</div>
 </div>
 
 <div id="controls" class="panel">
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=35f97b91"></script>
-<script src="../shared/frame.js?v=35f97b91"></script>
-<script src="../shared/clock.js?v=35f97b91"></script>
-<script src="../shared/fold.js?v=35f97b91"></script>
-<script src="baked/manifest.js?v=35f97b91"></script>
-<script src="../shared/perf.js?v=35f97b91"></script>
-<script src="../shared/galaxy-volume.js?v=35f97b91"></script>
+<script src="../shared/commons.js?v=6d562f57"></script>
+<script src="../shared/frame.js?v=6d562f57"></script>
+<script src="../shared/clock.js?v=6d562f57"></script>
+<script src="../shared/fold.js?v=6d562f57"></script>
+<script src="baked/manifest.js?v=6d562f57"></script>
+<script src="../shared/perf.js?v=6d562f57"></script>
+<script src="../shared/galaxy-volume.js?v=6d562f57"></script>
 <script>
 (() => {
 'use strict';
@@ -1106,11 +1106,16 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
-// a soft shoulder on the lit surfaces: untouched up to 0.86, then rolling off toward white instead of clipping flat (only the built-in
-// materials — planets, moons, spacecraft — run it; the shader-drawn sky, glows and stars don't)
+// filmic tone mapping on the lit surfaces (Dec 2026; was a per-channel soft shoulder at 0.86): untouched up to 0.72, then the brightest
+// channel rolls off smoothly toward 1 with the hue kept, and only light far past white bleaches toward it, as film and the eye do — a
+// sunlit ice moon or cloud deck keeps its colour instead of burning out flat. Only the built-in materials (planets, moons, spacecraft) run
+// it; three.js puts this chunk at the top of every shader material too, so the shader-drawn Earth and daylight sky call uasFilmic()
+// themselves (don't paste UAS_FILMIC into a shader: it would be defined twice). The stars and glows are left as they are.
+const UAS_FILMIC = `vec3 uasFilmic( vec3 color ) { float m = max(max(color.r, color.g), color.b); if (m <= 0.72) return color;
+    float mm = 0.72 + 0.28 * (1.0 - exp(-(m - 0.72) / 0.28)); vec3 c = color * (mm / m); return mix(c, vec3(mm), 0.6 * smoothstep(1.0, 4.0, m)); }`;
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
-  'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; vec3 k = vec3(0.86); return mix(color, k + 0.14 * (1.0 - exp(-(color - k) / 0.14)), step(k, color)); }');
+  UAS_FILMIC + '\nvec3 CustomToneMapping( vec3 color ) { return uasFilmic(color * toneMappingExposure); }');
 renderer.toneMapping = THREE.CustomToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
@@ -1422,6 +1427,40 @@ const GLARE_PM = LITE || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ||
 SUN.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialSprite([[0, 'rgba(255,255,250,1)'], [0.08, 'rgba(255,250,235,1)'], [0.25, 'rgba(255,230,190,0.25)'], [1, 'rgba(255,220,180,0)']]), depthWrite: false, transparent: true, sizeAttenuation: false, premultipliedAlpha: GLARE_PM }));
 SUN.glare.material.map.premultiplyAlpha = GLARE_PM;
 SUN.root.add(SUN.glare);
+// a faint lens flare (Dec 2026): the ghosts a camera lens throws along the line from the Sun through the middle of the picture.
+// Drawn over the finished frame; it fades as the Sun nears the edge, grows big on screen, sets or slips behind a planet or moon
+const FLARE = (() => {
+  const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+  const disc = radialSprite([[0, 'rgba(255,255,255,0.32)'], [0.62, 'rgba(255,255,255,0.42)'], [0.82, 'rgba(255,255,255,0.22)'], [1, 'rgba(255,255,255,0)']], 128);
+  const soft = radialSprite([[0, 'rgba(255,255,255,0.8)'], [0.3, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']], 128);
+  // [where along the Sun→centre line (1 = on the Sun, 0 = the centre, below 0 = past it), size (screen half-heights), colour, strength, soft?]
+  const G = [[0.62, 0.05, 0xfff0d0, 0.10, 1], [0.32, 0.022, 0xb8ffd8, 0.10, 0], [-0.18, 0.06, 0x9fb8ff, 0.07, 0], [-0.42, 0.035, 0xffd6a0, 0.09, 0],
+             [-0.66, 0.11, 0xc8a8ff, 0.045, 0], [-1.0, 0.075, 0xa0ffe0, 0.05, 0], [-1.3, 0.16, 0xffe2b8, 0.03, 1]];
+  const ms = G.map(([t, sz, col, k, sf]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * sz, 2 * sz), new THREE.MeshBasicMaterial({ map: sf ? soft : disc, color: col, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false })); m.userData = { t, k }; sc.add(m); return m; });
+  const v = new THREE.Vector3(), c = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
+  let vis = 0;
+  function blocked(sp) {   // does a planet or moon stand between the camera and the Sun?
+    const cp = camera.position, L = dir.copy(sp).sub(cp).length(); dir.divideScalar(L);
+    for (const list of [PLANETS, MOONS]) for (const o of list) { if (!o.mesh || !o.mesh.visible) continue; const r = radiusOf(o); if (!(r > 0)) continue;
+      relOf(o, c); w.copy(c).sub(cp); const tc = w.dot(dir); if (tc < 0 || tc > L) continue; if (w.lengthSq() - tc * tc < r * r) return true; }
+    return false;
+  }
+  function draw() {
+    relOf(SUN, v); const sp = v.clone(), dist = sp.distanceTo(camera.position);
+    let target = SUN.glare.visible ? SUN.glare.material.opacity : 0;
+    if (target > 0.01) { v.project(camera); if (v.z > 1 || !isFinite(v.x)) target = 0; else {
+      const ndcR = (SUN.R / dist) / Math.tan(camera.fov * DEG / 2);   // the Sun's radius on screen, in half-heights
+      target *= (1 - sstep(Math.max(Math.abs(v.x), Math.abs(v.y)), 0.85, 1.15)) * (1 - sstep(ndcR, 0.06, 0.25)) * (SKY.on ? 0.55 : 1);
+      if (target > 0.01 && blocked(sp)) target = 0; } }
+    vis += (target - vis) * 0.5; if (vis < 0.004) return;
+    const asp = camera.aspect; cam.left = -asp; cam.right = asp; cam.updateProjectionMatrix();
+    const x = v.x * asp, y = v.y, fall = 0.55 + 0.45 * Math.min(1, Math.hypot(x, y));   // ghosts are a little stronger with the Sun off-centre
+    for (const m of ms) { const { t, k } = m.userData; m.position.set(x * t, y * t, 0); m.material.opacity = k * vis * fall; }
+    renderer.render(sc, cam);
+  }
+  return { draw };
+})();
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
 // slowly rises, swells and fades, and now and then one lifts right off; sped up a great deal (real ones take hours to days), and
@@ -1720,14 +1759,21 @@ function earthMaterial(sunDir) {
         float lit = smoothstep(-0.08, 0.3, d) * (0.32 + 0.78 * max(mix(d, dot(Nb, sun), land), 0.0));
         float cs = cloudOn * texture2D(rcMap, vec2(vUv.x + cloudShift, vUv.y)).b;            // the clouds above, for their shadows (none once they're cleared)
         vec3 V = normalize(cameraPosition - vP), Hh = normalize(sun + V);
-        float glint = pow(max(dot(N, Hh), 0.0), 70.0) * ocean * 0.8 * step(0.0, d) * (1.0 - cs);
+        // sun glint off the sea, Fresnel-weighted (Schlick, water F0 = 0.02): a modest spot seen from overhead that flares long and bright
+        // toward the limb, where the sea mirrors the Sun at a grazing angle; plus a wide, faint sheen from the wind-roughened water
+        float fr = 0.02 + 0.98 * pow(1.0 - max(dot(Hh, V), 0.0), 5.0), nh = max(dot(N, Hh), 0.0);
+        float glint = (pow(nh, 70.0) * (0.55 + 6.0 * fr) + pow(nh, 9.0) * 0.06 * (0.3 + 4.0 * fr)) * ocean * step(0.0, d) * (1.0 - cs);
         float dark = smoothstep(0.1, -0.16, d);
         vec3 nt = texture2D(nightMap, vUv).rgb; float nl = dot(nt, vec3(0.3, 0.45, 0.25));
         vec3 lights = nt * (0.2 + 1.8 * smoothstep(0.1, 0.32, nl)) * vec3(1.0, 0.86, 0.62) * dark * (1.0 - 0.55 * cs);   // city lights, over a faint glimpse of the land
         vec3 dusk = vec3(0.35, 0.12, 0.02) * smoothstep(0.14, 0.0, abs(d)) * 0.14;
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0) * smoothstep(-0.15, 0.4, d);   // a thin blue haze at the limb, where we look through more air
         vec3 col = day * lit * (1.0 - 0.32 * cs * smoothstep(0.0, 0.3, d)) + glint * vec3(1.0, 0.95, 0.85) + lights + dusk * (1.0 - ocean * 0.5);
-        gl_FragColor = vec4(mix(col, vec3(0.42, 0.62, 1.0) * lit, fres * 0.45), 1.0);
+        // aerial perspective, seen from space: the air over the whole disc adds a faint blue veil that thickens toward the edge; near the
+        // day-night line that light has crossed more air, so the haze there turns warm
+        vec3 air = mix(vec3(0.42, 0.62, 1.0), vec3(1.0, 0.62, 0.38), smoothstep(0.3, 0.02, d) * 0.65);
+        col = mix(col, air * lit, 0.06 * smoothstep(-0.05, 0.3, d) * (1.0 - fres));
+        gl_FragColor = vec4(uasFilmic(mix(col, air * lit, fres * 0.45)), 1.0);
       }`,
   });
 }
@@ -1742,6 +1788,41 @@ function cloudMaterial(sunDir) {
         float c = smoothstep(0.1, 0.85, texture2D(rcMap, vUv).b); vec3 N = normalize(vN); float d = dot(N, sun);
         float l = smoothstep(-0.12, 0.25, d) * (0.22 + 0.85 * max(d, 0.0));
         gl_FragColor = vec4(vec3(1.0, 0.99, 0.97) * l * c, c * 0.92);   // premultiplied: dark grey clouds by night still hide the city lights a little
+      }`,
+    transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  });
+}
+// Mars's clouds (Dec 2026): faint, sparse water-ice cloud where it really forms — over the four big Tharsis volcanoes (air pushed up
+// their slopes, strongest on their western flanks), a thin belt of it across the low northern latitudes (the 'aphelion cloud belt'),
+// and the hazy hoods over both poles — plus the blue-white haze seen at the planet's edge. The places are real; the wisps are drawn.
+function marsCloudMaterial(sunDir) {
+  return new THREE.ShaderMaterial({
+    uniforms: { sun: { value: sunDir } },
+    vertexShader: EARTH_VS,
+    fragmentShader: `#include <logdepthbuf_pars_fragment>
+      uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vAx;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p) { float s = 0.0, w = 0.5; for (int i = 0; i < 5; i++) { s += w * vn(p); p = p * 2.07 + vec2(13.7, 7.1); w *= 0.5; } return s; }
+      float volc(float lon, float lat, float L0, float B0, float r) {   // a cloud patch on a volcano, pushed off to the west (lon in degrees east)
+        float dl = mod(lon - L0 + 0.6 * r + 180.0, 360.0) - 180.0;
+        return exp(-(pow(dl * cos(radians(lat)) / (1.6 * r), 2.0) + pow((lat - B0) / r, 2.0)));
+      }
+      void main() {
+        #include <logdepthbuf_fragment>
+        float lon = (vUv.x - 0.5) * 360.0, lat = (vUv.y - 0.5) * 180.0;
+        vec2 q = vec2(lon * cos(radians(lat)) * 0.055, lat * 0.16);                         // stretched east-west, as the winds draw them
+        float w = fbm(q + 0.6 * vec2(fbm(q * 0.8 + 3.0), fbm(q * 0.8 + 9.0)));              // wispy, not blobby
+        float tharsis = volc(lon, lat, -133.8, 18.6, 7.0) + 0.8 * volc(lon, lat, -104.1, 11.8, 5.0) + 0.8 * volc(lon, lat, -113.0, 0.8, 5.0) + 0.8 * volc(lon, lat, -121.1, -8.3, 5.0);
+        float belt = smoothstep(-12.0, 2.0, lat) * smoothstep(32.0, 18.0, lat);
+        float hood = smoothstep(52.0, 68.0, abs(lat));
+        float a = smoothstep(0.42, 0.78, w) * (0.30 * min(tharsis, 1.2) + 0.07 * belt + 0.26 * hood);
+        vec3 N = normalize(vN); float d = dot(N, sun);
+        float l = smoothstep(-0.1, 0.25, d) * (0.25 + 0.85 * max(d, 0.0));
+        vec3 V = normalize(cameraPosition - vP);
+        float limb = pow(1.0 - max(dot(N, V), 0.0), 4.0) * smoothstep(-0.15, 0.35, d);     // the thin haze layers seen edge-on at the rim
+        gl_FragColor = vec4(vec3(0.93, 0.96, 1.0) * l * a + vec3(0.62, 0.76, 1.0) * limb * 0.22, a);   // premultiplied; the haze only adds light
       }`,
     transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
@@ -1781,6 +1862,7 @@ for (const [key, name, Rkm, color, dia, year, blurb] of INNER) {
   }
   if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir)); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
   if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir));
+  if (key === 'mars') { b.clouds = new THREE.Mesh(SPH(b.R * 1.004, 128, 64), marsCloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.mesh.add(b.clouds); }   // thin water-ice clouds, turning with the ground
   b.dot = marker(color, 5); b.root.add(b.dot);
   b.orbit = orbitLine(key, color, 0.22);
   PLANETS.push(b);
@@ -3657,6 +3739,10 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.
     // daylight: deep blue overhead, paling through the thicker air to a milky horizon, brighter all round the Sun
     vec3 c = mix(mix(vec3(0.075, 0.22, 0.56), vec3(0.24, 0.40, 0.66), hz), mix(vec3(0.58, 0.72, 0.87), vec3(0.74, 0.80, 0.86), hz), exp(-hh * (3.4 - 1.2 * hz)));   // spring: a softer, hazier blue
     c += vec3(1.0, 0.95, 0.86) * (0.09 * pow(mp, 5.0) + 0.30 * pow(mp, 60.0) + 0.55 * pow(mp, 700.0));
+    // aerial perspective (Dec 2026): low down you look through far more air (the air mass climbs toward the horizon), so haze piles up
+    // there — brightest and whitest on the Sun's side, where the dust and droplets scatter its light forward, a cooler pale band elsewhere
+    float am = 1.0 / (hh + 0.045), amK = clamp((am - 1.0) / 21.0, 0.0, 1.0);
+    c += vec3(1.0, 0.93, 0.82) * amK * (0.04 + 0.18 * pow(mp, 3.0)) * (1.0 + 0.6 * hz) + vec3(0.80, 0.86, 0.92) * 0.035 * amK * amK;
     c *= day;
     // twilight: gold and orange along the horizon under the Sun, the pink Belt of Venus over the Earth's shadow opposite, blue above
     float hz = exp(-hh * 7.0), side = 0.5 + 0.5 * mu;
@@ -3682,7 +3768,7 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.
         c = mix(c, cc, cl * 0.9);
       }
     }
-    gl_FragColor = vec4(c, 1.0); }` }));
+    gl_FragColor = vec4(uasFilmic(c), 1.0); }` }));   // filmic: the glow round the Sun rolls off softly instead of clipping
 skyGround.visible = skyDome.visible = false; skyGround.frustumCulled = skyDome.frustumCulled = false; skyDome.renderOrder = -10;
 scene.add(skyGround, skyDome);
 const skyPanel = document.getElementById('skypanel'), skyDirs = [...document.querySelectorAll('#skydirs span')];
@@ -4138,6 +4224,7 @@ const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.text
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top' });   // starts put away on a phone
+if (topFold && !UAS_FOLD.phone.matches) topFold.set(true);   // desktop too: the planet picker starts as its Search tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: () => SKY.on ? 'When & Where' : 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); the view buttons move into Layers, Home becomes a house icon above it
   document.body.classList.add('nozoom'); const row = document.createElement('div'); row.className = 'views';
@@ -4146,6 +4233,7 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
   { const h = document.getElementById('p-home'); UAS_FOLD.homeButton(h, ['info', 'time', 'legend'].map(id => document.getElementById(id))); h.addEventListener('click', () => { if (legFold) legFold.set(true); }); }   // Home: a house icon above the Layers tab
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
+if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('p-home'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
 
 document.querySelector('#legend .tg[data-k="helix"]').addEventListener('click', e => { if (e.isTrusted && opts.helix) { UAS_FOLD.foldAll(); UAS_FOLD.opened('top'); } });   // phones: switching Galactic motion on puts the open menus away (Layers, Clock, Search, Scale, Tools), so the motion shows; the tour's own clicks leave them be
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
@@ -4404,7 +4492,7 @@ function frame(t) {
   renderer.render(skyScene, skyCam); spf('r-sky');
   renderer.clearDepth();
   updateProbes(camD); spf('probes');
-  cullTiny(); spf('cull'); renderer.render(scene, camera); spf('r-scene');
+  cullTiny(); spf('cull'); renderer.render(scene, camera); spf('r-scene'); if (!DIAG.off.has('sunFlare')) FLARE.draw();
   updateLabels(); spf('labels'); updateMarks(camD); updateGC(); updateNear(); updateSites(); declutter(); spf('marks');
   if (SNAP.id !== null) snapNow();   // the camera button (same task as the render, so the picture is still there to copy)
   }
@@ -4588,7 +4676,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=35f97b91" data-place="info" defer></script>
+<script src="../music/music.js?v=6d562f57" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
