@@ -212,7 +212,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=6d562f57"></script>
+<script src="../shared/close.js?v=a4870eec"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -233,12 +233,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=6d562f57"></script>
-<script src="../shared/frame.js?v=6d562f57"></script>
-<script src="../shared/clock.js?v=6d562f57"></script>
-<script src="../shared/fold.js?v=6d562f57"></script>
-<script src="../shared/perf.js?v=6d562f57"></script>
-<script src="../shared/galaxy-volume.js?v=6d562f57"></script>
+<script src="../shared/commons.js?v=a4870eec"></script>
+<script src="../shared/frame.js?v=a4870eec"></script>
+<script src="../shared/clock.js?v=a4870eec"></script>
+<script src="../shared/fold.js?v=a4870eec"></script>
+<script src="../shared/perf.js?v=a4870eec"></script>
+<script src="../shared/galaxy-volume.js?v=a4870eec"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -2360,9 +2360,9 @@ function nebImg(name) {
 // the sky like the Milky Way's own glow instead of sitting on it as a bright disc. Done once per picture, when it loads.
 function nebTone(g, W, H) {
   try { const im = g.getImageData(0, 0, W, H), d = im.data, LUT = new Uint8ClampedArray(256);
-    for (let i = 0; i < 256; i++) { const t = Math.pow(i / 255, 1.12); LUT[i] = Math.round(255 * t * 0.9 / (0.9 + 0.35 * t)); }
+    for (let i = 0; i < 256; i++) { const t = Math.pow(i / 255, 1.12); LUT[i] = Math.round(255 * t * 0.95 / (0.9 + 0.3 * t)); }
     for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], l = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
-      d[i] = LUT[Math.round(l + 0.75 * (r - l)) & 255]; d[i + 1] = LUT[Math.round(l + 0.75 * (gg - l)) & 255]; d[i + 2] = LUT[Math.round(l + 0.75 * (b - l)) & 255]; }
+      d[i] = LUT[Math.round(l + 0.85 * (r - l)) & 255]; d[i + 1] = LUT[Math.round(l + 0.85 * (gg - l)) & 255]; d[i + 2] = LUT[Math.round(l + 0.85 * (b - l)) & 255]; }
     g.putImageData(im, 0, 0); } catch (err) {}   // (a photo without CORS can't be read: it keeps its own tones)
 }
 // A nebula photo laid on with 'lighter' only adds light, so the stars and glow behind it show straight through and it looks like a
@@ -2395,7 +2395,7 @@ function drawNebulae() {
     // glowing gas is mostly see-through: supernova remnants and planetary nebulae are thin shells, so they're laid on almost wholly
     // as light (the stars behind shine through); star-forming clouds keep some of their solid dust (Dec 2026: was fully solid)
     const solid = o.type === 'remnant' || o.type === 'pn' ? 0.2 : 0.55;
-    if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = solid * a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.85 - 0.6 * solid) * a; }   // part solid cloud, part glow
+    if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = solid * a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.9 - 0.6 * solid) * a; }   // part solid cloud, part glow
     else ctx.globalAlpha = 0.92 * a;
     ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
     nebCover(o.name, X - px / 2, Y - h / 2, px, h, a * Math.min(1, 1.6 * solid), nz, e.w * 0.5);
@@ -4788,7 +4788,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=6d562f57" data-place="info" defer></script>
+<script src="../music/music.js?v=a4870eec" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
