@@ -108,6 +108,7 @@
   #info .close { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 8px;
     border: 0; background: none; color: var(--muted); font-size:18px; cursor: pointer; }
   #info .close:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+  .hint-touch { display: none; } @media (pointer: coarse) { .hint-touch { display: inline; } .hint-mouse { display: none; } }   /* the controls hint in the words of the device you're on */
   @media (min-width: 761px) { #info.sys { width: 272px; padding: 14px 15px; } } #info.sys h2 { font-size: 19px; margin: 4px 0 8px; } #info.sys dl { font-size: 12.5px; gap: 3px 10px; margin-bottom: 8px; } #info.sys .blurb { font-size: 12.5px; }
   #info .chip { display: inline-flex; align-items: center; gap: 6px; font-size:13.5px; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--muted); }
@@ -320,7 +321,7 @@ void main() {
 <div id="top" class="panel">
   <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Milky Way</h1>
-  <p>Every star sits where its measured parallax puts it. <b>Drag</b> (one finger) to tilt and spin, <b>Shift-drag, right-drag or two fingers</b> to move, <b>scroll or pinch</b> to zoom — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. Click anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
+  <p>Every star sits where its measured parallax puts it. <span class="hint-mouse"><b>Drag</b> to tilt and spin, <b>Shift-drag or right-drag</b> to move, <b>scroll</b> to zoom</span><span class="hint-touch"><b>Drag one finger</b> to tilt and spin, <b>two fingers</b> to move, <b>pinch</b> to zoom</span> — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. <span class="hint-mouse">Click</span><span class="hint-touch">Tap</span> anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
   <div class="searchrow">
     <input id="search" type="text" aria-label="Search" autocomplete="off" spellcheck="false">
     <button id="about" aria-label="Hide intro">i</button>
