@@ -749,17 +749,19 @@ function canvas2(W, H) { const c = document.createElement('canvas'); c.width = W
 // loads those in the background — a body shows in its average colour for a moment — and only paints a texture itself if its
 // file is missing (e.g. after the painting code changes and before the next bake). ?bake=1 is how the tool collects them.
 const BAKED = window.UAS_BAKED || {}, BAKING = window.__BAKE = /[?&]bake=1/.test(location.search) ? [] : null;
+const NO_WRAP = new Set(['dense', 'milkyway']);   // ring and sky maps: not globes
 function bakeable(name, make) {
   return function (...args) {
     const key = name + (args.length ? '-' + JSON.stringify(args.map(a => a && typeof a === 'object' && !Array.isArray(a) ? (a.name || a.key || '') : a)).replace(/[^\w.,-]+/g, '') : '');
     if (BAKING) { const t = make.apply(this, args); BAKING.push({ key, t }); return t; }
-    const m = BAKED[key]; if (!m) return make.apply(this, args);
+    const wrap = !NO_WRAP.has(name);   // globes: make the map's two edges meet (wrapBlend), so no line runs down the body where they join
+    const m = BAKED[key]; if (!m) { const t = make.apply(this, args); const f = wrap && wrapBlend(t.image); if (f) { t.image = f; t.needsUpdate = true; } return t; }
     const t = new THREE.Texture(), ph = document.createElement('canvas'); ph.width = ph.height = 1;
     const pg = ph.getContext('2d'); pg.fillStyle = m.avg; pg.fillRect(0, 0, 1, 1); t.image = ph; t.needsUpdate = true;
     t.encoding = m.enc; t.anisotropy = m.an; t.wrapS = m.ws; t.wrapT = m.wt; t.magFilter = m.mag; t.minFilter = m.min; t.generateMipmaps = m.gm; t.flipY = m.fy;
     const im = new Image(); im.decoding = 'async';
-    im.onload = () => { t.image = im; t.needsUpdate = true; if (typeof IDLE !== 'undefined') IDLE.dirty++; };
-    im.onerror = () => { const g = make.apply(this, args); t.image = g.image; t.needsUpdate = true; if (typeof IDLE !== 'undefined') IDLE.dirty++; };
+    im.onload = () => { t.image = (wrap && wrapBlend(im)) || im; t.needsUpdate = true; if (typeof IDLE !== 'undefined') IDLE.dirty++; };
+    im.onerror = () => { const g = make.apply(this, args); t.image = (wrap && wrapBlend(g.image)) || g.image; t.needsUpdate = true; if (typeof IDLE !== 'undefined') IDLE.dirty++; };
     im.src = 'baked/' + m.f;
     return t;
   };
@@ -1503,6 +1505,8 @@ SUN.glare.material.map.premultiplyAlpha = GLARE_PM;
 SUN.root.add(SUN.glare);
 // soft bloom (Dec 2026): light bleeding round the brightest things — the Sun, a sunlit ice moon, the glint off Earth's sea — as it does in
 // a camera or the eye. Each drawn frame is copied, its brightest parts kept, blurred at a quarter of the size and added back softly.
+// Walked back the same day (Jacob: Jupiter and Saturn looked blown out): it now picks up only what's near white after tone mapping
+// (0.93+, so a sunlit cloud deck, which the filmic curve keeps below that, doesn't glow) and adds back at 0.3, not 0.55.
 // It works on the finished, tone-mapped picture, so nothing else in the drawing changes. Desktop only (phones skip it to save battery)
 const BLOOM = (() => {
   const off = { draw() {} }; if (LITE) return off;
@@ -1513,11 +1517,11 @@ const BLOOM = (() => {
       transparent: !!add, blending: add ? THREE.AdditiveBlending : THREE.NoBlending });
     const bright = mk(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main() { vec3 c = vec3(0.0); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec3 s = texture2D(t, vUv + vec2(float(i), float(j)) * px).rgb;
-        float m = max(max(s.r, s.g), s.b); c += s * smoothstep(0.78, 1.0, m); } gl_FragColor = vec4(c / 9.0, 1.0); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
+        float m = max(max(s.r, s.g), s.b); c += s * smoothstep(0.93, 1.0, m); } gl_FragColor = vec4(c / 9.0, 1.0); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     const blur = mk(`uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;
       void main() { vec3 c = texture2D(t, vUv).rgb * 0.2270; c += (texture2D(t, vUv + dir * 1.385).rgb + texture2D(t, vUv - dir * 1.385).rgb) * 0.3162;
         c += (texture2D(t, vUv + dir * 3.231).rgb + texture2D(t, vUv - dir * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, dir: { value: new THREE.Vector2() } });
-    const comp = mk(`uniform sampler2D t; uniform float k; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }`, { t: { value: null }, k: { value: 0.55 } }, true);
+    const comp = mk(`uniform sampler2D t; uniform float k; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }`, { t: { value: null }, k: { value: 0.3 } }, true);
     const sz = new THREE.Vector2(), zero = new THREE.Vector2(0, 0); let W = 0, H = 0, frameTex = null, A = null, B = null;
     const rt = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
     const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
@@ -3045,9 +3049,32 @@ function seamFix(t) {
     let fixed = 0;   // from the inside out: an edge column that differs from the one inside it takes that one's pixels
     for (const [x, inner] of [[2, 3], [1, 2], [0, 1], [W - 3, W - 4], [W - 2, W - 3], [W - 1, W - 2]])
       if (Math.abs(mean(x) - mean(inner)) > 3) { g.putImageData(g.getImageData(inner, 0, 1, H), x, 0); fixed++; }
+    if (wrapBlendCtx(g, W, H)) fixed++;
     if (!fixed) return t;
     const ct = new THREE.CanvasTexture(c); t.dispose(); return ct;
   } catch (e) { return t; }   // (a map that can't be read keeps its own pixels)
+}
+// The other cause of a line down a globe (Dec 2026, Jacob saw one on Ceres): a map whose left and right edges don't match. The painted
+// maps are drawn with noise and craters that don't wrap round, and a few photo maps were cut or scaled so their two edges differ; where
+// they meet on the sphere that shows as a sharp line from pole to pole. If the seam is much rougher than the map is anywhere else, a thin
+// strip either side (about 2% of the way round) is cross-faded so the two edges meet at the same colour. Returns whether it changed anything.
+function wrapBlendCtx(g, W, H) {
+  const S = Math.max(3, Math.min(32, Math.round(W / 48)));
+  const L = g.getImageData(0, 0, S, H), R = g.getImageData(W - S, 0, S, H), l = L.data, r = R.data;
+  let seam = 0, inside = 0;   // the jump across the seam, against the usual jump between two neighbouring columns
+  for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) { const a = (y * S) * 4 + k, b = (y * S + S - 1) * 4 + k; seam += Math.abs(l[a] - r[b]); inside += Math.abs(l[a] - l[a + 4]) + Math.abs(r[b] - r[b - 4]); }
+  seam /= 3 * H; inside /= 6 * H; if (seam < 1.5 || seam < 1.6 * inside + 0.5) return false;
+  for (let y = 0; y < H; y++) for (let i = 0; i < S; i++) {   // i: columns in from the seam (left edge column i, right edge column W-1-i)
+    const w = 0.5 * (1 - i / S) * (1 - i / S), a = (y * S + i) * 4, b = (y * S + S - 1 - i) * 4;
+    for (let k = 0; k < 3; k++) { const p = l[a + k], q = r[b + k]; l[a + k] = p + (q - p) * w; r[b + k] = q + (p - q) * w; }
+  }
+  g.putImageData(L, 0, 0); g.putImageData(R, W - S, 0); return true;
+}
+function wrapBlend(im) {   // the same for a painted map (an image or a canvas): returns a fixed canvas, or null if it had no seam
+  try { const W = im && im.width, H = im && im.height; if (!W || !H || W < 32) return null;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    return wrapBlendCtx(g, W, H) ? c : null;
+  } catch (e) { return null; }
 }
 function moonPrep(t, P, m) {   // returns the texture to use, after toning; sets the brightness
   const img = t.image, full = P.desat || P.fill, c = document.createElement('canvas'), w = full ? img.width : 64, h = full ? img.height : 32; c.width = w; c.height = h;
@@ -3084,7 +3111,7 @@ function photoLoad(item) {
     } else whenQuiet(() => done(t0)); }, undefined, () => { item.state = 3; photoNext(); });
   function done(t, prepped) {
     if (item.P) { if (!prepped) t = moonPrep(t, P, m); P.off = 0.25 - P.lon0 / 360; P.tint = null; }
-    else t = seamFix(t);   // (the planets' maps: some come with a dark first column, which showed as a thin line from pole to pole)
+    t = seamFix(t);   // (some maps come with a dark first column, or edges that don't meet, which showed as a thin line from pole to pole)
     t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.wrapS = THREE.RepeatWrapping; t.offset.x = P.off;
     item.state = 2; item.tex = t;
     if (item.b.see && item.b.origMap !== undefined) { item.b.origMap = t; item.b.origColor = P.tint; }   // Venus/Titan-style "see the surface" keeps its own map until turned off
