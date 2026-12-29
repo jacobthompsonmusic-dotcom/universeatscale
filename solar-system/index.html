@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=70f0df64"></script>
+<script src="../shared/close.js?v=cf8d1fae"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=70f0df64"></script>
-<script src="../shared/frame.js?v=70f0df64"></script>
-<script src="../shared/clock.js?v=70f0df64"></script>
-<script src="../shared/fold.js?v=70f0df64"></script>
-<script src="baked/manifest.js?v=70f0df64"></script>
-<script src="../shared/perf.js?v=70f0df64"></script>
-<script src="../shared/galaxy-volume.js?v=70f0df64"></script>
+<script src="../shared/commons.js?v=cf8d1fae"></script>
+<script src="../shared/frame.js?v=cf8d1fae"></script>
+<script src="../shared/clock.js?v=cf8d1fae"></script>
+<script src="../shared/fold.js?v=cf8d1fae"></script>
+<script src="baked/manifest.js?v=cf8d1fae"></script>
+<script src="../shared/perf.js?v=cf8d1fae"></script>
+<script src="../shared/galaxy-volume.js?v=cf8d1fae"></script>
 <script>
 (() => {
 'use strict';
@@ -4762,7 +4762,7 @@ function addPlumes() {
         float h = uR * (0.3 + 2.4 * seed.w) * (1.0 - (1.0 - k) * (1.0 - k));        // rising and slowing, most falling back well below the top
         vec3 p = n * uR + jet * h;
         vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(uPx * 0.016 * (0.6 + seed.z), 1.2, 4.0);
+        gl_PointSize = clamp(uPx * 0.010 * (0.6 + seed.z), 1.0, 2.5);
         vA = (1.0 - k) * (0.35 + 0.65 * (1.0 - seed.w)) * smoothstep(0.0, 0.08, k);
         #include <logdepthbuf_vertex>
       }`,
@@ -4771,7 +4771,7 @@ function addPlumes() {
       #include <logdepthbuf_pars_fragment>
       void main() {
         #include <logdepthbuf_fragment>
-        vec2 q = gl_PointCoord - 0.5; float f = smoothstep(0.5, 0.0, length(q)); gl_FragColor = vec4(vec3(0.82, 0.9, 1.0) * f * vA * 1.3, 1.0); }` });
+        vec2 q = gl_PointCoord - 0.5; float f = smoothstep(0.5, 0.0, length(q)); gl_FragColor = vec4(vec3(0.82, 0.9, 1.0) * f * vA * 0.3, 1.0); }` });   // (Dec 2026: much fainter — the soft jets (PLUMES) carry the look, as in Cassini's pictures; the grains just add motion)
   const pts = new THREE.Points(geo, m); pts.frustumCulled = false; E.mesh.add(pts); PLUME.mesh = pts; PLUME.E = E;
 }
 function plumeTick() {   // keep the fountain moving while Enceladus is big enough on screen to see it
@@ -4853,7 +4853,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=70f0df64" data-place="info" defer></script>
+<script src="../music/music.js?v=cf8d1fae" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
