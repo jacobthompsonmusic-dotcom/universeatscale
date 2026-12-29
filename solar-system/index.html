@@ -1222,13 +1222,13 @@ const bandScene = new THREE.Scene(), bandRoot = new THREE.Group(), bandCam = new
 const backdrop = new THREE.Group(); bandRoot.add(backdrop);
 const STARPOS = [];
 const starMat = new THREE.ShaderMaterial({
-  uniforms: { uMix: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uLim: { value: 9 } },
-  vertexShader: `attribute float aM; attribute float aOn; attribute vec3 aCol; uniform float uMix; uniform float uPR; uniform float uLim; varying vec3 vCol; varying float vA;
+  uniforms: { uMix: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uLim: { value: 9 }, uAdapt: { value: 9 } },
+  vertexShader: `attribute float aM; attribute float aOn; attribute vec3 aCol; uniform float uMix; uniform float uPR; uniform float uLim; uniform float uAdapt; varying vec3 vCol; varying float vA;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
       float pc = max(distance(wp.xyz, cameraPosition), 0.001) / ${FR.PC_LY.toFixed(5)};
       float m = aM + 5.0 * log(pc / 10.0) / 2.302585;                    // apparent magnitude from wherever the camera is
-      float sSky = clamp(5.6 - 0.72 * m, 1.5, 8.0), aSky = clamp(1.4 - 0.13 * m, 0.0, 1.0) * smoothstep(7.6, 6.5, m) * smoothstep(uLim + 0.6, uLim - 0.6, m);   // uLim: the faintest that shows (an eclipse's twilight)
+      float sSky = clamp(5.6 - 0.72 * m, 1.5, 8.0), aSky = clamp(1.4 - 0.13 * m, 0.0, 1.0) * smoothstep(7.6, 6.5, m) * smoothstep(uLim + 0.6, uLim - 0.6, m) * smoothstep(uAdapt + 0.8, uAdapt - 0.8, m);   // uAdapt: the eye dazzled by the Sun or a bright planet; uLim: the faintest that shows (an eclipse's twilight)
       float fr = clamp(0.75 + (6.0 - aM) * 0.17, 0.55, 2.6);            // the galaxy map's star dots, sized by true brightness
       float sMap = 2.0 * fr + 0.8, aMap = clamp(0.45 + (5.0 - aM) * 0.07, 0.28, 1.0) * aOn;
       gl_PointSize = mix(sSky, sMap, uMix) * uPR; vA = mix(aSky, aMap, uMix); vCol = aCol;
@@ -1572,6 +1572,41 @@ const FLARE = (() => {
     renderer.render(sc, cam);
   }
   return { draw };
+})();
+// Dazzle (Dec 2026): with the Sun, or a big sunlit planet or moon, in the picture the eye (or a camera's exposure) is set for that, and the
+// faint stars drop out of the sky, as they do in a photo of Earth from orbit. The faintest magnitude that shows eases down from 9 toward
+// 4 (the brightest stars stay) and back up when the bright thing leaves the view. Out past Saturn a planet is lit too faintly to matter.
+const ADAPT = (() => {
+  let v = 9; const p = new THREE.Vector3(), q = new THREE.Vector3(), s = new THREE.Vector3();
+  function onScreen(pos, pad) { q.copy(pos).project(camera); return q.z < 1 && Math.abs(q.x) < 1 + pad && Math.abs(q.y) < 1 + pad; }
+  function update() {
+    let g = 0; const th = Math.tan(camera.fov * DEG / 2);
+    if (!SKY.on && SUN.glare.visible) { relOf(SUN, s); const d = s.distanceTo(camera.position), dAU = d / AUS, r = (SUN.R / d) / th;
+      if (onScreen(s, 0.15 + r)) g = SUN.glare.material.opacity * (1 - 0.65 * sstep(dAU, 3, 60)); }
+    else relOf(SUN, s);
+    if (!SKY.on && g < 1) for (const list of [PLANETS, MOONS]) for (const o of list) { if (!o.mesh || !o.mesh.visible) continue; const R = radiusOf(o); if (!(R > 0)) continue;
+      relOf(o, p); const d = p.distanceTo(camera.position), r = (R / d) / th; if (r < 0.03) continue; if (!onScreen(p, r)) continue;
+      const lit = 0.5 + 0.5 * q.copy(s).sub(p).normalize().dot(p.clone().sub(camera.position).negate().normalize()), dSun = s.distanceTo(p) / AUS;
+      g = Math.max(g, sstep(r, 0.03, 0.45) * (0.25 + 0.75 * lit) * (1 - sstep(dSun, 4, 14))); }
+    const target = 9 - 5 * Math.min(1, g); v += (target - v) * (target < v ? 0.12 : 0.05);   // dazzled quickly, recovers more slowly
+    starMat.uniforms.uAdapt.value = v;
+  }
+  return { update };
+})();
+// Earthshine (Dec 2026): sunlight bounced off Earth faintly lights the Moon's night side (Leonardo's "ashen glow"), strongest when Earth,
+// seen from the Moon, is full, which is when the Moon is a thin crescent. A dim bluish light sits at Earth's centre, reaching only a few
+// lunar distances, and its strength follows Earth's phase as seen from the Moon. (Exaggerated, as a camera exposed for the night side would show.)
+const EARTHSHINE = (() => {
+  const L = new THREE.PointLight(0xb4c8ff, 0, 1300, 1); scene.add(L);
+  const e = new THREE.Vector3(), m = new THREE.Vector3(), s = new THREE.Vector3();
+  function update() {
+    const E = typeof EARTH !== 'undefined' ? EARTH : null, M = E && E.moons && E.moons.find(o => o.name === 'Moon');
+    if (!E || !M || !M.mesh) { L.intensity = 0; return; }
+    relOf(E, e); relOf(M, m); relOf(SUN, s); L.position.copy(e);
+    const full = 0.5 + 0.5 * s.sub(e).normalize().dot(m.sub(e).normalize());   // how much of Earth's day side faces the Moon
+    L.intensity = 0.05 * full * (ptL.intensity > 0 || dirL.intensity > 0 ? 1 : 0);
+  }
+  return { update };
 })();
 // Prominences: loops of cooler gas (~10,000 K) held up by magnetic fields above the edge. They glow pink-red in hydrogen-alpha light
 // and are faint beside the white disc — the eye sees them best at a total eclipse, as pink flames round the black Moon. Each one here
@@ -4693,6 +4728,7 @@ function frame(t) {
       haze.material.uniforms.uA.value = a; } }
   if (DIAG.off.size) diagApply();
   spf('haze'); renderer.render(bandScene, bandCam); spf('r-band');
+  ADAPT.update(); EARTHSHINE.update();
   renderer.render(skyScene, skyCam); spf('r-sky');
   renderer.clearDepth();
   updateProbes(camD); spf('probes');
