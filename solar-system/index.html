@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=ca86ff15"></script>
+<script src="../shared/close.js?v=499c4850"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=ca86ff15"></script>
-<script src="../shared/frame.js?v=ca86ff15"></script>
-<script src="../shared/clock.js?v=ca86ff15"></script>
-<script src="../shared/fold.js?v=ca86ff15"></script>
-<script src="baked/manifest.js?v=ca86ff15"></script>
-<script src="../shared/perf.js?v=ca86ff15"></script>
-<script src="../shared/galaxy-volume.js?v=ca86ff15"></script>
+<script src="../shared/commons.js?v=499c4850"></script>
+<script src="../shared/frame.js?v=499c4850"></script>
+<script src="../shared/clock.js?v=499c4850"></script>
+<script src="../shared/fold.js?v=499c4850"></script>
+<script src="baked/manifest.js?v=499c4850"></script>
+<script src="../shared/perf.js?v=499c4850"></script>
+<script src="../shared/galaxy-volume.js?v=499c4850"></script>
 <script>
 (() => {
 'use strict';
@@ -3136,7 +3136,7 @@ const MOONPHOTO = {
   Iapetus: { u: CMT('5/53/Iapetus_Color_Map.jpg', MW), A: 0, lon0: 180, desat: 0.6 },                  // two-faced: its own map sets the contrast
   Phobos: { u: CMT('3/30/Phobos_map_by_Askaniy.png', 960), A: 0.071, lon0: 0 },
   Deimos: { u: CMT('7/72/Deimos_map_by_Askaniy.png', 960), A: 0.068, lon0: 0 },
-  Triton: { fill: 1, cut: 0.6, u: CMT('6/61/Triton_map_no_grid.jpg', MW), A: 0.76, lon0: 0, desat: 0.65 },     // Voyager 2, 1989 (LPI/Paul Schenk); the north was in darkness. Centred on 0°: the 34° N plains (Tuonela) fall where the map reaches furthest north
+  Triton: { fill: 1, cut: 0.6, u: CMT('6/61/Triton_map_no_grid.jpg', MW), A: 0.6, lon0: 0, desat: 0.65 },     // Voyager 2, 1989 (LPI/Paul Schenk); the north was in darkness. (A: its albedo is 0.76, drawn a little lower — at full strength the lit side burnt out to white) Centred on 0°: the 34° N plains (Tuonela) fall where the map reaches furthest north
   Charon: { fill: 1, u: CMT('3/39/Charon_map_iau1803c.jpg', MW), A: 0.41, lon0: 0 },                 // New Horizons, 2015 (NASA/JHU APL/SwRI); the south was in polar night. Centred on the Pluto-facing side it flew past
   Titania: { fill: 1, u: CM + '8/85/Titania_map_JPL_USGS.jpg', A: 0.35, lon0: 0 },                              // Voyager 2 (only the southern half was lit in 1986)
   Umbriel: { fill: 1, u: CM + '4/42/Umbriel_map_JPL_USGS.jpg', A: 0.26, lon0: 0 },
@@ -3170,7 +3170,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     const rb = Math.max(2, Math.round(h / 90)), tmp = new Float32Array(N), Lb = new Float32Array(N);
     for (let y = 0; y < h; y++) { let a = 0; for (let k = -rb; k <= rb; k++) a += Ls[y * w + (k + w) % w]; for (let x = 0; x < w; x++) { tmp[y * w + x] = a / (2 * rb + 1); a += Ls[y * w + (x + rb + 1) % w] - Ls[y * w + (x - rb + w) % w]; } }
     for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let a = 0, c = 0; for (let k = -rb; k <= rb; k++) { const yy = y + k; if (yy >= 0 && yy < h) { a += tmp[yy * w + x]; c++; } } Lb[y * w + x] = a / c; }
-    const pad = Math.max(3, Math.round(h / 30)), deep = Math.max(4, Math.round(h / 12)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 60)), far = Math.round(h / 5);
+    const pad = Math.max(3, Math.round(h / 30)), deep = Math.max(4, Math.round(h / 12)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 25)), far = Math.round(h / 5);
     // the colour just inside the edge, column by column, smoothed along the longitude
     const edgeCol = (E, dir) => { const c = new Float32Array(3 * w); for (let x = 0; x < w; x++) { const e = Math.round(E[x]); let k = 0, a0 = 0, a1 = 0, a2 = 0;
         for (let j = pad; j < pad + deep; j++) { const yy = e + dir * j; if (yy < 0 || yy >= h || Ls[yy * w + x] <= thr) continue; const o = 4 * (yy * w + x); a0 += src[o]; a1 += src[o + 1]; a2 += src[o + 2]; k++; }
@@ -3179,10 +3179,10 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     const eT = edgeCol(T0, 1), eB = edgeCol(B0, -1);
     // soft mottling for the filled part: wrapping value noise, as strong as the seen terrain's own fine light and shade
     let hv = 0, hn = 0; for (let i = 0; i < N; i += step) if (Ls[i] > thr) { const v = Ls[i] - Lb[i]; hv += v * v; hn++; }
-    const relA = 2.4 * Math.sqrt(hv / Math.max(1, hn)), hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
+    const relA = 3.2 * Math.sqrt(hv / Math.max(1, hn)), hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
     const vnoise = (u, v, P) => { const i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = ((i0 % P) + P) % P, b = (a + 1) % P;
       return (hash(a, j0) * (1 - su) + hash(b, j0) * su) * (1 - sv) + (hash(a, j0 + 1) * (1 - su) + hash(b, j0 + 1) * su) * sv; };
-    const fbm = (x, y) => { let t = 0, am = 0.5, P = 24; for (let o = 0; o < 4; o++) { t += am * vnoise(x / w * P, y / w * P, P); am *= 0.5; P *= 2; } return t / 0.9375; };
+    const fbm = (x, y) => { let t = 0, am = 0.5, P = 14; for (let o = 0; o < 4; o++) { t += am * vnoise(x / w * P, y / w * P, P); am *= 0.5; P *= 2; } return t / 0.9375; };
     for (const [E, C, dir] of [[T0, eT, 1], [B0, eB, -1]]) for (let x = 0; x < w; x++) {
       const e = E[x]; if (dir > 0 ? e <= 0.5 : e >= h - 1.5) continue;
       const whole = dir > 0 ? e >= h - 1 : e < 1;
@@ -5111,7 +5111,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=ca86ff15" data-place="info" defer></script>
+<script src="../music/music.js?v=499c4850" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
