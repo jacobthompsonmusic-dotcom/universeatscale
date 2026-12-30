@@ -37,7 +37,8 @@
       el.classList.toggle('uas-folded', !!f); if (opts.onToggle) opts.onToggle(!!f); };
     x.addEventListener('click', e => { e.stopPropagation(); set(true); if (opts.sync) syncSend(opts.sync, true); });
     x.addEventListener('pointerdown', e => e.stopPropagation());
-    tab.addEventListener('click', e => { e.stopPropagation(); set(false); if (opts.group) opened(opts.group, it); if (opts.sync) syncSend(opts.sync, false); });
+    tab.addEventListener('click', e => { e.stopPropagation(); set(false); if (opts.group) opened(opts.group, it); if (opts.sync) syncSend(opts.sync, false);
+      if (opts.focus && !phone.matches) { const f = el.querySelector(opts.focus); if (f) setTimeout(() => f.focus({ preventScroll: true }), 0); } });   // opts.focus: opening it puts the cursor there (the search box), not on phones, where it would pop the keyboard up
     tab.addEventListener('pointerdown', e => e.stopPropagation());
     const it = { el, set, opts, folded: () => el.classList.contains('uas-folded'), relabel: () => { if (el.classList.contains('uas-folded')) tab.textContent = label() + ' ' + arrow; } };
     items.push(it); if (opts.group) join(opts.group, it);
