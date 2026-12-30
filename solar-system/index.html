@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=0c43d78e"></script>
+<script src="../shared/close.js?v=e085373e"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=0c43d78e"></script>
-<script src="../shared/frame.js?v=0c43d78e"></script>
-<script src="../shared/clock.js?v=0c43d78e"></script>
-<script src="../shared/fold.js?v=0c43d78e"></script>
-<script src="baked/manifest.js?v=0c43d78e"></script>
-<script src="../shared/perf.js?v=0c43d78e"></script>
-<script src="../shared/galaxy-volume.js?v=0c43d78e"></script>
+<script src="../shared/commons.js?v=e085373e"></script>
+<script src="../shared/frame.js?v=e085373e"></script>
+<script src="../shared/clock.js?v=e085373e"></script>
+<script src="../shared/fold.js?v=e085373e"></script>
+<script src="baked/manifest.js?v=e085373e"></script>
+<script src="../shared/perf.js?v=e085373e"></script>
+<script src="../shared/galaxy-volume.js?v=e085373e"></script>
 <script>
 (() => {
 'use strict';
@@ -915,26 +915,55 @@ function moonTexture(o, seed) {
   else { g.fillStyle = o.color; g.fillRect(0, 0, W, H); for (let i = 0; i < 300; i++) { const x = r() * W, y = r() * H, s = 1 + Math.pow(r(), 3) * 16; g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${0.05 + r() * 0.12})` : `rgba(255,255,255,${0.04 + r() * 0.1})`; g.beginPath(); g.ellipse(x, y, s, s * (0.6 + r() * 0.4), 0, 0, TAU); g.fill(); } }
   return tex(c);
 }
-// rim-glow shader (Titan's haze, the planets' thin atmospheres)
-function rimGlow(radius, color, strength, sunDir) {
-  return new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), new THREE.ShaderMaterial({
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-    uniforms: { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength } },
+// atmosphere shells (Titan's haze, the planets' air), Dec 2026: a small ray march through the shell instead of a rim trick. Each pixel
+// follows the line of sight through air whose density falls off with height (an exponential, scale height a quarter of the shell),
+// stopping at the ground, and adds up the sunlight scattered toward you, skipping air in the planet's own shadow. Two kinds of
+// scattering: Rayleigh (molecules: the blue, about even forward and back) and Mie (haze and dust: strongly forward, Henyey–Greenstein
+// phase g), so a planet seen with the Sun behind it gets the bright ring Cassini photographed round Titan and Saturn.
+//   opt.inner: the solid planet's radius (same units); opt.mie: share of Mie; opt.g: its forward bias; opt.mieCol: haze colour
+const _atmM = new THREE.Matrix4(), _atmV = new THREE.Vector3();
+function rimGlow(radius, color, strength, sunDir, opt = {}) {
+  const inner = opt.inner || radius / 1.02;
+  const u = { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength }, camO: { value: new THREE.Vector3() }, sunO: { value: new THREE.Vector3(1, 0, 0) },
+    Ra: { value: radius }, Rp: { value: inner }, Hs: { value: (radius - inner) / 4 }, mie: { value: opt.mie ?? 0.3 }, gM: { value: opt.g ?? 0.7 },
+    mieCol: { value: new THREE.Color(opt.mieCol ?? 0xfff4e6) } };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), new THREE.ShaderMaterial({
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: u,
     vertexShader: `#include <common>
       #include <logdepthbuf_pars_vertex>
-      varying vec3 vN; varying vec3 vV; varying vec3 vW;
-      void main() { vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); vW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * mv;
+      varying vec3 vO;
+      void main() { vO = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: `#include <logdepthbuf_pars_fragment>
-      uniform vec3 sun; uniform vec3 col; uniform float k; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+      #define STEPS ${LITE ? 6 : 12}
+      uniform vec3 col; uniform vec3 mieCol; uniform float k; uniform vec3 camO; uniform vec3 sunO; uniform float Ra; uniform float Rp; uniform float Hs; uniform float mie; uniform float gM;
+      varying vec3 vO;
       void main() {
         #include <logdepthbuf_fragment>
-        float rim = pow(1.0 - max(dot(vN, vV), 0.0), 2.5);
-        float lit = smoothstep(-0.35, 0.4, dot(vW, sun));
-        gl_FragColor = vec4(col * rim * k * (0.15 + 0.85 * lit), 1.0);
+        vec3 ro = vO, rd = normalize(vO - camO);                                                // start where the ray enters the shell
+        float b = dot(ro, rd), t0 = 0.0, t1 = max(-2.0 * b, 0.0);                               // (measured from there: no float trouble far off)
+        float dP = b * b - (Ra * Ra - Rp * Rp);
+        if (dP > 0.0) { float tp = -b - sqrt(dP); if (tp > 0.0) t1 = min(t1, tp); }             // the ray ends at the ground
+        if (t1 <= t0) discard;
+        float ds = (t1 - t0) / float(STEPS), lit = 0.0, all = 0.0;
+        for (int i = 0; i < STEPS; i++) {
+          vec3 p = ro + rd * (t0 + (float(i) + 0.5) * ds); float rho = exp(-(length(p) - Rp) / Hs) * ds;
+          float ps = dot(p, sunO), off = length(p - ps * sunO);
+          lit += rho * (ps > 0.0 ? 1.0 : smoothstep(Rp * 0.985, Rp * 1.015, off));            // in the planet's shadow: no sunlight
+          all += rho;
+        }
+        float norm = sqrt(6.2832 * Rp * Hs);                                                    // the air along a ray grazing the ground
+        float mu = dot(rd, sunO), g2 = gM * gM;
+        float ray = 0.75 * (1.0 + mu * mu), hg = (1.0 - g2) / pow(1.0 + g2 - 2.0 * gM * mu, 1.5);
+        vec3 L = ((col * ray * (1.0 - mie) + mieCol * hg * mie) * lit + col * 0.04 * all) / norm * k;
+        gl_FragColor = vec4(1.0 - exp(-L), 1.0);                                               // soft ceiling, no hard clipping
       }`,
   }));
+  m.onBeforeRender = (r, s, cam) => {   // the camera and the Sun in the shell's own frame (so a flattened giant's shell works too)
+    _atmM.copy(m.matrixWorld).invert(); u.camO.value.copy(_atmV.setFromMatrixPosition(cam.matrixWorld)).applyMatrix4(_atmM);
+    u.sunO.value.copy(u.sun.value).transformDirection(_atmM); };
+  return m;
 }
 // ---- plumes, where spacecraft and telescopes have actually seen them (Dec 2026). Each is drawn to scale as three crossed, soft sheets
 // standing on the surface, lit by the Sun and much brighter seen against it (fine ice and dust scatter light forward, which is how
@@ -2066,10 +2095,10 @@ for (const [key, name, Rkm, color, dia, year, blurb] of INNER) {
   b.spinDays = SPIN_DAYS[key];
   if (key === 'earth') {
     b.clouds = new THREE.Mesh(SPH(b.R * 1.006, 128, 64), cloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.tilt.add(b.clouds);
-    b.tilt.add(b.atm = rimGlow(b.R * 1.02, 0x6aa8ff, 0.9, b.sunDir));
+    b.tilt.add(b.atm = rimGlow(b.R * 1.02, 0x6aa8ff, 0.9, b.sunDir, { inner: b.R, mie: 0.25, g: 0.76 }));
   }
-  if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir)); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
-  if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir));
+  if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir, { inner: b.R, mie: 0.7, g: 0.7, mieCol: 0xfff0d8 })); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
+  if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir, { inner: b.R, mie: 0.75, g: 0.6, mieCol: 0xf0c8a0 }));
   if (key === 'mars') { b.clouds = new THREE.Mesh(SPH(b.R * 1.004, 128, 64), marsCloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.mesh.add(b.clouds); }   // thin water-ice clouds, turning with the ground
   b.dot = marker(color, 5); b.root.add(b.dot);
   b.orbit = orbitLine(key, color, 0.22);
@@ -2410,7 +2439,7 @@ function buildGiant(key) {
 `);
       sh.fragmentShader = fs; };
     g.planet.material.customProgramCacheKey = () => 'saturn-v2'; }
-  const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
+  const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir, { inner: cf.R, mie: 0.45, g: 0.65 }); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
   g.faint = new THREE.Group(); g.eq.add(g.faint);
   const denseList = sys.dense.length ? sys.dense : cf.lineDense;
   if (denseList) {
@@ -2461,10 +2490,22 @@ function buildGiant(key) {
       const cols = [], p = geo.attributes.position, base = new THREE.Color('#e2dbcf'), dark = new THREE.Color('#3a2a1c');
       for (let i = 0; i < p.count; i++) { const t = THREE.MathUtils.smoothstep(-p.getX(i) / rad, -0.15, 0.15); const c = base.clone().lerp(dark, t); cols.push(c.r, c.g, c.b); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-    } else if (o.haze) mat = new THREE.MeshStandardMaterial({ color: 0xc08038, roughness: 1 });
+    } else if (o.haze) { mat = new THREE.MeshStandardMaterial({ color: 0xc08038, roughness: 1 });
+      // Titan's seas (Dec 2026): with the haze cleared (its surface view, a 938 nm infrared mosaic) the dark northern seas of liquid
+      // methane and ethane (Kraken, Ligeia and Punga Mare, above ~60° N) are drawn mirror-smooth, so the Sun glints off them when
+      // the angles line up, as Cassini caught it in 2009 (infrared, off Kraken Mare). The glint itself is not visible through the haze.
+      const lake = mat.userData.lake = { value: 0 };
+      mat.onBeforeCompile = sh => { sh.uniforms.uLake = lake;
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uLake;\nvoid main() {').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+#ifdef USE_MAP
+        { float lat = (vUv.y - 0.5) * 3.14159265, Lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          float sea = uLake * smoothstep(1.0, 1.1, lat) * (1.0 - smoothstep(0.012, 0.03, Lm));
+          roughnessFactor = mix(roughnessFactor, 0.06, sea); }
+#endif`); };
+      mat.customProgramCacheKey = () => 'titan-seas'; }
     else mat = new THREE.MeshStandardMaterial({ map: moonTexture(o, idx + 3), roughness: 1 });
     o.mesh = new THREE.Mesh(geo, mat); o.mesh.castShadow = r > 100; o.mesh.receiveShadow = true; o.tilt.add(o.mesh);
-    if (o.haze) o.mesh.add(o.atm = rimGlow(rad * 1.07, 0xf29a40, 1.0, g.sunDir));
+    if (o.haze) o.mesh.add(o.atm = rimGlow(rad * 1.07, 0xf29a40, 1.0, g.sunDir, { inner: rad, mie: 0.85, g: 0.6, mieCol: 0xf6b064 }));
     const pts = []; for (let i = 0; i <= 256; i++) { const p = orbitPoint(o, i / 256 * TAU, cf.cw); pts.push(new THREE.Vector3(p[0], 0, p[1])); }
     const big = o.group === sys.bigGroup;
     o.baseOpacity = big ? 0.35 : 0.2;
@@ -3298,7 +3339,7 @@ function setSee(o, on) {
     if (on && !surfTex[k]) { surfTex[k] = new THREE.TextureLoader().setCrossOrigin('anonymous').load(SURF[k].u, () => { if (o.see) { m.needsUpdate = true; } }); surfTex[k].encoding = THREE.sRGBEncoding; surfTex[k].anisotropy = 8;
       if (SURF[k].lon0) { surfTex[k].wrapS = THREE.RepeatWrapping; surfTex[k].offset.x = -SURF[k].lon0 / 360; } }
     if (o.origMap === undefined) { o.origMap = m.map; o.origColor = m.color.getHex(); }
-    m.map = on ? surfTex[k] : o.origMap; m.color.setHex(on ? SURF[k].tint : o.origColor); m.needsUpdate = true;
+    m.map = on ? surfTex[k] : o.origMap; m.color.setHex(on ? SURF[k].tint : o.origColor); m.needsUpdate = true; if (m.userData.lake) m.userData.lake.value = on ? 1 : 0;
     if (o.atm) o.atm.visible = !on;
   }
   showSee(o);
@@ -3980,10 +4021,16 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.
     float hh = max(h, 0.0), mu = dot(d, sun), mp = max(mu, 0.0), sunH = dot(sun, up);
     // daylight: deep blue overhead, paling through the thicker air to a milky horizon, brighter all round the Sun
     vec3 c = mix(mix(vec3(0.075, 0.22, 0.56), vec3(0.24, 0.40, 0.66), hz), mix(vec3(0.58, 0.72, 0.87), vec3(0.74, 0.80, 0.86), hz), exp(-hh * (3.4 - 1.2 * hz)));   // spring: a softer, hazier blue
-    c += vec3(1.0, 0.95, 0.86) * (0.09 * pow(mp, 5.0) + 0.30 * pow(mp, 60.0) + 0.55 * pow(mp, 700.0));
+    c += vec3(1.0, 0.95, 0.86) * 0.55 * pow(mp, 700.0);                                     // the glare right round the disc
     // aerial perspective (Dec 2026): low down you look through far more air (the air mass climbs toward the horizon), so haze piles up
     // there — brightest and whitest on the Sun's side, where the dust and droplets scatter its light forward, a cooler pale band elsewhere
     float am = 1.0 / (hh + 0.045), amK = clamp((am - 1.0) / 21.0, 0.0, 1.0);
+    // Mie scattering (Dec 2026): haze and droplets throw sunlight mostly forward (Henyey–Greenstein phase, g = 0.76, typical of
+    // continental haze), which makes the bright aureole round the Sun. It is the Sun's own light, so it reddens as the Sun sinks
+    // through more air, and it thickens with the air along your line of sight.
+    float gm = 0.76, hgS = (1.0 - gm * gm) / pow(1.0 + gm * gm - 2.0 * gm * mu, 1.5);
+    vec3 sunC = exp(-vec3(0.012, 0.03, 0.07) / (max(sunH, 0.0) + 0.045));
+    c += sunC * 0.016 * hgS * (0.45 + 0.55 * (1.0 - exp(-0.12 * am))) * (1.0 + 0.5 * hz);
     c += vec3(1.0, 0.93, 0.82) * amK * (0.04 + 0.18 * pow(mp, 3.0)) * (1.0 + 0.6 * hz) + vec3(0.80, 0.86, 0.92) * 0.035 * amK * amK;
     c *= day;
     // twilight: gold and orange along the horizon under the Sun, the pink Belt of Venus over the Earth's shadow opposite, blue above
@@ -4921,7 +4968,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=0c43d78e" data-place="info" defer></script>
+<script src="../music/music.js?v=e085373e" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
