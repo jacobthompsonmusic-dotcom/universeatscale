@@ -27,11 +27,23 @@ uniform float uSkyMix, uSkyGain;
 // From inside the disc the model's warm light would read as an orange haze; uDesat turns it toward the photograph's silver
 // (1 = fully silver; each page eases it to 0 for the whole-galaxy view, which keeps the painted picture's colours).
 uniform float uDesat;
-vec3 skyPhoto(vec3 d) {
+// The photo holds millions of pin-point stars, far finer than the screen's pixels once the view widens: read at full detail, a
+// slightly different set of them lands on each pixel every frame as the view turns, and the sky boils like TV static (Dec 30 2026).
+// So it is read at the detail level that fits a pixel, worked out from the directions of the neighbouring pixels (dx, dy).
+vec2 skyUV(vec3 d) {
   float yh = -d.x, xg = -d.y, zg = d.z;                                       // map world → heliocentric galactic (undo the Sun's 20.8 pc tilt)
   float xh = xg * 0.99999684 - zg * 0.0025136, zh = xg * 0.0025136 + zg * 0.99999684;
   float l = atan(yh, xh), b = asin(clamp(zh, -1.0, 1.0));
-  vec3 c = texture2D(uSky, vec2(fract(0.5 - l / 6.2831853), 0.5 + b / 3.14159265)).rgb;
+  return vec2(0.5 - l / 6.2831853, 0.5 + b / 3.14159265);
+}
+vec3 skyPhoto(vec3 d, vec3 dx, vec3 dy) {
+  vec2 uv = skyUV(d);
+#ifdef UAS_LOD
+  vec2 gx = skyUV(dx) - uv, gy = skyUV(dy) - uv; gx.x -= floor(gx.x + 0.5); gy.x -= floor(gy.x + 0.5);   // (across the seam at l = 180°)
+  vec3 c = texture2DGradEXT(uSky, vec2(fract(uv.x), uv.y), gx * 0.8, gy * 0.8).rgb;
+#else
+  vec3 c = texture2D(uSky, vec2(fract(uv.x), uv.y)).rgb;
+#endif
   return pow(max(c - 0.065, 0.0) / 0.935, vec3(1.35)) * uSkyGain;          // a truly dark sky between the stars, quieter than from the ground so the map reads on top
 }
 const float GW = 62000.0, ZM = 9000.0, RSUN = 26989.0;
@@ -55,7 +67,9 @@ void main() {
   ro = uCam + (uRight * p.x + uUp * p.y) * uHalfH;
   rd = uOrtho > 0.5 ? uFwd : normalize(uFwd + (uRight * p.x + uUp * p.y) * uTanH);
   float sm = uOrtho < 0.5 ? uSkyMix : 0.0;
-  vec3 photo = sm > 0.001 ? skyPhoto(rd) : vec3(0.0);
+  vec2 px1 = vec2(2.0 / uRes.y, 0.0);                                         // one pixel, in p
+  vec3 rdx = normalize(uFwd + (uRight * (p.x + px1.x) + uUp * p.y) * uTanH), rdy = normalize(uFwd + (uRight * p.x + uUp * (p.y + px1.x)) * uTanH);
+  vec3 photo = sm > 0.001 ? skyPhoto(rd, rdx, rdy) : vec3(0.0);
   if (sm > 0.999) { gl_FragColor = vec4(photo * uAlpha, max(photo.r, max(photo.g, photo.b)) * uAlpha); return; }
   vec2 s1 = slab(ro, rd), s2 = cyl(ro, rd);
   float t0 = max(max(s1.x, s2.x), 0.0), t1 = min(s1.y, s2.y);

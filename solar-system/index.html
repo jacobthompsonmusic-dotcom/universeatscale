@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=68291add"></script>
+<script src="../shared/close.js?v=5204d7fb"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=68291add"></script>
-<script src="../shared/frame.js?v=68291add"></script>
-<script src="../shared/clock.js?v=68291add"></script>
-<script src="../shared/fold.js?v=68291add"></script>
-<script src="baked/manifest.js?v=68291add"></script>
-<script src="../shared/perf.js?v=68291add"></script>
-<script src="../shared/galaxy-volume.js?v=68291add"></script>
+<script src="../shared/commons.js?v=5204d7fb"></script>
+<script src="../shared/frame.js?v=5204d7fb"></script>
+<script src="../shared/clock.js?v=5204d7fb"></script>
+<script src="../shared/fold.js?v=5204d7fb"></script>
+<script src="baked/manifest.js?v=5204d7fb"></script>
+<script src="../shared/perf.js?v=5204d7fb"></script>
+<script src="../shared/galaxy-volume.js?v=5204d7fb"></script>
 <script>
 (() => {
 'use strict';
@@ -1331,6 +1331,9 @@ const galToMap = (gv, out, point) => { const x0 = gv.x - (point ? R0_LY : 0), xg
 // replaced (tools/sky/make.py). Exactly centred on l = 0 (the ESO mosaic sat ~3° off) and far sharper: 8192 × 4096 first, then on
 // desktop the full 16384 × 8192 as two 8192² halves (sky/mw16_0 = left = l 0…180°, sky/mw16_1 = right)
 const SKYPHOTO = { ready: false, url: LITE ? '/sky/mw2k.jpg?c=3' : '/sky/mw8k.jpg?c=3' };
+const SKYGRAD = renderer.capabilities.isWebGL2 || (!!renderer.extensions.get('EXT_shader_texture_lod') && !!renderer.extensions.get('OES_standard_derivatives'));
+// mipmaps for the sky photo where the shaders can pick the level themselves (see the photo's shader just below)
+const skyMips = t => { if (SKYGRAD) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; } return t; };
 SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, transparent: true,
   uniforms: { map: { value: null }, mapA: { value: null }, mapB: { value: null }, tiled: { value: 0 }, GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs }, up: { value: new THREE.Vector3(0, 1, 0) }, a: { value: 1 }, gnd: { value: 1 }, bp: { value: 0.035 }, gam: { value: 1.15 }, gain: { value: 1.05 } },
@@ -1338,18 +1341,30 @@ SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.
   fragmentShader: `uniform sampler2D map, mapA, mapB; uniform float tiled; uniform vec3 GX; uniform vec3 GY; uniform vec3 GZ; uniform vec3 up; uniform float a, gnd, bp, gam, gain; varying vec3 vD;
     void main() {
       vec3 n = normalize(vD); float l = atan(dot(n, GY), dot(n, GX)), b = asin(clamp(dot(n, GZ), -1.0, 1.0));
-      vec2 uv = vec2(fract(0.5 - l / 6.2831853), 0.5 + b / 3.14159265); vec3 c;
+      float u0 = 0.5 - l / 6.2831853; vec2 uv = vec2(fract(u0), 0.5 + b / 3.14159265); vec3 c;
+#ifdef UAS_GRAD
+      // read at the detail level that fits a pixel (mipmaps): at full detail the photo's pin-point stars land on different pixels each
+      // frame as the view turns and the sky boils like TV static (Dec 30 2026). The slope comes from whichever of two copies of the
+      // longitude doesn't jump at the seam, so the seam doesn't drop to the blurriest level.
+      float uB = fract(u0 + 0.5) - 0.5; vec2 gx = vec2(dFdx(uv.x), dFdx(uv.y)), gy = vec2(dFdy(uv.x), dFdy(uv.y));
+      if (abs(dFdx(uB)) + abs(dFdy(uB)) < abs(gx.x) + abs(gy.x)) { gx.x = dFdx(uB); gy.x = dFdy(uB); }
+      gx *= 0.8; gy *= 0.8;
+      if (tiled > 0.5) { vec2 k = vec2(2.0, 1.0); c = uv.x < 0.5 ? texture2DGradEXT(mapA, vec2(uv.x * 2.0, uv.y), gx * k, gy * k).rgb : texture2DGradEXT(mapB, vec2(uv.x * 2.0 - 1.0, uv.y), gx * k, gy * k).rgb; }
+      else c = texture2DGradEXT(map, uv, gx, gy).rgb;
+#else
       if (tiled > 0.5) c = uv.x < 0.5 ? texture2D(mapA, vec2(uv.x * 2.0, uv.y)).rgb : texture2D(mapB, vec2(uv.x * 2.0 - 1.0, uv.y)).rgb;
       else c = texture2D(map, uv).rgb;
+#endif
       c = pow(max(c - bp, 0.0) / (1.0 - bp), vec3(gam)) * gain;          // a truly dark sky between the stars
       float h = dot(n, up);
       c *= mix(1.0, mix(0.25, 1.0, smoothstep(-0.02, 0.35, h)), gnd);     // on the ground: dimmer through the thick air near the horizon
-      gl_FragColor = vec4(c * a, 1.0); }` }));
+      gl_FragColor = vec4(c * a, 1.0); }`, extensions: { derivatives: true, shaderTextureLOD: true }, defines: SKYGRAD ? { UAS_GRAD: 1 } : {} }));
 SKYPHOTO.mesh.visible = false; SKYPHOTO.mesh.frustumCulled = false; SKYPHOTO.mesh.renderOrder = -5; bandRoot.add(SKYPHOTO.mesh);
 function skyPhotoLoad() {
   if (SKYPHOTO.loading) return; SKYPHOTO.loading = true;
   new THREE.TextureLoader().setCrossOrigin('anonymous').load(SKYPHOTO.url, t => {
-    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping;   // no mipmaps: no seam where the map wraps round
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping;   // no mipmaps: no seam where the map wraps round (the shaders now choose the level themselves, so there are mipmaps where they can: skyMips)
+    skyMips(t);
     SKYPHOTO.mesh.material.uniforms.map.value = t; SKYPHOTO.ready = true; gpuUp(t); IDLE.dirty++;
     if (MWV.mat) { MWV.mat.uniforms.uSky.value = t; MWV.mat.uniforms.uSkyMix.value = 1; MWV.ready = !LITE; MWV.key = ''; }   // in space too: the band is the photograph out here (see galaxy-volume.js)
     skyPhotoHi();
@@ -1360,14 +1375,14 @@ function skyPhotoHi() {
   if (LITE) {   // phones: the small picture first, then a sharper 4096 × 2048 one once nothing is moving
     if (SKYPHOTO.hiLoading || renderer.capabilities.maxTextureSize < 4096) return; SKYPHOTO.hiLoading = true;
     whenQuiet(() => new THREE.TextureLoader().setCrossOrigin('anonymous').load('/sky/mw4k.jpg?c=3', t => {
-      t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping;
+      t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; skyMips(t);
       whenQuiet(() => { const m = SKYPHOTO.mesh.material.uniforms.map, old = m.value; gpuUp(t); m.value = t; MWV.mat.uniforms.uSky.value = t; if (old) old.dispose(); IDLE.dirty++; }); }));
     return;
   }
   if ((window.UAS_PERF && UAS_PERF.tier > 0) || renderer.capabilities.maxTextureSize < 8192 || SKYPHOTO.hiLoading) return;
   SKYPHOTO.hiLoading = true; const L = new THREE.TextureLoader().setCrossOrigin('anonymous'), got = [];
   ['/sky/mw16_0.jpg?c=3', '/sky/mw16_1.jpg?c=3'].forEach((u, i) => L.load(u, t => {
-    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; got[i] = t;
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; skyMips(t); got[i] = t;
     if (got[0] && got[1]) whenQuiet(() => { const m = SKYPHOTO.mesh.material.uniforms; gpuUp(got[0]); gpuUp(got[1]);
       m.mapA.value = got[0]; m.mapB.value = got[1]; m.tiled.value = 1; IDLE.dirty++; });
   }));
@@ -5091,7 +5106,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=68291add" data-place="info" defer></script>
+<script src="../music/music.js?v=5204d7fb" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
