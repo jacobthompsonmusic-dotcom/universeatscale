@@ -3153,8 +3153,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     s += (lin(d[o]) + lin(d[o + 1]) + lin(d[o + 2])) / 3; sr += d[o]; sg += d[o + 1]; sb += d[o + 2]; n++; }
   const meanLin = s / n; if (!full) return meanLin;
   if (P.fill) {   // the part no spacecraft saw lit (Dec 30 2026): the colour at the edge of what was seen, easing into the moon's average,
-    // with fine relief borrowed from the seen terrain just inside the edge (its light and shade only, mirrored outward so the edge
-    // has no seam). The edge itself is smoothed along the longitude so it doesn't show as a ragged line. Illustrative, not observed.
+    // with a soft mottling as strong as the seen terrain's own. The edge itself is smoothed along the longitude so it doesn't show as a ragged line. Illustrative, not observed.
     const src = d.slice(), M = [sr / n, sg / n, sb / n], N = w * h, Ls = new Float32Array(N);
     for (let i = 0; i < N; i++) Ls[i] = (src[4 * i] + src[4 * i + 1] + src[4 * i + 2]) / 3;
     const seen = (x, y) => Ls[y * w + x] > thr && (y + 1 >= h || Ls[(y + 1) * w + x] > thr) && (y < 1 || Ls[(y - 1) * w + x] > thr);
@@ -3164,17 +3163,23 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     const circ = (e, r, f) => { const o = new Float32Array(w); for (let x = 0; x < w; x++) { let a = f === 'avg' ? 0 : e[x]; for (let k = -r; k <= r; k++) { const v = e[(x + k + w) % w]; a = f === 'avg' ? a + v : f === 'max' ? Math.max(a, v) : Math.min(a, v); } o[x] = f === 'avg' ? a / (2 * r + 1) : a; } return o; };
     const rm = Math.max(1, Math.round(w / 120)), ra = Math.max(1, Math.round(w / 50));
     const T0 = circ(circ(top, rm, 'max'), ra, 'avg'), B0 = circ(circ(bot, rm, 'min'), ra, 'avg');
-    // fine relief: brightness minus its local blur (a box blur, rows then columns)
+    // fine light and shade: brightness minus its local blur (a box blur, rows then columns)
     const rb = Math.max(2, Math.round(h / 90)), tmp = new Float32Array(N), Lb = new Float32Array(N);
     for (let y = 0; y < h; y++) { let a = 0; for (let k = -rb; k <= rb; k++) a += Ls[y * w + (k + w) % w]; for (let x = 0; x < w; x++) { tmp[y * w + x] = a / (2 * rb + 1); a += Ls[y * w + (x + rb + 1) % w] - Ls[y * w + (x - rb + w) % w]; } }
     for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let a = 0, c = 0; for (let k = -rb; k <= rb; k++) { const yy = y + k; if (yy >= 0 && yy < h) { a += tmp[yy * w + x]; c++; } } Lb[y * w + x] = a / c; }
-    const pad = Math.max(3, Math.round(h / 60)), deep = Math.max(4, Math.round(h / 30)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 60)), far = Math.round(h / 3);
+    const pad = Math.max(3, Math.round(h / 60)), deep = Math.max(4, Math.round(h / 30)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 60)), far = Math.round(h / 5);
     // the colour just inside the edge, column by column, smoothed along the longitude
     const edgeCol = (E, dir) => { const c = new Float32Array(3 * w); for (let x = 0; x < w; x++) { const e = Math.round(E[x]); let k = 0, a0 = 0, a1 = 0, a2 = 0;
         for (let j = pad; j < pad + deep; j++) { const yy = e + dir * j; if (yy < 0 || yy >= h || Ls[yy * w + x] <= thr) continue; const o = 4 * (yy * w + x); a0 += src[o]; a1 += src[o + 1]; a2 += src[o + 2]; k++; }
         c[3 * x] = k ? a0 / k : M[0]; c[3 * x + 1] = k ? a1 / k : M[1]; c[3 * x + 2] = k ? a2 / k : M[2]; }
-      const r = Math.round(w / 30), o = new Float32Array(3 * w); for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let a = 0; for (let k = -r; k <= r; k++) a += c[3 * ((x + k + w) % w) + ch]; o[3 * x + ch] = a / (2 * r + 1); } return o; };
+      const r = Math.round(w / 12), o = new Float32Array(3 * w); for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let a = 0; for (let k = -r; k <= r; k++) a += c[3 * ((x + k + w) % w) + ch]; o[3 * x + ch] = a / (2 * r + 1); } return o; };
     const eT = edgeCol(T0, 1), eB = edgeCol(B0, -1);
+    // soft mottling for the filled part: wrapping value noise, as strong as the seen terrain's own fine light and shade
+    let hv = 0, hn = 0; for (let i = 0; i < N; i += step) if (Ls[i] > thr) { const v = Ls[i] - Lb[i]; hv += v * v; hn++; }
+    const relA = 2.4 * Math.sqrt(hv / Math.max(1, hn)), hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
+    const vnoise = (u, v, P) => { const i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = ((i0 % P) + P) % P, b = (a + 1) % P;
+      return (hash(a, j0) * (1 - su) + hash(b, j0) * su) * (1 - sv) + (hash(a, j0 + 1) * (1 - su) + hash(b, j0 + 1) * su) * sv; };
+    const fbm = (x, y) => { let t = 0, am = 0.5, P = 24; for (let o = 0; o < 4; o++) { t += am * vnoise(x / w * P, y / w * P, P); am *= 0.5; P *= 2; } return t / 0.9375; };
     for (const [E, C, dir] of [[T0, eT, 1], [B0, eB, -1]]) for (let x = 0; x < w; x++) {
       const e = E[x]; if (dir > 0 ? e <= 0.5 : e >= h - 1.5) continue;
       const whole = dir > 0 ? e >= h - 1 : e < 1;
@@ -3183,9 +3188,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
         let c0 = M[0], c1 = M[1], c2 = M[2], rel = 0;
         if (!whole) {
           c0 = C[3 * x] + (M[0] - C[3 * x]) * qs; c1 = C[3 * x + 1] + (M[1] - C[3 * x + 1]) * qs; c2 = C[3 * x + 2] + (M[2] - C[3 * x + 2]) * qs;
-          let k = Math.abs(dist) % (2 * band); if (k >= band) k = 2 * band - 1 - k;   // reflect back and forth through a band of seen terrain
-          const yy = Math.min(h - 1, Math.max(0, Math.round(e + dir * (pad + k)))), xx = ((x + Math.round(Math.max(0, dist) * 0.4)) % w + w) % w, i = yy * w + xx;
-          if (Ls[i] > thr) rel = (Ls[i] - Lb[i]) * (0.5 - 0.3 * qs);
+          rel = (fbm(x, y) - 0.5) * relA * (1 - 0.4 * qs);
         }
         const u = dist >= 0 ? 1 : Math.max(0, (fe + dist) / fe), f = u * u * (3 - 2 * u);   // a short feather just inside the edge
         d[o] = src[o] + (c0 + rel - src[o]) * f; d[o + 1] = src[o + 1] + (c1 + rel - src[o + 1]) * f; d[o + 2] = src[o + 2] + (c2 + rel - src[o + 2]) * f;
