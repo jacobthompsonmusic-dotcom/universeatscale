@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=a1815077"></script>
+<script src="../shared/close.js?v=71df5d7c"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=a1815077"></script>
-<script src="../shared/frame.js?v=a1815077"></script>
-<script src="../shared/clock.js?v=a1815077"></script>
-<script src="../shared/fold.js?v=a1815077"></script>
-<script src="baked/manifest.js?v=a1815077"></script>
-<script src="../shared/perf.js?v=a1815077"></script>
-<script src="../shared/galaxy-volume.js?v=a1815077"></script>
+<script src="../shared/commons.js?v=71df5d7c"></script>
+<script src="../shared/frame.js?v=71df5d7c"></script>
+<script src="../shared/clock.js?v=71df5d7c"></script>
+<script src="../shared/fold.js?v=71df5d7c"></script>
+<script src="baked/manifest.js?v=71df5d7c"></script>
+<script src="../shared/perf.js?v=71df5d7c"></script>
+<script src="../shared/galaxy-volume.js?v=71df5d7c"></script>
 <script>
 (() => {
 'use strict';
@@ -3114,7 +3114,7 @@ const SURF = {
 const CM = 'https://upload.wikimedia.org/wikipedia/commons/', CMT = (p, w) => CM + 'thumb/' + p + '/' + w + 'px-' + p.split('/').pop();
 const PHOTO = {
   mercury: { u: CMT('0/04/Mercury_-_complete_mono_basemap_2500mpp_equirectangular.png', LITE ? 1920 : 3840), tint: 0xcdc3b6, off: 0 },   // MESSENGER MDIS mosaic (monochrome; Mercury's own faint brownish grey added)
-  mars: { u: CMT('1/1f/Mars_Viking_MDIM21_ClrMosaic_1km.jpg', LITE ? 1920 : 3840), tint: 0xffffff, off: 0 },                                // Viking Orbiter colour mosaic (MDIM 2.1)
+  mars: { u: CMT('1/1f/Mars_Viking_MDIM21_ClrMosaic_1km.jpg', LITE ? 1920 : 3840), tint: 0xffffff, off: 0, soft: LITE ? 0.6 : 0.8 },                                // Viking Orbiter colour mosaic (MDIM 2.1)
   jupiter: { u: CM + '1/1e/Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg', tint: 0xffffff, off: 0 },                                        // Cassini, Dec 2000 (PIA07782)
   saturn: { u: CM + (LITE ? 'e/ea/Solarsystemscope_texture_2k_saturn.jpg' : '1/1e/Solarsystemscope_texture_8k_saturn.jpg'), tint: 0xa39684, off: 0 },   // Solar System Scope, from Cassini imagery (toned down: at full strength the lit side burnt out to white)
   uranus: { u: CM + '9/95/Solarsystemscope_texture_2k_uranus.jpg', tint: 0xffffff, off: 0 },                                                  // Solar System Scope, from Voyager 2 imagery
@@ -3280,9 +3280,16 @@ function photoLoad(item) {
       MOONW(t0.image, P).then(r => { const c = document.createElement('canvas'); c.width = r.im.width; c.height = r.im.height; c.getContext('2d').putImageData(r.im, 0, 0);
         const ct = new THREE.CanvasTexture(c); ct.encoding = THREE.sRGBEncoding; t0.dispose(); m.color.setScalar(P.A ? Math.max(0.2, Math.min(2.2, MOON_K * Math.min(P.A, 0.8) / r.mean)) : 1);
         whenQuiet(() => done(ct, true)); }, () => whenQuiet(() => done(t0)));
-    } else whenQuiet(() => done(t0)); }, undefined, () => { item.state = 3; photoNext(); });
+    } else whenQuiet(() => done(t0)); }, undefined, () => {   // a failed download is tried twice more (after 4 s, then 12 s) before the painted map is kept
+      item.tries = (item.tries || 0) + 1; if (item.tries < 3) { item.state = 0.5; setTimeout(() => { item.state = 0; photoLoad(item); }, item.tries === 1 ? 4000 : 12000); } else item.state = 3; photoNext(); });
   function done(t, prepped) {
     if (item.P) { if (!prepped) t = moonPrep(t, P, m); P.off = 0.25 - P.lon0 / 360; P.tint = null; }
+    if (P.soft && t.image) {   // Wikimedia sharpens its downsized copies, which left bright halos on every ridge (Mars, Dec 30 2026): a slight blur undoes it
+      const im = t.image, W = im.width, H = im.height, q = 8, b = document.createElement('canvas'); b.width = W + 2 * q; b.height = H + 2 * q; const bg = b.getContext('2d');
+      for (const x of [q - W, q, q + W]) bg.drawImage(im, x, q);   // wrapped round east-west, rows repeated at the poles, so the blur has no dark edge
+      bg.drawImage(im, 0, 0, W, 1, q, 0, W, q); bg.drawImage(im, 0, H - 1, W, 1, q, H + q, W, q);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = `blur(${P.soft}px)`; g.drawImage(b, -q, -q);
+      const ct = new THREE.CanvasTexture(c); t.dispose(); t = ct; }
     t = seamFix(t);   // (some maps come with a dark first column, or edges that don't meet, which showed as a thin line from pole to pole)
     t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.wrapS = THREE.RepeatWrapping; t.offset.x = P.off;
     item.state = 2; item.tex = t;
@@ -3429,9 +3436,11 @@ function photoSync() {   // the giants (and their moons) are built later on; pla
 // the welcome sign loads everything up front (desktop): every photo map now, not one at a time when it's quiet
 window.UAS_PRELOAD = () => { if (LITE) return; try { skyPhotoLoad(); } catch (e) {} photoSync(); for (const it of photoQ) if (!it.state) photoLoad(it); };
 window.UAS_LOADSTATE = () => { photoSync(); return { done: photoQ.filter(x => x.state >= 2).length + (SKYPHOTO.ready ? 1 : 0) + (MWV.ready ? 1 : 0), total: photoQ.length + 2 }; };
-function photoNext() { photoSync(); if (LITE) return; const it = photoQ.find(x => !x.state); if (it) setTimeout(() => photoLoad(it), 600); }
+function photoNext() { photoSync(); if (LITE) return; setTimeout(() => { const it = photoQ.find(x => !x.state); if (it) photoLoad(it); }, 150); }
 photoSync();
-if (!LITE) setTimeout(photoNext, 3500);   // desktop: start once the first views are up
+// desktop: four maps at a time, starting just after the first frame (Dec 30 2026: one at a time with pauses took a minute or more,
+// so the painted stand-ins showed for that long and looked like the old pictures coming back)
+if (!LITE) setTimeout(() => { for (let i = 0; i < 4; i++) photoNext(); }, 1200);
 setInterval(() => {                       // phones: only the planet you're near; desktop too, ahead of the queue (Dec 30 2026: Triton is last
                                           // in line, so on a slow connection you could sit beside it for a minute looking at the painted stand-in)
   photoSync(); for (const it of photoQ) if (!it.state) { const p = it.mesh.getWorldPosition(_photoV); if (p.distanceTo(camera.position) < 400 * (it.b.R || it.b.r * U)) photoLoad(it); }
@@ -5140,7 +5149,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a1815077" data-place="info" defer></script>
+<script src="../music/music.js?v=71df5d7c" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
