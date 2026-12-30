@@ -214,7 +214,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=f4bb627c"></script>
+<script src="../shared/close.js?v=a98fa0cd"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -235,12 +235,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=f4bb627c"></script>
-<script src="../shared/frame.js?v=f4bb627c"></script>
-<script src="../shared/clock.js?v=f4bb627c"></script>
-<script src="../shared/fold.js?v=f4bb627c"></script>
-<script src="../shared/perf.js?v=f4bb627c"></script>
-<script src="../shared/galaxy-volume.js?v=f4bb627c"></script>
+<script src="../shared/commons.js?v=a98fa0cd"></script>
+<script src="../shared/frame.js?v=a98fa0cd"></script>
+<script src="../shared/clock.js?v=a98fa0cd"></script>
+<script src="../shared/fold.js?v=a98fa0cd"></script>
+<script src="../shared/perf.js?v=a98fa0cd"></script>
+<script src="../shared/galaxy-volume.js?v=a98fa0cd"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -1474,7 +1474,8 @@ function render(t) {
     const f = anim.from, to = anim.to;
     if (anim.vw) {   // along the zoom-and-pan path, easing in and out of it
       // a through-flight eases in but not out: it reaches the end at full speed (the Solar System picks the speed up from there)
-      const v = anim.vw, q = v.S * (anim.through ? 1 - Math.cos(Math.PI * k / 2) : 0.5 - 0.5 * Math.cos(Math.PI * k)), { u, w } = k >= 1 ? { u: v.u1, w: v.w1 } : vwAt(v, q), a = v.flat || !v.u1 ? 0 : Math.min(1, u / v.u1);
+      // m0: carrying on at the speed the Solar System handed over (a search pick that starts there)
+      const v = anim.vw, m0 = anim.m0 || 0, q = v.S * (anim.through ? 1 - Math.cos(Math.PI * k / 2) : m0 ? m0 * (k * k * k - 2 * k * k + k) + 3 * k * k - 2 * k * k * k : 0.5 - 0.5 * Math.cos(Math.PI * k)), { u, w } = k >= 1 ? { u: v.u1, w: v.w1 } : vwAt(v, q), a = v.flat || !v.u1 ? 0 : Math.min(1, u / v.u1);
       view.s = k >= 1 ? to.s : v.M / w; view.x = v.c0[0] + v.d[0] * a; view.y = v.c0[1] + v.d[1] * a; view.z = v.c0[2] + v.d[2] * a;
     } else {
       view.s = Math.exp(Math.log(f.s) + (Math.log(to.s) - Math.log(f.s)) * e);
@@ -4351,9 +4352,14 @@ function flyTo(x, y, z, span, o = {}) {
     const b0 = (w1 * w1 - w0 * w0 + RHO ** 4 * u1 * u1) / (2 * w0 * RHO * RHO * u1), b1 = (w1 * w1 - w0 * w0 - RHO ** 4 * u1 * u1) / (2 * w1 * RHO * RHO * u1);
     r0 = -Math.asinh(b0); S = (-Math.asinh(b1) - r0) / RHO;
   }
-  const dur = o.dur || Math.min(o.max || 12500, Math.max(2200, 1800 + 1400 * S));   // never longer than 12.5 s
-  anim = { vw: { c0, d, u1, w0, w1, S, r0, flat, M }, from: { ...view }, to: { x, y, z, s: s1, yaw: o.orient ? o.orient.yaw : view.yaw, tilt: o.orient ? o.orient.tilt : view.tilt },
-    t0: performance.now(), dur, done: o.done, through: !!o.through };
+  let dur = o.dur || Math.min(o.max || 12500, Math.max(2200, 1800 + 1400 * S)), m0 = 0;   // never longer than 12.5 s
+  const vw = { c0, d, u1, w0, w1, S, r0, flat, M };
+  if (o.v > 0 && S > 1e-6) {   // already moving (e-folds of zoom per ms, outward): start the path at that speed instead of from rest, so the hand-over doesn't stall
+    const e1 = 1e-3, g0 = Math.log(vwAt(vw, e1).w / w0) / e1;   // the path's starting zoom per unit of path
+    if (g0 > 0) { m0 = o.v * dur / (g0 * S); if (m0 > 3) { dur = Math.max(1200, 3 * g0 * S / o.v); m0 = Math.min(3, o.v * dur / (g0 * S)); } }
+  }
+  anim = { vw, from: { ...view }, to: { x, y, z, s: s1, yaw: o.orient ? o.orient.yaw : view.yaw, tilt: o.orient ? o.orient.tilt : view.tilt },
+    t0: performance.now(), dur, done: o.done, through: !!o.through, m0 };
   draw();
 }
 // where the flight is at path position q (0…S): centre and view width
@@ -4506,7 +4512,7 @@ function select(o, fly) {
     go.onclick = o.psr ? () => flyTo(o.x, o.y, o.z, Math.max(9e-11, o.psr.lc * 3 * PSR.KM), { raw: true }) : o.qso ? () => flyTo(o.x, o.y, o.z, 60 * o.qso.Rs, { raw: true }) : bh ? () => { select(null); flyTo(GCO.x, GCO.y, GCO.z, 1.4e-5, { raw: true }); } : diveToSun; }
   info.style.display = 'block';
   if (typeof infoFold !== 'undefined' && infoFold) { if (o !== prevSel) { infoFold.set(false); document.getElementById('info').scrollTop = 0; } else infoFold.relabel(); }   // a new pick opens its card, at the top
-  if (fly) flyTo(o.x, o.y, o.z || 0, spanFor(o));
+  if (fly) flyTo(o.x, o.y, o.z || 0, spanFor(o), { v: typeof fly === 'number' ? fly : 0 });   // (fly may carry the speed handed over from the Solar System)
 }
 
 const pointers = new Map();
@@ -4663,7 +4669,7 @@ if (EMBED) {
     const m = e.data; if (!m || m.to !== 'uas-mw') return;
     if (m.cmd === 'search') { parent.postMessage({ src: 'uas-mw', results: searchHere(m.q, 6).filter(o => o.type !== 'sun').map(o => ({ name: o.name, color: TYPES[o.type].color, sub: fmtLy(o.d) })), id: m.id }, '*'); return; }
     if (m.cmd === 'results') { if (m.id !== searchId || !sIn.value.trim()) return; extHits = m.results.map(r => ({ ...r, ext: true })); hits = [...localHits.slice(0, Math.max(4, 10 - extHits.length)), ...extHits]; renderHits(); return; }
-    if (m.cmd === 'pick') { following = false; const o = findHere(m.name); if (o) select(o, true); return; }
+    if (m.cmd === 'pick') { following = false; const o = findHere(m.name); if (o) select(o, m.v > 0 ? m.v : true); return; }   // m.v: still moving out from the Solar System (a search pick), carry on at that speed
     if (m.cmd === 'tour') { following = false;   // the guided journey: a slow, scenic flight to a place (or a whole-scale view), and a gentle turn while it lingers
       if (m.spin !== undefined) { TOUR.spin = m.spin; TOUR.lt = 0; draw(); }
       if (m.jump) { anim = null; Object.assign(view, m.jump); draw(); return; }
@@ -4820,7 +4826,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=f4bb627c" data-place="info" defer></script>
+<script src="../music/music.js?v=a98fa0cd" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
