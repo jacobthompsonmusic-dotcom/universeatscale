@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Universe at Scale · Kiosk</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#020205">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- a short address for a museum or planetarium screen: opens the map in kiosk mode (any ?idle=SECONDS carries over) -->
+<script>location.replace('/universe/?kiosk=1' + location.search.replace(/^\?/, '&').replace(/&kiosk=[^&]*/g, ''));</script>
+<style>html, body { margin: 0; height: 100%; background: #020205; }</style>
+</head>
+<body><noscript><a href="/universe/?kiosk=1" style="color:#ffcf6e">Open the kiosk</a></noscript></body>
+</html>
