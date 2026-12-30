@@ -35,9 +35,9 @@
     const arrow = opts.arrow || '▴';   // which way the panel opens from its tab
     const set = f => { if (f) tab.textContent = label() + ' ' + arrow; else el.scrollTop = 0;   // reopened at the top, title showing
       el.classList.toggle('uas-folded', !!f); if (opts.onToggle) opts.onToggle(!!f); };
-    x.addEventListener('click', e => { e.stopPropagation(); set(true); });
+    x.addEventListener('click', e => { e.stopPropagation(); set(true); if (opts.sync) syncSend(opts.sync, true); });
     x.addEventListener('pointerdown', e => e.stopPropagation());
-    tab.addEventListener('click', e => { e.stopPropagation(); set(false); if (opts.group) opened(opts.group, it); });
+    tab.addEventListener('click', e => { e.stopPropagation(); set(false); if (opts.group) opened(opts.group, it); if (opts.sync) syncSend(opts.sync, false); });
     tab.addEventListener('pointerdown', e => e.stopPropagation());
     const it = { el, set, opts, folded: () => el.classList.contains('uas-folded'), relabel: () => { if (el.classList.contains('uas-folded')) tab.textContent = label() + ' ' + arrow; } };
     items.push(it); if (opts.group) join(opts.group, it);
@@ -58,9 +58,10 @@
   addEventListener('message', e => { const g = e.data && e.data.uasFoldOpen; if (!g || typeof g !== 'string' || !phone.matches) return; foldGroup(g);
     const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, e.data); } });   // from one map: pass it on to the other
   // phones: Home as a house icon on its own, just above the Layers tab; it moves up above whatever is open in that corner
+  const HOUSE = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.6V20h4.2v-5.6h3.6V20H18V9.6"/></svg>';   // the house icon, also used for the desktop Home button in each map's zoom panel
   function homeButton(btn, panels) {
     btn.className = 'panel uas-home';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.6V20h4.2v-5.6h3.6V20H18V9.6"/></svg>';
+    btn.innerHTML = HOUSE;
     btn.addEventListener('pointerdown', e => e.stopPropagation());
     document.body.appendChild(btn);
     const SIZE = 42, BASE = 62, GAP = 8; let queued = false;
@@ -73,5 +74,11 @@
     for (const p of panels) { mo.observe(p, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); ro.observe(p); }
     mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', queue); queue();
   }
-  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, homeButton };
+  // opts.sync (Dec 2026, Jacob): the same panel in both maps (the Search panel) keeps one state on the joined page. Put it away in the
+  // Solar System and it's still away when the view hands over to the galaxy map, and the other way round; only your own click opens it
+  function syncSend(key, folded) { const d = { uasFoldSync: key, folded }; if (parent !== window) send(parent, d); for (const k of kids()) send(k, d); }
+  addEventListener('message', e => { const d = e.data; if (!d || typeof d.uasFoldSync !== 'string') return;
+    for (const it of items) if (it.opts.sync === d.uasFoldSync && it.folded() !== !!d.folded) it.set(!!d.folded);
+    const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, d); } });   // from one map: pass it on to the other
+  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, homeButton, HOUSE };
 })();

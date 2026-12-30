@@ -87,6 +87,11 @@
   #orbpanel .orb-seg button { background: none; border: 0; color: var(--text); padding: 2px 8px; font: italic 12.5px "IM Fell English", Georgia, serif; cursor: pointer; }
   #orbpanel .orb-seg button + button { border-left: 1px solid var(--line); }
   #orbpanel .orb-seg button.on { background: rgba(255,207,110,0.18); color: #ffcf6e; }
+  #orbpanel .orb-short { display: none; }
+  @media (max-width: 760px), (max-height: 620px) {   /* phones: one short summary, no small print; the date and speeds on a row of their own */
+    #orbpanel .orb-short { display: inline; } #orbpanel .orb-long, #orbpanel .orb-note { display: none; }
+    #orbpanel .orb-play { flex-wrap: wrap; } #orb-t { flex: 1 1 calc(100% - 46px); } #orbpanel .orb-seg { margin-left: auto; }
+  }
   #t1panel, #acpanel, #qpanel, #ppanel { right: 84px; bottom: 16px; width: 330px; padding: 14px 16px; font-size: 13.5px; }
   #t1panel h3, #acpanel h3, #qpanel h3, #ppanel h3 { margin: 0 0 8px; font-size: 16px; }
   #t1panel table, #acpanel table { width: 100%; border-collapse: collapse; font-family: "UAS Num", "IM Fell English", Georgia, serif; font-variant-numeric: tabular-nums; }
@@ -103,6 +108,8 @@
   #info .close { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 8px;
     border: 0; background: none; color: var(--muted); font-size:18px; cursor: pointer; }
   #info .close:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+  .hint-touch { display: none; } @media (pointer: coarse) { .hint-touch { display: inline; } .hint-mouse { display: none; } }   /* the controls hint in the words of the device you're on */
+  @media (min-width: 761px) { #info.sys { width: 272px; padding: 14px 15px; } } #info.sys h2 { font-size: 19px; margin: 4px 0 8px; } #info.sys dl { font-size: 12.5px; gap: 3px 10px; margin-bottom: 8px; } #info.sys .blurb { font-size: 12.5px; }
   #info .chip { display: inline-flex; align-items: center; gap: 6px; font-size:13.5px; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--muted); }
   #info h2 { margin: 6px 0 12px; font: 600 22px/1.2 "IM Fell English SC", Georgia, serif; }
@@ -137,6 +144,7 @@
   #controls button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
     background: rgba(255,255,255,0.04); color: var(--text); font: italic 19.5px "IM Fell English", Georgia, serif; cursor: pointer; }
   #controls button:hover { background: rgba(255,255,255,0.1); }
+  #controls button.icon { display:flex; align-items:center; justify-content:center; padding:0; }
   #controls button.txt { font-size:12.5px; font-weight: 600; letter-spacing: 0.04em; }
   #controls button.hl { color: #04050a; background: var(--accent); border-color: var(--accent); }
   #controls hr { border: 0; border-top: 1px solid var(--line); margin: 2px 4px; }
@@ -206,7 +214,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=e065c72f"></script>
+<script src="../shared/close.js?v=40e333aa"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -227,12 +235,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=e065c72f"></script>
-<script src="../shared/frame.js?v=e065c72f"></script>
-<script src="../shared/clock.js?v=e065c72f"></script>
-<script src="../shared/fold.js?v=e065c72f"></script>
-<script src="../shared/perf.js?v=e065c72f"></script>
-<script src="../shared/galaxy-volume.js?v=e065c72f"></script>
+<script src="../shared/commons.js?v=40e333aa"></script>
+<script src="../shared/frame.js?v=40e333aa"></script>
+<script src="../shared/clock.js?v=40e333aa"></script>
+<script src="../shared/fold.js?v=40e333aa"></script>
+<script src="../shared/perf.js?v=40e333aa"></script>
+<script src="../shared/galaxy-volume.js?v=40e333aa"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -313,7 +321,7 @@ void main() {
 <div id="top" class="panel">
   <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Milky Way</h1>
-  <p>Every star sits where its measured parallax puts it. <b>Drag</b> (one finger) to tilt and spin, <b>Shift-drag, right-drag or two fingers</b> to move, <b>scroll or pinch</b> to zoom — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. Click anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
+  <p>Every star sits where its measured parallax puts it. <span class="hint-mouse"><b>Drag</b> to tilt and spin, <b>Shift-drag or right-drag</b> to move, <b>scroll</b> to zoom</span><span class="hint-touch"><b>Drag one finger</b> to tilt and spin, <b>two fingers</b> to move, <b>pinch</b> to zoom</span> — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. <span class="hint-mouse">Click</span><span class="hint-touch">Tap</span> anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
   <div class="searchrow">
     <input id="search" type="text" aria-label="Search" autocomplete="off" spellcheck="false">
     <button id="about" aria-label="Hide intro">i</button>
@@ -348,6 +356,7 @@ void main() {
     <button class="tg on" data-k="grid">Distance rings</button>
     <button class="tg on" data-k="orbits" title="Orbit lines inside star systems, round pulsars and round Sagittarius A*">Orbits</button>
     <button class="tg on" data-k="labels">Labels</button>
+    <button class="tg on" data-k="gdots" title="The coloured dots (and names) of the nebulae, clusters, stars, galaxies and quasars. Off, just the photographs, the Sun and Sagittarius A* stay, with whatever you've picked.">Dots</button>
     <button class="tg on" data-k="stars">Star field</button>
     <button class="tg on" data-k="voids">Voids</button>
     <button class="tg on" data-k="web" title="The cosmic web: galaxies strung along filaments round empty voids (illustrative)">Cosmic web</button>
@@ -552,7 +561,7 @@ const OBJ = [
   ['Izar', 'star', 202, 39.4, 6, 'Boötes', 'Nicknamed Pulcherrima, "the most beautiful" — a gold and blue double in a small telescope.'],
   ['Nunki', 'star', 228, 9.6, 6, 'Sagittarius', 'Part of the handle of the Teapot, the star pattern that points toward the galactic centre.'],
   ['Schedar', 'star', 228, 121.4, 6, 'Cassiopeia', 'An orange giant forming one point of Cassiopeia\'s W.'],
-  ['Spica', 'star', 250, 316.1, 5, 'Virgo', 'Two hot blue stars so close together they are stretched into egg shapes, orbiting each other every four days.'],
+  ['Spica', 'star', 250, 316.1, 5, 'Virgo', 'Two hot blue stars so close together that each pulls the other slightly egg-shaped (the bigger one is about 5% longer toward its partner), orbiting each other every four days.'],
   ['Bellatrix', 'star', 250, 196.9, 5, 'Orion', 'Orion\'s left shoulder, a hot blue giant. Its name means "female warrior".'],
   ['Mimosa', 'star', 280, 302.5, 6, 'Crux', 'The second-brightest star of the Southern Cross, a blue giant.'],
   ['Mira', 'star', 300, 167.8, 5, 'Cetus', '"The Wonderful": a pulsing red giant that swells from invisible to bright and back every 11 months. It drags a tail of shed gas 13 light-years long.'],
@@ -1317,7 +1326,7 @@ function cardShift() {
   CXS = Wd / 2 - CSHIFT.x; CYS = Ht / 2 + CSHIFT.y; return moving;
 }
 const view = { x: 0, y: 4000, z: 0, s: 0.01, yaw: 0, tilt: 0 };
-const opts = { scl: false, arms: false, grid: true, labels: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false, orbits: true };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
+const opts = { scl: false, arms: false, grid: true, labels: true, gdots: true, stars: true, stalks: false, voids: true, cmb: false, web: true, lani: false, zodiac: false, orbit: false, orbits: true };   // depth lines and the arm outlines start off, to keep the view clean (Jacob, Nov 2026)
 let sky = null, hover = null, selected = null, anim = null;
 let CY = 1, SY = 0, CT = 1, ST = 0;
 // Close in, the map is drawn through a real camera with a 40° lens (the same as the Solar System view), so you see the Milky Way
@@ -1465,7 +1474,7 @@ function render(t) {
     const f = anim.from, to = anim.to;
     if (anim.vw) {   // along the zoom-and-pan path, easing in and out of it
       // a through-flight eases in but not out: it reaches the end at full speed (the Solar System picks the speed up from there)
-      const v = anim.vw, q = v.S * (anim.through ? 1 - Math.cos(Math.PI * k / 2) : 0.5 - 0.5 * Math.cos(Math.PI * k)), { u, w } = k >= 1 ? { u: v.u1, w: v.w1 } : vwAt(v, q), a = v.flat || !v.u1 ? 0 : Math.min(1, u / v.u1);
+      const v = anim.vw, m0 = anim.m0 || 0, q = v.S * (anim.through ? 1 - Math.cos(Math.PI * k / 2) : m0 ? m0 * (k * k * k - 2 * k * k + k) + 3 * k * k - 2 * k * k * k : 0.5 - 0.5 * Math.cos(Math.PI * k)),   // m0: carrying on at the speed the Solar System handed over (a search pick that starts there) { u, w } = k >= 1 ? { u: v.u1, w: v.w1 } : vwAt(v, q), a = v.flat || !v.u1 ? 0 : Math.min(1, u / v.u1);
       view.s = k >= 1 ? to.s : v.M / w; view.x = v.c0[0] + v.d[0] * a; view.y = v.c0[1] + v.d[1] * a; view.z = v.c0[2] + v.d[2] * a;
     } else {
       view.s = Math.exp(Math.log(f.s) + (Math.log(to.s) - Math.log(f.s)) * e);
@@ -1573,7 +1582,9 @@ function gxInit() {
   GX.sky = false; { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
     im.onload = () => { if (GX.gl !== gl) return; const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.generateMipmap(gl.TEXTURE_2D);   // read at the detail that fits a pixel, or its pin-point stars shimmer like static as the view turns (Dec 30 2026)
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      { const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
       gl.activeTexture(gl.TEXTURE0); GX.sky = true; GX.key = ''; gxWarm(); draw(); };
     im.src = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 ? '/sky/mw8k.jpg?c=3' : '/sky/mw2k.jpg?c=3'; }   // the same file as the Solar System's, so it comes from the cache
 }
@@ -1627,7 +1638,7 @@ function drawGalaxy3D() {
     // sky, sharp stars and only a faint band broken by dark dust. Dim the glow and deepen the black point there; the full glowing arms
     // return as you pull out past ~3,000 ly. Untouched below ~40 ly, so the hand-over to the Solar System view still matches.
     const Lsp = Math.log(Math.max(Ht / view.s, 1)), deep = sstep(Lsp, Math.log(40), Math.log(250)) * (1 - sstep(Lsp, Math.log(3000), Math.log(20000)));
-    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo * (1 - 0.65 * deep)); gl.uniform1f(U.uAlpha, 1);
+    gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uCtr, (CXS - Wd / 2) * w / Wd, -(CYS - Ht / 2) * h / Ht); gl.uniform1f(U.uExpo, expo * (1 - 0.92 * deep));   /* Dec 2026, Jacob: the glow left inside the disc read as a grey fog; a real view from in there is near-black with stars: it now drops almost away */ gl.uniform1f(U.uAlpha, 1);
     // from inside the disc the sky between the band is near-black: a deep black point, easing back to the softer curve as you
     // pull out to see the whole galaxy (it matches the Solar System view's curve at the hand-over)
     gl.uniform1f(U.uGam, 1.2 + 0.6 * (1 - sstep(Math.log(Math.max(Ht / view.s, 1)), Math.log(3000), Math.log(40000))) + 0.6 * deep);
@@ -1834,13 +1845,23 @@ function orbitPanel(on) {
   if (el.hidden === !on) return; el.hidden = !on; if (!on) return;
   const S = SORB, kly = v => (v / 1000).toLocaleString('en-CA', { maximumFractionDigits: 1 });
   document.getElementById('orb-txt').innerHTML =
+    `<span class="orb-short">The Sun circles the Milky Way about once every <b>${Math.round(S.lap)} million years</b>, moving at 247 km/s and bobbing up and down through the disc as it goes.</span><span class="orb-long">` +
     `Carried at 247 km/s, the Sun takes about <b>${Math.round(S.lap)} million years</b> to go once around the Milky Way — one lap ago the first dinosaurs were appearing. ` +
     `The path isn’t a circle: it swings between ${kly(S.Rmin)} and ${kly(S.Rmax)} thousand light-years from the centre, and bobs up to ${Math.round(S.zmax / PC)} pc (${Math.round(S.zmax / 10) * 10} ly) above and below the disc, ` +
-    `crossing its midplane about every ${Math.round(S.zPer / 2)} million years — last about ${Math.round(S.cross[0])} million years ago, heading north.`;
+    `crossing its midplane about every ${Math.round(S.zPer / 2)} million years — last about ${Math.round(S.cross[0])} million years ago, heading north.</span>`;
   document.getElementById('orb-note').textContent =
     'Traced back from today’s measured position and velocity (GRAVITY 2021; Reid et al. 2019) through a smooth model of the Galaxy’s gravity, fitted to its 236 km/s rotation and the measured density of the disc here (McKee et al. 2015; Bovy & Rix 2013). ' +
     'The bar and spiral arms also tug on the Sun, so the path is a projection that grows less certain the further back it goes: by a few thousand light-years 250 million years ago, and more by the Cambrian, so treat its oldest loops as a sketch. The arms on the map are where they are today: the pattern turns more slowly than the Sun, so it has moved since.';
   orbitGraph();
+}
+// phones: the panel opens by itself once the view is out at galaxy size with Galactic motion on. Put away with its ×, it stays away
+// until the view has been back in (or the switch off) and out again
+const ORB_AUTO = { armed: true, span: 15000 };
+function orbAutoOpen(shown) {
+  if (!opts.orbit || viewSpan() < ORB_AUTO.span * 0.6) { ORB_AUTO.armed = true; return; }
+  const f = document.getElementById('orbpanel')._fold;
+  if (!shown || !ORB_AUTO.armed || !f || viewSpan() < ORB_AUTO.span) return;
+  ORB_AUTO.armed = false; if (UAS_FOLD.phone.matches && f.folded()) { f.set(false); UAS_FOLD.opened('top', f); }
 }
 function orbitGraph() {   // the Sun's height above the midplane back to the Cambrian (height true to scale; the time axis is squeezed)
   const cv = document.getElementById('orb-z'), g = cv.getContext('2d'), w = cv.width, h = cv.height, S = SORB, L = 96, Rr = 16, top = 46, bot = h - 84;
@@ -1863,7 +1884,7 @@ function orbitGraph() {   // the Sun's height above the midplane back to the Cam
     g.fillStyle = '#ffcf6e'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); }
 }
 function orbView() {   // the whole orbit, tilted, sitting a little below the middle so the panel doesn't cover it
-  const ph = (document.getElementById('orbpanel').offsetHeight || 300) + 24, room = Math.max(0.45, (Ht - ph) / Ht);   // the galaxy sits in the room below the panel
+  const ph = Wd <= 760 ? 330 : (document.getElementById('orbpanel').offsetHeight || 300) + 24, room = Math.max(0.45, (Ht - ph) / Ht);   // the galaxy sits in the room below the panel
   const tilt = (Math.abs(view.tilt) > Math.PI / 2 ? 140 : 40) * DEG * (view.tilt < 0 ? -1 : 1), span = 82000 / (Wd < Ht ? 1 : room), s1 = Math.min(Wd, Ht) / span, up = (ph / 2) / s1;
   flyTo(-up * Math.sin(view.yaw) * Math.cos(tilt), -up * Math.cos(view.yaw) * Math.cos(tilt), up * Math.sin(tilt), span, { orient: { yaw: view.yaw, tilt } });
 }
@@ -1909,7 +1930,7 @@ function orbPlace() {
 }
 function drawOrbit() {
   const span = viewSpan(), gcF = nearGC(), shown = opts.orbit && span <= CHIP_SPAN.orbit[1] && gcF < 0.5;   // only where its chip is on screen
-  orbitPanel(shown); if (shown) orbPlace();
+  orbitPanel(shown); orbAutoOpen(shown); if (shown) orbPlace();
   if (!shown) { if (SORB.play) { SORB.play = false; document.getElementById('orb-pp').textContent = '▶\ufe0e'; document.getElementById('orbpanel').classList.remove('playing'); } return; }
   const S = SORB, fade = sstep(Math.log(span), Math.log(40), Math.log(400)) * (1 - gcF);
   if (fade < 0.99 && Math.abs(S.t) < 0.25) {   // close in, the whole path is far bigger than the view: show which way the Sun is heading, and how fast
@@ -1995,8 +2016,9 @@ function drawShape(rg, Rr) {
   rg.scr = null;
   if (Rr < 10 || Rr > 30 * Math.max(Wd, Ht)) return;
   // only once you've pulled back far enough for it to be out there in the view, not lined up behind the galaxy you're looking at
-  const span = viewSpan(), dv = Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z), far = sstep(Math.log(span), Math.log(0.6 * dv), Math.log(1.5 * dv)) * (1 - sstep(PT, 0, 1e-3));   // only once you're well out: the whole structure in view
+  const span = viewSpan(), dv = Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z); let far = sstep(Math.log(span), Math.log(0.6 * dv), Math.log(1.5 * dv)) * (1 - sstep(PT, 0, 1e-3));   // only once you're well out: the whole structure in view
   if (far < 0.01 && rg !== selected) return;
+  far *= 1 - sstep(Rr, 12 * Math.max(Wd, Ht), 30 * Math.max(Wd, Ht));   // and fades before it's too big to draw, rather than vanishing
   const sel = rg === selected || rg === hover, a = Math.min(1, (Rr - 10) / 25) * far, P = rg.shape.map(q => proj(q.x, q.y, q.z));
   if (P.some(p => !isFinite(p[0]))) return;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2061,7 +2083,9 @@ function cmbInit() {
   const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
   im.onload = () => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.generateMipmap(gl.TEXTURE_2D);   // read at the detail that fits a pixel, or its pin-point stars shimmer like static as the view turns (Dec 30 2026)
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      { const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
     CMB.ready = true; CMB.key = ''; draw(); };
   im.src = CMB.url;
   return true;
@@ -2105,6 +2129,7 @@ function drawGalaxies() {
     if (!isFinite(X)) continue;
     if (rg.shape) { drawShape(rg, Rr); continue; }
     if (isScl(rg) && !opts.scl && rg !== selected) continue;   // supercluster outlines: their own layer, off to start
+    if (rg.members) regionMembers(rg, Rr);   // its quasars or bursts fade in and out on their own (Dec 2026: they used to vanish with the outline's cut-offs)
     if (Rr < 40 || Rr > 40 * Math.max(Wd, Ht)) continue;
     // declutter: a structure is the subject while it fits on screen; once it's much bigger than the view it's just context, so it fades,
     // and the debated or proposed ones stay faint unless picked
@@ -2121,8 +2146,26 @@ function drawGalaxies() {
     ctx.strokeStyle = rg.edge ? 'rgba(255,170,120,0.55)' : rg.cmb ? `rgba(150,200,255,${sel ? 0.8 : 0.35})` : `rgba(201,182,255,${sel ? 0.8 : 0.4})`;
     ctx.lineWidth = sel ? 2 : rg.edge ? 2 : 1.2; ctx.setLineDash(rg.edge || rg.cmb ? [] : [6, 6]);
     ctx.beginPath(); ctx.arc(X, Y, Rr, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    const mFar = sel ? 1 : sstep(Math.log(viewSpan()), Math.log(0.5 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)), Math.log(1.2 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)));
-    if (rg.members && mFar > 0.02) {   // what it's made of: its quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
+    if (rg.edge) {
+      const gg = ctx.createRadialGradient(X, Y, Rr * 0.97, X, Y, Rr * 1.03);
+      gg.addColorStop(0, 'rgba(255,150,100,0)'); gg.addColorStop(0.5, 'rgba(255,150,100,0.25)'); gg.addColorStop(1, 'rgba(255,150,100,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(X, Y, Rr * 1.03, 0, Math.PI * 2); ctx.arc(X, Y, Rr * 0.97, Math.PI * 2, 0, true); ctx.fill();
+    }
+    const la = sel ? 1 : sstep(keep / (rg.debated ? 0.5 : 1), 0.35, 0.85);   // the name fades with the outline (it used to pop in at a threshold, worst for the faint debated ones)
+    if (opts.labels && la > 0.03) {
+      const f = 'italic 14px "IM Fell English", Georgia, serif', t = rg.name.toUpperCase().split('').join('\u200A'), w = lblW(f, t), edge = rg.edge;
+      const ly = rg.cmb ? Math.max(40, Y - Rr + 24) : Y - Rr - 10 > 14 ? Y - Rr - 10 : Y + Rr + 14 < Ht ? Y + Rr + 14 : 14, cmb = rg.cmb;   // the CMB's name sits just inside its top edge
+      lbl(sel ? -9 : 1, [X - w / 2, ly - 7, w, 14], () => { ctx.globalAlpha = la; ctx.font = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = edge ? 'rgba(255,190,150,0.9)' : cmb ? 'rgba(180,215,255,0.9)' : 'rgba(215,200,255,0.85)'; ctx.fillText(t, X, ly); });
+    }
+  }
+}
+
+function regionMembers(rg, Rr) {   // a structure's quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
+  const [X, Y] = proj(rg.x, rg.y, rg.z); if (!isFinite(X)) return;
+  const sel = rg === selected || rg === hover, M = Math.max(Wd, Ht);
+  const mFar = (sel ? 1 : sstep(Math.log(viewSpan()), Math.log(0.5 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)), Math.log(1.2 * Math.hypot(view.x - rg.x, view.y - rg.y, view.z - rg.z)))) * sstep(Rr, 30, 90) * (sel ? 1 : 1 - sstep(Rr, 8 * M, 30 * M));
+  if (mFar > 0.02) {   // what it's made of: its quasars or gamma-ray bursts (count real, places sketched inside its measured size and shape)
       const [n, kind, ax, ay, az] = rg.members;
       if (!rg.mpts) { let sd = n * 977; const rr = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296), g = () => Math.sqrt(-2 * Math.log(rr() + 1e-9)) * Math.cos(6.2832 * rr());
         const u = [rr() - 0.5, rr() - 0.5, rr() - 0.5], ul = Math.hypot(...u); u.forEach((v, i) => u[i] = v / ul); const w = [u[1], -u[0], 0.3], wl = Math.hypot(...w); w.forEach((v, i) => w[i] = v / wl);
@@ -2136,20 +2179,7 @@ function drawGalaxies() {
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(qx, qy, rq * 3, 0, 7); ctx.fill(); }
       ctx.restore(); ctx.globalAlpha = 1; if (grb && sel) requestAnimationFrame(() => draw());
     }
-    if (rg.edge) {
-      const gg = ctx.createRadialGradient(X, Y, Rr * 0.97, X, Y, Rr * 1.03);
-      gg.addColorStop(0, 'rgba(255,150,100,0)'); gg.addColorStop(0.5, 'rgba(255,150,100,0.25)'); gg.addColorStop(1, 'rgba(255,150,100,0)');
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(X, Y, Rr * 1.03, 0, Math.PI * 2); ctx.arc(X, Y, Rr * 0.97, Math.PI * 2, 0, true); ctx.fill();
-    }
-    if (opts.labels && (sel || keep > 0.45)) {
-      const f = 'italic 14px "IM Fell English", Georgia, serif', t = rg.name.toUpperCase().split('').join('\u200A'), w = lblW(f, t), edge = rg.edge;
-      const ly = rg.cmb ? Math.max(40, Y - Rr + 24) : Y - Rr - 10 > 14 ? Y - Rr - 10 : Y + Rr + 14 < Ht ? Y + Rr + 14 : 14, cmb = rg.cmb;   // the CMB's name sits just inside its top edge
-      lbl(sel ? -9 : 1, [X - w / 2, ly - 7, w, 14], () => { ctx.font = f; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = edge ? 'rgba(255,190,150,0.9)' : cmb ? 'rgba(180,215,255,0.9)' : 'rgba(215,200,255,0.85)'; ctx.fillText(t, X, ly); });
-    }
-  }
 }
-
 function drawBubble() {
   const [X, Y, , pf] = proj(BUBBLE.x, BUBBLE.y, BUBBLE.z), R = BUBBLE.r * view.s * pf;
   if (!isFinite(X)) return;
@@ -2327,14 +2357,27 @@ function nebImg(name) {
   const st = NEBI[name] = { ready: false, cv: null }, im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
   im.onload = () => { const W = Math.min(e.max || 960, im.width), H = Math.round(W * im.height / im.width), c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
-    // soft edges: an elliptical fade around the object (cx, cy: where it sits in the frame), fully clear before the frame
+    if (!e.fill) nebTone(g, W, H);   // the clouds (not the galaxies): toned like the rest of the sky, so they sit in it rather than on it
+    // soft edges: an elliptical fade around the object (cx, cy: where it sits in the frame), fully clear before the frame.
+    // The clouds fade on a long, smooth curve that starts well inside the picture, so no rim is left to see (Dec 2026)
     const cx = e.cx ?? 0.5, cy = e.cy ?? 0.5, rx = Math.min(cx, 1 - cx) * W, ry = Math.min(cy, 1 - cy) * H;
     g.globalCompositeOperation = 'destination-in'; g.translate(cx * W, cy * H); g.scale(rx / ry, 1);
-    const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48), 0, 0, ry); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    const gr = g.createRadialGradient(0, 0, ry * (e.soft || 0.48) * (e.fill ? 1 : 0.5), 0, 0, ry);
+    for (const [t, k] of [[0, 1], [0.2, 0.94], [0.4, 0.76], [0.6, 0.46], [0.78, 0.2], [0.9, 0.06], [1, 0]]) gr.addColorStop(t, `rgba(0,0,0,${k})`);
     g.fillStyle = gr; g.fillRect(-ry * W / rx, -H, 2 * ry * W / rx + 2 * W, 3 * H);
     st.cv = c; if (!e.fill) st.op = nebOpaque(c); st.mk = nebMask(c); st.ready = true; draw(); };
   im.onerror = () => { st.failed = true; };   // (a picture that won't load doesn't hold up the welcome sign's count)
   im.src = e.u; return null;
+}
+// Tone mapping for the cloud photographs: the published pictures are stretched to show faint gas brightly and in strong colour. A filmic
+// curve (a darker toe, a soft shoulder) and a little less saturation brings them nearer how faint they really are, so they come out of
+// the sky like the Milky Way's own glow instead of sitting on it as a bright disc. Done once per picture, when it loads.
+function nebTone(g, W, H) {
+  try { const im = g.getImageData(0, 0, W, H), d = im.data, LUT = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) { const t = Math.pow(i / 255, 1.12); LUT[i] = Math.round(255 * t * 0.95 / (0.9 + 0.3 * t)); }
+    for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], l = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+      d[i] = LUT[Math.round(l + 0.85 * (r - l)) & 255]; d[i + 1] = LUT[Math.round(l + 0.85 * (gg - l)) & 255]; d[i + 2] = LUT[Math.round(l + 0.85 * (b - l)) & 255]; }
+    g.putImageData(im, 0, 0); } catch (err) {}   // (a photo without CORS can't be read: it keeps its own tones)
 }
 // A nebula photo laid on with 'lighter' only adds light, so the stars and glow behind it show straight through and it looks like a
 // ghost. This copy is solid where the cloud is bright (alpha from the brightness, colour un-premultiplied to match): drawn normally,
@@ -2363,10 +2406,13 @@ function drawNebulae() {
     a *= 1 - sstep(px / (cv.width * dpr), 1.6, 3.6);
     if (a < 0.01) continue;
     const h = px * cv.height / cv.width, op = NEBI[o.name].op;
-    if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * a; }   // solid cloud, plus a little glow
+    // glowing gas is mostly see-through: supernova remnants and planetary nebulae are thin shells, so they're laid on almost wholly
+    // as light (the stars behind shine through); star-forming clouds keep some of their solid dust (Dec 2026: was fully solid)
+    const solid = o.type === 'remnant' || o.type === 'pn' ? 0.2 : 0.55;
+    if (op) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = solid * a; ctx.drawImage(op, X - px / 2, Y - h / 2, px, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.9 - 0.6 * solid) * a; }   // part solid cloud, part glow
     else ctx.globalAlpha = 0.92 * a;
     ctx.drawImage(cv, X - px / 2, Y - h / 2, px, h);
-    nebCover(o.name, X - px / 2, Y - h / 2, px, h, a, nz, e.w * 0.5);
+    nebCover(o.name, X - px / 2, Y - h / 2, px, h, a * Math.min(1, 1.6 * solid), nz, e.w * 0.5);
   }
   ctx.restore();
 }
@@ -2431,6 +2477,7 @@ function drawObjects() {
     if (!isFinite(X) || X < -40 || X > Wd + 40 || Y < -40 || Y > Ht + 40) continue;
     if (NSUN.occ.length && nsHidden(X, Y, o)) continue;   // behind a near star's disc
     const lk = legKey(o); seen.add(lk); if (HIDE.has(lk) && o !== selected) continue;
+    if (!opts.gdots && o !== selected && o !== hover && o.type !== 'sun' && o.name !== 'Sagittarius A*') continue;   // the Dots toggle (Dec 2026): off, only the pictures, the Sun, Sgr A* and what you've picked
     if (NEBCOV.length && o !== selected && o !== hover && nebCovered(X, Y, dep)) continue;   // behind a photographed cloud or galaxy
     vis.push({ o, X, Y, dep });
   }
@@ -2476,19 +2523,24 @@ function drawObjects() {
     const font = (big ? '600 14.5px' : '500 13.5px') + ' "IM Fell English", Georgia, serif', w = lblW(font, name), h = big ? 15 : 14, bx = X + off;
     const boxes = [[bx, Y - h / 2, w, h]];
     if (sub) boxes.push([bx, Y + 7, 72, 14]);
-    lbl(pr, boxes, () => {
-      ctx.globalAlpha = dimO; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const la = put.a; lbl(pr, boxes, () => {
+      ctx.globalAlpha = dimO * la; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(4,5,10,0.65)'; ctx.fillText(name, bx + 1, Y + 1);
       ctx.fillStyle = color; ctx.fillText(name, bx, Y);
       if (sub) { ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 13.5px "IM Fell English", Georgia, serif'; ctx.fillStyle = 'rgba(255,226,122,0.7)'; ctx.fillText(sub, bx, Y + 14); }
     }, d);
   };
+  put.a = 1;
   for (const { o, X, Y, dep } of screenPts) {
     if (o.type === 'magnetar' && o !== selected && o !== hover && viewSpan() > 20000) continue;   // magnetars are named once you zoom into the disc
+    // zoomed right into a photographed cloud (Dec 2026, Jacob): its name fades away as the picture fills the view, so you just see the picture
+    put.a = 1; { const e = NEB[o.name]; if (e) { const sz = (o.gal ? o.diam : e.w) * view.s * (proj(o.x, o.y, o.z)[3] || 1), M = Math.min(Wd, Ht);
+      put.a = 1 - sstep(sz, 0.35 * M, 0.65 * M); if (put.a < 0.02) continue; } }
     const big = o.pr <= 1, pr = o === selected ? -10 : o === hover ? -9 : o.pr;
     const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : 10;
     put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null, -(dep || 0));   // (dep grows toward you)
   }
+  put.a = 1;
   // named background stars once you're close in
   if (viewSpan() < (LITE ? 120 : 320)) {   // phones: names only close in, and only for the brightest stars
     for (let k = 0; k < fieldPts.length; k += 3) {
@@ -2943,7 +2995,7 @@ var NSUN = (() => {
     ['Arcturus', 25.4, 4286, 'interferometry and spectroscopy (Ramírez & Allende Prieto 2011)'],
     ['Aldebaran', 45.1, 3910, 'lunar occultations (Richichi & Roccatagliata 2005)'],
     ['Capella', 11.98, 4970, 'interferometry (Torres et al. 2015)', { comp: { name: 'Capella Ab', R: 8.83, T: 5730, src: 'interferometry (Torres et al. 2015)', what: 'a second yellow giant', sep: 0.74, per: 0.285 } }],
-    ['Spica', 7.47, 25300, 'spectroscopy (Tkachenko et al. 2016)', { comp: { name: 'Spica B', R: 3.74, T: 20900, src: 'spectroscopy (Tkachenko et al. 2016)', what: 'a hot blue star, four days round', sep: 0.13, per: 0.011 } }],
+    ['Spica', 7.47, 25300, 'spectroscopy (Tkachenko et al. 2016)', { tidal: [0.05, 0.012], comp: { name: 'Spica B', R: 3.74, T: 20900, src: 'spectroscopy (Tkachenko et al. 2016)', what: 'a hot blue star, four days round', sep: 0.13, per: 0.011 } }],
     ['Castor', 2.4, 10286, EST, { note: 'six stars in all: A and B are each a close pair, and C (YY Geminorum) is a pair of red dwarfs', comp: { name: 'Castor B', R: 1.6, T: 8842, src: EST, what: 'a white star (itself a close pair)', sep: 104, per: 445 } }],
     ['Porrima', 1.4, 7100, EST, { comp: { name: 'Porrima B', R: 1.4, T: 7100, src: EST, what: 'its twin', sep: 43, per: 169 } }],
     ['Algol', 2.73, 13000, 'eclipsing-binary light curves (Baron et al. 2012)', { note: 'a third star, Algol C, circles the pair every 1.9 years', comp: { name: 'Algol B', R: 3.48, T: 4500, src: 'eclipsing-binary light curves (Baron et al. 2012)', what: 'an orange subgiant that eclipses A every 2.87 days', sep: 0.062, per: 0.00786 } }],
@@ -3140,7 +3192,8 @@ function starGlowSprite(rgb, kind) {
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
   const w = f => rgb.map(c => Math.round(c + (255 - c) * f)).join(',');
   if (kind === 'c') { gr.addColorStop(0, `rgba(${w(0.4)},0.9)`); gr.addColorStop(0.18, `rgba(${w(0.3)},0.55)`); gr.addColorStop(0.45, `rgba(${w(0.15)},0.12)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
-  else { gr.addColorStop(0, `rgba(${w(0.6)},0.8)`); gr.addColorStop(0.08, `rgba(${w(0.45)},0.6)`); gr.addColorStop(0.25, `rgba(${w(0.25)},0.16)`); gr.addColorStop(0.6, `rgba(${w(0.15)},0.035)`); gr.addColorStop(1, `rgba(${w(0.1)},0)`); }
+  else for (const t of [0, 0.015, 0.03, 0.05, 0.08, 0.12, 0.17, 0.24, 0.33, 0.45, 0.6, 0.78, 1]) {   // no edge (Dec 2026): the same smooth falloff as the Solar System's Sun, 1/(1+(r/a)²)^p eased to 0
+    const v = 0.8 * Math.pow(1 + (t / 0.035) * (t / 0.035), -0.8) * Math.pow(Math.max(0, 1 - t * t), 2); gr.addColorStop(t, `rgba(${w(0.6 - 0.5 * Math.min(1, t / 0.3))},${v.toFixed(4)})`); }
   g.fillStyle = gr; g.fillRect(0, 0, N, N); return (SGLOW[key] = cv);
 }
 function starGlow(x, y, rs, rgb, A, T) {
@@ -3188,9 +3241,15 @@ function drawNearSuns() {
         const q = Math.sqrt((1 - sinP * sinP) + (st.Rp / st.R) ** 2 * sinP * sinP);
         ob = { ang: Math.atan2(sy, sx) - Math.PI / 2, q, pole: st.rgbP.join(','), eq: st.rgbE.join(','), pv: sinP };
       }
+      if (!ob && st.tidal && cr) {   // a very close pair (Spica): each star pulled long toward the other. The stretch is from the Roche model for
+        // the measured sizes, masses and separation (Tkachenko et al. 2016), plus Spica A's fast spin: A ~5% longer along the line, B ~1%.
+        // Seen end-on the stretch hides, so it's projected: how much of the line between them lies across the sky from here
+        const [cx, cy] = proj(o.x + cr[0], o.y + cr[1], o.z + cr[2]), dx = cx - x, dy = cy - y, s3 = Math.hypot(cr[0], cr[1], cr[2]) * Sx;
+        const sn = Math.min(1, Math.hypot(dx, dy) / Math.max(s3, 1e-30)), e = st.tidal[0], L = Math.hypot((1 + 2 * e / 3) * sn, (1 - e / 3) * Math.sqrt(1 - sn * sn));
+        if (isFinite(cx) && L > 0) { ob = { ang: Math.atan2(dy, dx), q: (1 - e / 3) / L, tidalL: L }; } }
       let bright = A;
       if (st.flare) { const k = (t / 90 + st.seed * 7) % 1; bright = A * (1 + 0.35 * Math.exp(-(((k - 0.05) / 0.012) ** 2)) + 0.15 * Math.exp(-(k - 0.05) / 0.06) * (k > 0.05)); }
-      sunDisc(x, y, rs, st.rgb, Math.min(1, bright), t, st.seed, ob, st.T, st.R);
+      sunDisc(x, y, rs * (ob && ob.tidalL ? ob.tidalL : 1), st.rgb, Math.min(1, bright), t, st.seed, ob, st.T, st.R);
       if (bright > A * 1.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, (bright - A) * 0.6); ctx.drawImage(glowSprite('#ffe8d0'), x - rs * 3 - 8, y - rs * 3 - 8, rs * 6 + 16, rs * 6 + 16); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       if (rs > 1.5) NSUN.big.add(o);
       if (rs > 3) NSUN.occ.push({ x, y, r: rs * (ob ? Math.min(1, ob.q) : 1) * 0.98, o });   // nothing behind its disc shows through
@@ -3200,7 +3259,10 @@ function drawNearSuns() {
       const c = st.comp, [cx, cy, , cf] = proj(o.x + cr[0], o.y + cr[1], o.z + cr[2]); if (!isFinite(cx)) continue;
       const sep = Math.hypot(cx - x, cy - y); if (sep < 4) continue;
       const crs = c.R * NSUN.RS * view.s * cf, ca = sstep(sep, 4, 20);
-      if (crs >= 0.7) sunDisc(cx, cy, crs, c.rgb, ca, t, st.seed + 0.5, null, c.T, c.R);
+      let cob = null, cL = 1;
+      if (st.tidal) { const s3 = Math.hypot(cr[0], cr[1], cr[2]) * view.s * cf, sn = Math.min(1, sep / Math.max(s3, 1e-30)), e = st.tidal[1];   // the companion, stretched toward its star
+        cL = Math.hypot((1 + 2 * e / 3) * sn, (1 - e / 3) * Math.sqrt(1 - sn * sn)); cob = { ang: Math.atan2(y - cy, x - cx), q: (1 - e / 3) / cL }; }
+      if (crs >= 0.7) sunDisc(cx, cy, crs * cL, c.rgb, ca, t, st.seed + 0.5, cob, c.T, c.R);
       else { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ca; ctx.drawImage(glowSprite(FRM.starHex(c.T)), cx - 9, cy - 9, 18, 18); ctx.fillStyle = `rgb(${c.rgb.join(',')})`; ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       if (opts.labels && sep > 26) { ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.textAlign = 'left'; ctx.fillStyle = `rgba(230,234,245,${0.8 * ca})`; ctx.fillText(c.name, cx + Math.max(crs, 3) + 6, cy + 5); }
     }
@@ -3450,8 +3512,8 @@ NSYS.facts = o => {   // the host's card: what circles it
       c.orb ? ['Their orbit', `round ${s.name}: ~${Math.round(c.orb.a)} AU, every ~${Math.round(c.orb.P)} years <span class="src">(${c.orb.src}; tilt illustrative)</span>`] : c.sep ? ['Distance', c.sepNote] : ['Shared centre', 'they orbit a point between them']);
     else f.push(['Companion', `${c.name}: ${c.what}, ${c.R} × the Sun's width`], ['Their orbit', `every ${c.orb.P} years, ${c.orb.a} AU across on average <span class="src">(${c.orb.src}${c.orb.Om == null ? '; tilt illustrative' : ''})</span>`]);
   }
-  if (s.planets && s.planets.length) f.push(['Planets', s.planets.map(p => `<b>${p.n}</b> ${p.P < 100 ? p.P.toFixed(p.P < 10 ? 2 : 1) + ' d' : p.yrP.toFixed(1) + ' yr'}, ${p.mass}${p.mj || p.i != null && s.i ? '' : ' (min.)'}${p.hz ? ', habitable zone' : ''}${p.disp ? ', disputed' : ''}`).join('<br>') +
-    ` <span class="src">(${s.psrc || s.planets[0].src}; places along the orbits and their tilt illustrative unless measured)</span>`]);
+  // just the names (Dec 2026, Jacob: the cards were too big); each planet's own card has its orbit and mass once you're in the system
+  if (s.planets && s.planets.length) f.push(['Planets', s.planets.map(p => /\s/.test(p.n) ? p.n : `${s.name} ${p.n}`).join(', ')]);
   return f;
 };
 function sbFacts(o) {   // a companion's or planet's card
@@ -4289,9 +4351,14 @@ function flyTo(x, y, z, span, o = {}) {
     const b0 = (w1 * w1 - w0 * w0 + RHO ** 4 * u1 * u1) / (2 * w0 * RHO * RHO * u1), b1 = (w1 * w1 - w0 * w0 - RHO ** 4 * u1 * u1) / (2 * w1 * RHO * RHO * u1);
     r0 = -Math.asinh(b0); S = (-Math.asinh(b1) - r0) / RHO;
   }
-  const dur = o.dur || Math.min(o.max || 12500, Math.max(2200, 1800 + 1400 * S));   // never longer than 12.5 s
-  anim = { vw: { c0, d, u1, w0, w1, S, r0, flat, M }, from: { ...view }, to: { x, y, z, s: s1, yaw: o.orient ? o.orient.yaw : view.yaw, tilt: o.orient ? o.orient.tilt : view.tilt },
-    t0: performance.now(), dur, done: o.done, through: !!o.through };
+  let dur = o.dur || Math.min(o.max || 12500, Math.max(2200, 1800 + 1400 * S)), m0 = 0;   // never longer than 12.5 s
+  const vw = { c0, d, u1, w0, w1, S, r0, flat, M };
+  if (o.v > 0 && S > 1e-6) {   // already moving (e-folds of zoom per ms, outward): start the path at that speed instead of from rest, so the hand-over doesn't stall
+    const e1 = 1e-3, g0 = Math.log(vwAt(vw, e1).w / w0) / e1;   // the path's starting zoom per unit of path
+    if (g0 > 0) { m0 = o.v * dur / (g0 * S); if (m0 > 3) { dur = Math.max(1200, 3 * g0 * S / o.v); m0 = Math.min(3, o.v * dur / (g0 * S)); } }
+  }
+  anim = { vw, from: { ...view }, to: { x, y, z, s: s1, yaw: o.orient ? o.orient.yaw : view.yaw, tilt: o.orient ? o.orient.tilt : view.tilt },
+    t0: performance.now(), dur, done: o.done, through: !!o.through, m0 };
   draw();
 }
 // where the flight is at path position q (0…S): centre and view width
@@ -4436,6 +4503,7 @@ function select(o, fly) {
       facts.push(['Photo', `<span class="src">${e.c} · ${e.l}, via <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(e.f.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a> · shown at about its real size</span>`]); }
   }
   document.getElementById('info-facts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  info.classList.toggle('sys', !!(o.nsys || o.type === 'planets' || o.name === 'TRAPPIST-1'));   // a star with planets: a smaller card
   document.getElementById('info-blurb').textContent = blurb || '';
   { const go = document.getElementById('info-go'), bh = o === GCO, sun = o.type === 'sun' && (!EMBED || ssReady);
     go.style.display = bh || sun || o.qso || o.psr ? 'inline-block' : 'none';
@@ -4443,7 +4511,7 @@ function select(o, fly) {
     go.onclick = o.psr ? () => flyTo(o.x, o.y, o.z, Math.max(9e-11, o.psr.lc * 3 * PSR.KM), { raw: true }) : o.qso ? () => flyTo(o.x, o.y, o.z, 60 * o.qso.Rs, { raw: true }) : bh ? () => { select(null); flyTo(GCO.x, GCO.y, GCO.z, 1.4e-5, { raw: true }); } : diveToSun; }
   info.style.display = 'block';
   if (typeof infoFold !== 'undefined' && infoFold) { if (o !== prevSel) { infoFold.set(false); document.getElementById('info').scrollTop = 0; } else infoFold.relabel(); }   // a new pick opens its card, at the top
-  if (fly) flyTo(o.x, o.y, o.z || 0, spanFor(o));
+  if (fly) flyTo(o.x, o.y, o.z || 0, spanFor(o), { v: typeof fly === 'number' ? fly : 0 });   // (fly may carry the speed handed over from the Solar System)
 }
 
 const pointers = new Map();
@@ -4591,7 +4659,7 @@ document.querySelectorAll('.tg').forEach(b => b.onclick = () => { opts[b.dataset
   if (EMBED && b.dataset.k === 'zodiac') parent.postMessage({ src: 'uas-mw', opt: 'zodiac', on: opts.zodiac }, '*');
   if (EMBED && b.dataset.k === 'orbits') parent.postMessage({ src: 'uas-mw', opt: 'orbits', on: opts.orbits }, '*');
   if (EMBED && b.dataset.k === 'orbit') parent.postMessage({ src: 'uas-mw', opt: 'helix', on: opts.orbit }, '*');   // the same switch as the Solar System's
-  if (b.dataset.k === 'orbit' && opts.orbit && viewSpan() < 40000) orbView(); });
+  });   // (Galactic motion no longer flies to the whole-orbit view: it shows from wherever you are, Dec 2026)
 if (EMBED) {
   try { if (parent.document.body.classList.contains('walk')) document.body.classList.add('walk'); } catch (e) {}   // loaded mid-spacewalk
   document.body.classList.add('embed'); document.querySelectorAll('a.homelink').forEach(a => a.target = '_top'); document.querySelector('a.homelink').addEventListener('click', e => { try { if (top.UAS_WELCOME) { e.preventDefault(); top.UAS_WELCOME(); } } catch (_) {} });   /* on the home page: just bring the welcome sign back */
@@ -4600,7 +4668,7 @@ if (EMBED) {
     const m = e.data; if (!m || m.to !== 'uas-mw') return;
     if (m.cmd === 'search') { parent.postMessage({ src: 'uas-mw', results: searchHere(m.q, 6).filter(o => o.type !== 'sun').map(o => ({ name: o.name, color: TYPES[o.type].color, sub: fmtLy(o.d) })), id: m.id }, '*'); return; }
     if (m.cmd === 'results') { if (m.id !== searchId || !sIn.value.trim()) return; extHits = m.results.map(r => ({ ...r, ext: true })); hits = [...localHits.slice(0, Math.max(4, 10 - extHits.length)), ...extHits]; renderHits(); return; }
-    if (m.cmd === 'pick') { following = false; const o = findHere(m.name); if (o) select(o, true); return; }
+    if (m.cmd === 'pick') { following = false; const o = findHere(m.name); if (o) select(o, m.v > 0 ? m.v : true); return; }   // m.v: still moving out from the Solar System (a search pick), carry on at that speed
     if (m.cmd === 'tour') { following = false;   // the guided journey: a slow, scenic flight to a place (or a whole-scale view), and a gentle turn while it lingers
       if (m.spin !== undefined) { TOUR.spin = m.spin; TOUR.lt = 0; draw(); }
       if (m.jump) { anim = null; Object.assign(view, m.jump); draw(); return; }
@@ -4731,7 +4799,7 @@ cv.addEventListener('pointerdown', () => { setCollapsed(true); sRes.style.displa
 setCollapsed(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
 // on a phone, each menu gets a × and folds to a small tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' });
-document.querySelector('#legend .tg[data-k="orbit"]').addEventListener('click', e => { if (e.isTrusted && opts.orbit) { UAS_FOLD.foldAll(); UAS_FOLD.opened('top'); } });   // phones: switching Galactic motion on puts the open menus away (Layers, Clock, Search, Scale, Tools), so the motion shows; the tour's own clicks leave them be
+document.querySelector('#legend .tg[data-k="orbit"]').addEventListener('click', e => { if (e.isTrusted && opts.orbit) { UAS_FOLD.foldAll(); UAS_FOLD.opened('top'); ORB_AUTO.armed = true; draw(); } });   // phones: switching Galactic motion on puts the open menus away (Layers, Clock, Search, Scale, Tools), so the motion shows; the tour's own clicks leave them be
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
   const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('legend'), () => legFold], ...['t1panel', 'acpanel', 'qpanel', 'ppanel'].map(id => { const el = document.getElementById(id); return [el, () => el && el._fold]; })].filter(p => p[0]), was = new Map();   // the system side panels sit down here too
   const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
@@ -4746,8 +4814,10 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
   { const h = document.getElementById('gohome'); UAS_FOLD.homeButton(h, ['info', 'legend', 't1panel', 'acpanel', 'qpanel', 'ppanel'].map(id => document.getElementById(id))); h.addEventListener('click', () => { if (legFold) legFold.set(true); }); }   // Home: a house icon above the Layers tab
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
-UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top' });   // on a phone the search panel starts put away too
-for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined }); }
+if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('gohome'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
+{ const tf = UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top', sync: 'search' });   // on a phone the search panel starts put away too
+  if (tf && !UAS_FOLD.phone.matches) tf.set(true); }   // desktop too, as in the Solar System (Dec 2026): it opens only when you open it, and keeps one state across both maps
+for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined, keep: id === 'orbpanel' }); }
 
 addEventListener('resize', resize);
 resize();
@@ -4755,7 +4825,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=e065c72f" data-place="info" defer></script>
+<script src="../music/music.js?v=40e333aa" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
