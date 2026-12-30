@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=6fcc98a2"></script>
+<script src="../shared/close.js?v=a1815077"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -314,7 +314,6 @@
 <div id="top" class="panel">
   <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Solar System</h1>
-  <p>The Sun, the planets, the dwarf planets and their moons where they really are right now, calculated from NASA JPL orbital data. Everything is drawn to true size and distance, so from out here the planets are far too small to see: the dots show where they are. <b>Drag</b> to turn, <b>scroll</b> over a planet to dive into its rings and moons, <b>right-drag</b> to pan. Keep scrolling <b>out</b> past Neptune for the Kuiper belt, the Oort cloud and the way to the stars.<span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, from Earth out to the edge of the universe.</span></p>
   <div class="switch" role="tablist">
     <button data-go="sun" class="on">All</button>
     <button data-go="mercury">Mercury</button>
@@ -421,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=6fcc98a2"></script>
-<script src="../shared/frame.js?v=6fcc98a2"></script>
-<script src="../shared/clock.js?v=6fcc98a2"></script>
-<script src="../shared/fold.js?v=6fcc98a2"></script>
-<script src="baked/manifest.js?v=6fcc98a2"></script>
-<script src="../shared/perf.js?v=6fcc98a2"></script>
-<script src="../shared/galaxy-volume.js?v=6fcc98a2"></script>
+<script src="../shared/commons.js?v=a1815077"></script>
+<script src="../shared/frame.js?v=a1815077"></script>
+<script src="../shared/clock.js?v=a1815077"></script>
+<script src="../shared/fold.js?v=a1815077"></script>
+<script src="baked/manifest.js?v=a1815077"></script>
+<script src="../shared/perf.js?v=a1815077"></script>
+<script src="../shared/galaxy-volume.js?v=a1815077"></script>
 <script>
 (() => {
 'use strict';
@@ -1958,16 +1957,19 @@ function mercuryTexture() {
   soften(c, g, 2, 0.3); return tex(c);
 }
 function venusTexture() {
-  const W = 2048, H = 1024, [c, g] = canvas2(W, H), r = mulberry32(73);
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#d9c49a'); gr.addColorStop(0.5, '#ecdcb4'); gr.addColorStop(1, '#d6c095');
+  // Venus in visible light (Dec 30 2026): the cloud deck is nearly featureless, a pale butter cream, a touch duskier toward the poles,
+  // with only the faintest trace of the sideways "Y" that ultraviolet cameras see (the old streaky brush-strokes read as fake)
+  const W = 2048, H = 1024, [c, g] = canvas2(W, H);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#d8c6a0'); gr.addColorStop(0.3, '#e8d9b6'); gr.addColorStop(0.5, '#ecdebc'); gr.addColorStop(0.7, '#e8d9b6'); gr.addColorStop(1, '#d6c39c');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for (let k = 0; k < 3; k++) { // the sideways "Y" of darker cloud, swept around by 360 km/h winds
-    const x0 = W * (0.15 + k * 0.33); g.strokeStyle = 'rgba(170,140,95,0.22)'; g.lineWidth = 70;
+  g.filter = 'blur(60px)';
+  for (let k = 0; k < 3; k++) {   // the Y, very faint and very soft
+    const x0 = W * (0.15 + k * 0.33); g.strokeStyle = 'rgba(175,150,110,0.07)'; g.lineWidth = 160;
     g.beginPath(); g.moveTo(x0, H * 0.5); g.bezierCurveTo(x0 + 200, H * 0.42, x0 + 420, H * 0.3, x0 + 640, H * 0.22); g.stroke();
     g.beginPath(); g.moveTo(x0, H * 0.5); g.bezierCurveTo(x0 + 200, H * 0.58, x0 + 420, H * 0.7, x0 + 640, H * 0.78); g.stroke();
   }
-  for (let i = 0; i < 260; i++) { const y = H * (0.15 + r() * 0.7), x = r() * W, L = 200 + r() * 600; g.strokeStyle = r() < 0.5 ? `rgba(250,240,215,${0.06 + r() * 0.1})` : `rgba(160,130,90,${0.04 + r() * 0.08})`; g.lineWidth = 6 + r() * 26; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + L * 0.3, y + (r() - 0.5) * 40, x + L * 0.7, y + (r() - 0.5) * 40, x + L, y + (r() - 0.5) * 30); g.stroke(); }
-  soften(c, g, 8, 0.85); soften(c, g, 4, 0.6); return tex(c);
+  g.filter = 'none';
+  return tex(c);
 }
 function marsTexture() {
   // dark markings and bright basins at their real longitudes and latitudes, edges roughened with noise
@@ -3168,22 +3170,30 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     const rm = Math.max(1, Math.round(w / 120)), ra = Math.max(1, Math.round(w / 50));
     const T0 = circ(circ(top, rm, 'max'), ra, 'avg'), B0 = circ(circ(bot, rm, 'min'), ra, 'avg');
     // fine light and shade: brightness minus its local blur (a box blur, rows then columns)
-    const rb = Math.max(2, Math.round(h / 90)), tmp = new Float32Array(N), Lb = new Float32Array(N);
+    const rb = Math.max(2, Math.round(h / 40)), tmp = new Float32Array(N), Lb = new Float32Array(N);
     for (let y = 0; y < h; y++) { let a = 0; for (let k = -rb; k <= rb; k++) a += Ls[y * w + (k + w) % w]; for (let x = 0; x < w; x++) { tmp[y * w + x] = a / (2 * rb + 1); a += Ls[y * w + (x + rb + 1) % w] - Ls[y * w + (x - rb + w) % w]; } }
     for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let a = 0, c = 0; for (let k = -rb; k <= rb; k++) { const yy = y + k; if (yy >= 0 && yy < h) { a += tmp[yy * w + x]; c++; } } Lb[y * w + x] = a / c; }
-    const pad = Math.max(3, Math.round(h / 30)), deep = Math.max(4, Math.round(h / 12)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 25)), far = Math.round(h / 5);
+    const pad = Math.max(3, Math.round(h / 30)), deep = Math.max(4, Math.round(h / 12)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 14)), far = Math.round(h / 4);
     // the colour just inside the edge, column by column, smoothed along the longitude
     const edgeCol = (E, dir) => { const c = new Float32Array(3 * w); for (let x = 0; x < w; x++) { const e = Math.round(E[x]); let k = 0, a0 = 0, a1 = 0, a2 = 0;
         for (let j = pad; j < pad + deep; j++) { const yy = e + dir * j; if (yy < 0 || yy >= h || Ls[yy * w + x] <= thr) continue; const o = 4 * (yy * w + x); a0 += src[o]; a1 += src[o + 1]; a2 += src[o + 2]; k++; }
-        c[3 * x] = k ? (a0 / k + M[0]) / 2 : M[0]; c[3 * x + 1] = k ? (a1 / k + M[1]) / 2 : M[1]; c[3 * x + 2] = k ? (a2 / k + M[2]) / 2 : M[2]; }   // halfway to the average: the edge's own colour, without its stripes
+        c[3 * x] = k ? a0 / k : M[0]; c[3 * x + 1] = k ? a1 / k : M[1]; c[3 * x + 2] = k ? a2 / k : M[2]; }
       const r = Math.round(w / 12), o = new Float32Array(3 * w); for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let a = 0; for (let k = -r; k <= r; k++) a += c[3 * ((x + k + w) % w) + ch]; o[3 * x + ch] = a / (2 * r + 1); } return o; };
     const eT = edgeCol(T0, 1), eB = edgeCol(B0, -1);
-    // soft mottling for the filled part: wrapping value noise, as strong as the seen terrain's own fine light and shade
-    let hv = 0, hn = 0; for (let i = 0; i < N; i += step) if (Ls[i] > thr) { const v = Ls[i] - Lb[i]; hv += v * v; hn++; }
-    const relA = 3.2 * Math.sqrt(hv / Math.max(1, hn)), hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
-    const vnoise = (u, v, P) => { const i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a = ((i0 % P) + P) % P, b = (a + 1) % P;
-      return (hash(a, j0) * (1 - su) + hash(b, j0) * su) * (1 - sv) + (hash(a, j0 + 1) * (1 - su) + hash(b, j0 + 1) * su) * sv; };
-    const fbm = (x, y) => { let t = 0, am = 0.5, P = 14; for (let o = 0; o < 4; o++) { t += am * vnoise(x / w * P, y / w * P, P); am *= 0.5; P *= 2; } return t / 0.9375; };
+    // the filled part's texture (Dec 30 2026): patches of the moon's own photographed terrain (their light and shade only), laid in
+    // overlapping tiles that blend into each other, so the filled ground has the same craters and grain as the seen ground
+    const PS = Math.max(8, Math.round(h / 10)), hp = (i) => Ls[i] - Lb[i], src0 = [];
+    for (let y = PS; y < h - PS; y += Math.max(2, PS >> 2)) for (let x = 0; x < w; x += Math.max(2, PS >> 2)) {
+      let ok = true; for (const [dx, dy] of [[0, 0], [-PS, -PS], [PS, -PS], [-PS, PS], [PS, PS], [0, -PS], [0, PS], [-PS, 0], [PS, 0]]) { const yy = y + dy, xx = (x + dx + w) % w; if (yy < 0 || yy >= h || Ls[yy * w + xx] <= thr) { ok = false; break; } }
+      if (ok && Math.abs(y - h / 2) < h * 0.38) src0.push(x, y); }   // (away from the stretched polar rows)
+    const nS = src0.length / 2, hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
+    const cellsX = Math.max(1, Math.round(w / PS));
+    const tile = (x, y) => {   // the blended texture at (x, y): four overlapping patches, tent-weighted, keeping the terrain's contrast
+      if (!nS) return 0; const gx = x / PS - 0.5, gy = y / PS - 0.5, i0 = Math.floor(gx), j0 = Math.floor(gy); let a = 0, ww = 0;
+      for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) { const ci = i0 + di, cj = j0 + dj, wgt = (1 - Math.abs(gx - ci)) * (1 - Math.abs(gy - cj)); if (wgt <= 0) continue;
+        const k = Math.floor(hash(((ci % cellsX) + cellsX) % cellsX, cj) * nS), sx = src0[2 * k], sy = src0[2 * k + 1], cxp = (ci + 0.5) * PS, cyp = (cj + 0.5) * PS;
+        const yy = Math.min(h - 1, Math.max(0, Math.round(sy + y - cyp))), xx = ((Math.round(sx + x - cxp)) % w + w) % w; a += wgt * hp(yy * w + xx); ww += wgt * wgt; }
+      return ww > 0 ? a / Math.sqrt(ww) : 0; };
     for (const [E, C, dir] of [[T0, eT, 1], [B0, eB, -1]]) for (let x = 0; x < w; x++) {
       const e = E[x]; if (dir > 0 ? e <= 0.5 : e >= h - 1.5) continue;
       const whole = dir > 0 ? e >= h - 1 : e < 1;
@@ -3192,7 +3202,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
         let c0 = M[0], c1 = M[1], c2 = M[2], rel = 0;
         if (!whole) {
           c0 = C[3 * x] + (M[0] - C[3 * x]) * qs; c1 = C[3 * x + 1] + (M[1] - C[3 * x + 1]) * qs; c2 = C[3 * x + 2] + (M[2] - C[3 * x + 2]) * qs;
-          rel = (fbm(x, y) - 0.5) * relA * (1 - 0.4 * qs);
+          rel = tile(x, y) * (1 - 0.25 * qs);
         }
         const u = dist >= 0 ? 1 : Math.max(0, (fe + dist) / fe), f = u * u * (3 - 2 * u);   // a short feather just inside the edge
         d[o] = src[o] + (c0 + rel - src[o]) * f; d[o + 1] = src[o + 1] + (c1 + rel - src[o + 1]) * f; d[o + 2] = src[o + 2] + (c2 + rel - src[o + 2]) * f;
@@ -4624,11 +4634,11 @@ skyBtn.onclick = e => { e.stopPropagation(); if (TOUCHY) { skyBtn.classList.remo
 skyMenu.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { skyMenu.hidden = true; skyBtn.classList.remove('glow'); skyOn(b.dataset.sh); });
 addEventListener('pointerdown', e => { if (!skyMenu.hidden && !skyMenu.contains(e.target) && e.target !== skyBtn) skyMenu.hidden = true; });
 // the intro panel's heading follows you: 'Earth' when you're at Earth, 'The Solar System' otherwise
-const introH = document.querySelector('#top h1'), introP = introH && introH.nextElementSibling, INTRO0 = introH && [introH.textContent, introP.innerHTML];
+const introH = document.querySelector('#top h1'), introP = introH && introH.nextElementSibling && introH.nextElementSibling.tagName === 'P' ? introH.nextElementSibling : null, INTRO0 = introH && [introH.textContent, introP ? introP.innerHTML : ''];   // the intro paragraph is gone (Dec 30): only a <p> right after the heading is ever rewritten, never the planet buttons
 function introFollow(camD) {
   const atE = focus === EARTH && camD < EARTH.R * 400 && !SKY.on; if (!introH || atE === introFollow.e) return; introFollow.e = atE;
   introH.textContent = atE ? 'Earth' : INTRO0[0];
-  introP.innerHTML = atE ? 'Our planet as it is at this moment: day and night, the clouds, the lights of the cities. <b>See the sky</b> stands you on the ground to look up at this moment\'s sky, from either hemisphere; pick a date to see any night (or eclipse) between 1800 and 2050. Scroll <b>out</b> to leave for the planets and the stars.' : INTRO0[1];
+  if (introP) introP.innerHTML = atE ? 'Our planet as it is at this moment: day and night, the clouds, the lights of the cities. <b>See the sky</b> stands you on the ground to look up at this moment\'s sky, from either hemisphere; pick a date to see any night (or eclipse) between 1800 and 2050. Scroll <b>out</b> to leave for the planets and the stars.' : INTRO0[1];
 }
 function skyAlt0() { return innerWidth <= 760 ? 26 : 22; }   // where you first look, degrees up: on a phone the sky runs down to the open When & Where panel
 function skyBtnShow() { if (window.timeFold) timeFold.relabel();   // in the sky the clock's tab reads When & Where
@@ -4657,7 +4667,7 @@ const topPanel = document.getElementById('top'), aboutBtn = document.getElementB
 const collapse = c => { topPanel.classList.toggle('collapsed', c); aboutBtn.textContent = 'i'; aboutBtn.classList.toggle('on', !c); aboutBtn.setAttribute('aria-label', c ? 'Show intro' : 'Hide intro'); };
 aboutBtn.onclick = () => collapse(!topPanel.classList.contains('collapsed'));
 collapse(UAS_FOLD.phone.matches);   // on a phone the intro starts folded: just the search box and its i
-var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top', sync: 'search' });   // starts put away on a phone
+var topFold = UAS_FOLD.foldable(topPanel, { title: 'Search', arrow: '▾', group: 'top', sync: 'search', focus: '#search' });   // starts put away on a phone
 if (topFold && !UAS_FOLD.phone.matches) topFold.set(true);   // desktop too: the planet picker starts as its Search tab
 var legFold = UAS_FOLD.foldable(document.getElementById('legend'), { title: 'Layers' }), timeFold = UAS_FOLD.foldable(document.getElementById('time'), { title: () => SKY.on ? 'When & Where' : 'Clock', arrow: '▴', closeBtn: document.getElementById('timex'), keep: true }   /* phones: starts put away */);   // phones: × puts the clock away (a tap on the map leaves it be)
 if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse)').matches)) {   // phones: no zoom panel (pinch does it); the view buttons move into Layers, Home becomes a house icon above it
@@ -5114,7 +5124,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=6fcc98a2" data-place="info" defer></script>
+<script src="../music/music.js?v=a1815077" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
