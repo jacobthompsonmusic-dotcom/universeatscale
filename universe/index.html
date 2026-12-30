@@ -560,7 +560,9 @@ addEventListener('keydown', e => { const t = e.target; if ((e.code === 'Space' |
     d.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a) { e.preventDefault(); e.stopPropagation(); } }, true); };
   EV.forEach(ev => addEventListener(ev, poke, { capture: true, passive: true })); guard(document);
   const hook = el => { try { const w = el.contentWindow, d = el.contentDocument; if (!w || !d || w.__uasKiosk) return; w.__uasKiosk = true;
-    EV.forEach(ev => w.addEventListener(ev, poke, { capture: true, passive: true })); guard(d); } catch (e) {} };
+    EV.forEach(ev => w.addEventListener(ev, poke, { capture: true, passive: true })); guard(d);
+    const css = d.createElement('style'); css.textContent = 'a.homelink { display: none !important; }'; d.head.appendChild(css);   // the map's ← back to the welcome page, there even before its panels go
+    d.body.classList.add('walk'); } catch (e) {} };   // panels hidden from the first frame, before the map says it's ready
   for (const el of [ssEl, mwEl]) el.addEventListener('load', () => hook(el));
   setInterval(() => {
     const now = performance.now();
