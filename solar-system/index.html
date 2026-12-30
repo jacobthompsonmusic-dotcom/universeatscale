@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=5862ae77"></script>
+<script src="../shared/close.js?v=3f18adf7"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=5862ae77"></script>
-<script src="../shared/frame.js?v=5862ae77"></script>
-<script src="../shared/clock.js?v=5862ae77"></script>
-<script src="../shared/fold.js?v=5862ae77"></script>
-<script src="baked/manifest.js?v=5862ae77"></script>
-<script src="../shared/perf.js?v=5862ae77"></script>
-<script src="../shared/galaxy-volume.js?v=5862ae77"></script>
+<script src="../shared/commons.js?v=3f18adf7"></script>
+<script src="../shared/frame.js?v=3f18adf7"></script>
+<script src="../shared/clock.js?v=3f18adf7"></script>
+<script src="../shared/fold.js?v=3f18adf7"></script>
+<script src="baked/manifest.js?v=3f18adf7"></script>
+<script src="../shared/perf.js?v=3f18adf7"></script>
+<script src="../shared/galaxy-volume.js?v=3f18adf7"></script>
 <script>
 (() => {
 'use strict';
@@ -915,26 +915,55 @@ function moonTexture(o, seed) {
   else { g.fillStyle = o.color; g.fillRect(0, 0, W, H); for (let i = 0; i < 300; i++) { const x = r() * W, y = r() * H, s = 1 + Math.pow(r(), 3) * 16; g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${0.05 + r() * 0.12})` : `rgba(255,255,255,${0.04 + r() * 0.1})`; g.beginPath(); g.ellipse(x, y, s, s * (0.6 + r() * 0.4), 0, 0, TAU); g.fill(); } }
   return tex(c);
 }
-// rim-glow shader (Titan's haze, the planets' thin atmospheres)
-function rimGlow(radius, color, strength, sunDir) {
-  return new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), new THREE.ShaderMaterial({
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-    uniforms: { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength } },
+// atmosphere shells (Titan's haze, the planets' air), Dec 2026: a small ray march through the shell instead of a rim trick. Each pixel
+// follows the line of sight through air whose density falls off with height (an exponential, scale height a quarter of the shell),
+// stopping at the ground, and adds up the sunlight scattered toward you, skipping air in the planet's own shadow. Two kinds of
+// scattering: Rayleigh (molecules: the blue, about even forward and back) and Mie (haze and dust: strongly forward, Henyey–Greenstein
+// phase g), so a planet seen with the Sun behind it gets the bright ring Cassini photographed round Titan and Saturn.
+//   opt.inner: the solid planet's radius (same units); opt.mie: share of Mie; opt.g: its forward bias; opt.mieCol: haze colour
+const _atmM = new THREE.Matrix4(), _atmV = new THREE.Vector3();
+function rimGlow(radius, color, strength, sunDir, opt = {}) {
+  const inner = opt.inner || radius / 1.02;
+  const u = { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength }, camO: { value: new THREE.Vector3() }, sunO: { value: new THREE.Vector3(1, 0, 0) },
+    Ra: { value: radius }, Rp: { value: inner }, Hs: { value: (radius - inner) / 4 }, mie: { value: opt.mie ?? 0.3 }, gM: { value: opt.g ?? 0.7 },
+    mieCol: { value: new THREE.Color(opt.mieCol ?? 0xfff4e6) } };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), new THREE.ShaderMaterial({
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: u,
     vertexShader: `#include <common>
       #include <logdepthbuf_pars_vertex>
-      varying vec3 vN; varying vec3 vV; varying vec3 vW;
-      void main() { vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); vW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * mv;
+      varying vec3 vO;
+      void main() { vO = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: `#include <logdepthbuf_pars_fragment>
-      uniform vec3 sun; uniform vec3 col; uniform float k; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+      #define STEPS ${LITE ? 6 : 12}
+      uniform vec3 col; uniform vec3 mieCol; uniform float k; uniform vec3 camO; uniform vec3 sunO; uniform float Ra; uniform float Rp; uniform float Hs; uniform float mie; uniform float gM;
+      varying vec3 vO;
       void main() {
         #include <logdepthbuf_fragment>
-        float rim = pow(1.0 - max(dot(vN, vV), 0.0), 2.5);
-        float lit = smoothstep(-0.35, 0.4, dot(vW, sun));
-        gl_FragColor = vec4(col * rim * k * (0.15 + 0.85 * lit), 1.0);
+        vec3 ro = vO, rd = normalize(vO - camO);                                                // start where the ray enters the shell
+        float b = dot(ro, rd), t0 = 0.0, t1 = max(-2.0 * b, 0.0);                               // (measured from there: no float trouble far off)
+        float dP = b * b - (Ra * Ra - Rp * Rp);
+        if (dP > 0.0) { float tp = -b - sqrt(dP); if (tp > 0.0) t1 = min(t1, tp); }             // the ray ends at the ground
+        if (t1 <= t0) discard;
+        float ds = (t1 - t0) / float(STEPS), lit = 0.0, all = 0.0;
+        for (int i = 0; i < STEPS; i++) {
+          vec3 p = ro + rd * (t0 + (float(i) + 0.5) * ds); float rho = exp(-(length(p) - Rp) / Hs) * ds;
+          float ps = dot(p, sunO), off = length(p - ps * sunO);
+          lit += rho * (ps > 0.0 ? 1.0 : smoothstep(Rp * 0.985, Rp * 1.015, off));            // in the planet's shadow: no sunlight
+          all += rho;
+        }
+        float norm = sqrt(6.2832 * Rp * Hs);                                                    // the air along a ray grazing the ground
+        float mu = dot(rd, sunO), g2 = gM * gM;
+        float ray = 0.75 * (1.0 + mu * mu), hg = (1.0 - g2) / pow(1.0 + g2 - 2.0 * gM * mu, 1.5);
+        vec3 L = ((col * ray * (1.0 - mie) + mieCol * hg * mie) * lit + col * 0.04 * all) / norm * k;
+        gl_FragColor = vec4(1.0 - exp(-L), 1.0);                                               // soft ceiling, no hard clipping
       }`,
   }));
+  m.onBeforeRender = (r, s, cam) => {   // the camera and the Sun in the shell's own frame (so a flattened giant's shell works too)
+    _atmM.copy(m.matrixWorld).invert(); u.camO.value.copy(_atmV.setFromMatrixPosition(cam.matrixWorld)).applyMatrix4(_atmM);
+    u.sunO.value.copy(u.sun.value).transformDirection(_atmM); };
+  return m;
 }
 // ---- plumes, where spacecraft and telescopes have actually seen them (Dec 2026). Each is drawn to scale as three crossed, soft sheets
 // standing on the surface, lit by the Sun and much brighter seen against it (fine ice and dust scatter light forward, which is how
@@ -1519,7 +1548,10 @@ SUN.root.add(SUN.glare);
 // (0.93+, so a sunlit cloud deck, which the filmic curve keeps below that, doesn't glow) and adds back at 0.3, not 0.55.
 // It works on the finished, tone-mapped picture, so nothing else in the drawing changes. Desktop only (phones skip it to save battery)
 const BLOOM = (() => {
-  const off = { draw() {} }; if (LITE) return off;
+  // (Dec 2026) phones get a light version in See the sky only: an eighth-size glow, one blur round. In See the sky the pass also adds
+  // light shafts (crepuscular rays: the bright sky round the Sun smeared out from it, so trees and clouds cut dark lanes through the
+  // glow) and a gentle contrast grade that leaves every colour's hue as it is.
+  const off = { draw() {} };
   try {
     const qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
     const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -1532,20 +1564,41 @@ const BLOOM = (() => {
       void main() { vec3 c = texture2D(t, vUv).rgb * 0.2270; c += (texture2D(t, vUv + dir * 1.385).rgb + texture2D(t, vUv - dir * 1.385).rgb) * 0.3162;
         c += (texture2D(t, vUv + dir * 3.231).rgb + texture2D(t, vUv - dir * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, dir: { value: new THREE.Vector2() } });
     const comp = mk(`uniform sampler2D t; uniform float k; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }`, { t: { value: null }, k: { value: 0.3 } }, true);
+    const rays = mk(`uniform sampler2D t; uniform vec2 sunUv; varying vec2 vUv;
+      #define NR ${LITE ? 12 : 28}
+      void main() { vec2 dl = (vUv - sunUv) * (0.85 / float(NR)), uv = vUv; vec3 c = vec3(0.0); float w = 1.0;
+        for (int i = 0; i < NR; i++) { uv -= dl; c += texture2D(t, uv).rgb * w; w *= 0.955; }
+        gl_FragColor = vec4(c / float(NR), 1.0); }`, { t: { value: null }, sunUv: { value: new THREE.Vector2() } });
+    const grade = mk(`uniform sampler2D t; varying vec2 vUv;
+      void main() { vec3 c = texture2D(t, vUv).rgb; float L = dot(c, vec3(0.2126, 0.7152, 0.0722)), L2 = L + 0.10 * (L * L * (3.0 - 2.0 * L) - L);
+        gl_FragColor = vec4(clamp(c * (L2 / max(L, 1e-4)), 0.0, 1.0), 1.0); }`, { t: { value: null } });
+    const sunV = new THREE.Vector3();
     const sz = new THREE.Vector2(), zero = new THREE.Vector2(0, 0); let W = 0, H = 0, frameTex = null, A = null, B = null;
     const rt = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
     const pass = (m, target) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); };
     return { draw() {
+      const sky = SKY.on && !SKY.lifted; if (LITE && !sky) return;
       renderer.getDrawingBufferSize(sz); if (!sz.x || !sz.y) return;
+      const sh = LITE ? 3 : 2;
       if (sz.x !== W || sz.y !== H) { W = sz.x; H = sz.y; if (frameTex) { frameTex.dispose(); A.dispose(); B.dispose(); }
         frameTex = new THREE.DataTexture(null, W, H, THREE.RGBFormat); frameTex.minFilter = frameTex.magFilter = THREE.LinearFilter; frameTex.generateMipmaps = false; frameTex.needsUpdate = true;
-        A = rt(Math.max(1, W >> 2), Math.max(1, H >> 2)); B = rt(Math.max(1, W >> 2), Math.max(1, H >> 2)); }
+        A = rt(Math.max(1, W >> sh), Math.max(1, H >> sh)); B = rt(Math.max(1, W >> sh), Math.max(1, H >> sh)); }
       renderer.copyFramebufferToTexture(zero, frameTex);
       const prevClear = renderer.autoClear; renderer.autoClear = true;
       bright.uniforms.t.value = frameTex; bright.uniforms.px.value.set(1.5 / W, 1.5 / H); pass(bright, A);
-      for (let i = 0; i < 2; i++) { blur.uniforms.t.value = A.texture; blur.uniforms.dir.value.set((i + 1) / A.width, 0); pass(blur, B);
+      for (let i = 0; i < (LITE ? 1 : 2); i++) { blur.uniforms.t.value = A.texture; blur.uniforms.dir.value.set((i + 1) / A.width, 0); pass(blur, B);
         blur.uniforms.t.value = B.texture; blur.uniforms.dir.value.set(0, (i + 1) / A.height); pass(blur, A); }
-      renderer.autoClear = prevClear; comp.uniforms.t.value = A.texture; pass(comp, null);
+      let rk = 0;
+      if (sky) {
+        relOf(SUN, sunV).project(camera);
+        if (sunV.z < 1) { const u = sunV.x * 0.5 + 0.5, v = sunV.y * 0.5 + 0.5, out = Math.max(0, Math.max(-u, u - 1, -v, v - 1));
+          rk = 0.55 * (1 - sstep(out, 0, 0.35)) * SKY.day;
+          if (rk > 0.01) { rays.uniforms.t.value = A.texture; rays.uniforms.sunUv.value.set(u, v); pass(rays, B); } }
+      }
+      renderer.autoClear = prevClear;
+      if (sky) { grade.uniforms.t.value = frameTex; pass(grade, null); }
+      comp.uniforms.t.value = A.texture; comp.uniforms.k.value = 0.3; pass(comp, null);
+      if (rk > 0.01) { comp.uniforms.t.value = B.texture; comp.uniforms.k.value = rk; pass(comp, null); }
     } };
   } catch (e) { return off; }
 })();
@@ -2067,10 +2120,10 @@ for (const [key, name, Rkm, color, dia, year, blurb] of INNER) {
   b.spinDays = SPIN_DAYS[key];
   if (key === 'earth') {
     b.clouds = new THREE.Mesh(SPH(b.R * 1.006, 128, 64), cloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.tilt.add(b.clouds);
-    b.tilt.add(b.atm = rimGlow(b.R * 1.02, 0x6aa8ff, 0.9, b.sunDir));
+    b.tilt.add(b.atm = rimGlow(b.R * 1.02, 0x6aa8ff, 0.9, b.sunDir, { inner: b.R, mie: 0.25, g: 0.76 }));
   }
-  if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir)); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
-  if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir));
+  if (key === 'venus') { b.mesh.material.color.setHex(0x9a958b); b.tilt.add(b.atm = rimGlow(b.R * 1.015, 0xf2deb0, 0.45, b.sunDir, { inner: b.R, mie: 0.7, g: 0.7, mieCol: 0xfff0d8 })); }   // (cloud tops toned down: at full strength the sunlit face burnt out to flat white)
+  if (key === 'mars') b.tilt.add(rimGlow(b.R * 1.01, 0xe8a070, 0.35, b.sunDir, { inner: b.R, mie: 0.75, g: 0.6, mieCol: 0xf0c8a0 }));
   if (key === 'mars') { b.clouds = new THREE.Mesh(SPH(b.R * 1.004, 128, 64), marsCloudMaterial(b.sunDir)); b.clouds.renderOrder = 1; b.mesh.add(b.clouds); }   // thin water-ice clouds, turning with the ground
   b.dot = marker(color, 5); b.root.add(b.dot);
   b.orbit = orbitLine(key, color, 0.22);
@@ -2411,7 +2464,7 @@ function buildGiant(key) {
 `);
       sh.fragmentShader = fs; };
     g.planet.material.customProgramCacheKey = () => 'saturn-v2'; }
-  const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
+  const atm = rimGlow(cf.R * 1.012, cf.glow, 0.5, g.sunDir, { inner: cf.R, mie: 0.45, g: 0.65 }); atm.scale.y = cf.Rp / cf.R; g.eq.add(atm);
   g.faint = new THREE.Group(); g.eq.add(g.faint);
   const denseList = sys.dense.length ? sys.dense : cf.lineDense;
   if (denseList) {
@@ -2462,10 +2515,22 @@ function buildGiant(key) {
       const cols = [], p = geo.attributes.position, base = new THREE.Color('#e2dbcf'), dark = new THREE.Color('#3a2a1c');
       for (let i = 0; i < p.count; i++) { const t = THREE.MathUtils.smoothstep(-p.getX(i) / rad, -0.15, 0.15); const c = base.clone().lerp(dark, t); cols.push(c.r, c.g, c.b); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-    } else if (o.haze) mat = new THREE.MeshStandardMaterial({ color: 0xc08038, roughness: 1 });
+    } else if (o.haze) { mat = new THREE.MeshStandardMaterial({ color: 0xc08038, roughness: 1 });
+      // Titan's seas (Dec 2026): with the haze cleared (its surface view, a 938 nm infrared mosaic) the dark northern seas of liquid
+      // methane and ethane (Kraken, Ligeia and Punga Mare, above ~60° N) are drawn mirror-smooth, so the Sun glints off them when
+      // the angles line up, as Cassini caught it in 2009 (infrared, off Kraken Mare). The glint itself is not visible through the haze.
+      const lake = mat.userData.lake = { value: 0 };
+      mat.onBeforeCompile = sh => { sh.uniforms.uLake = lake;
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uLake;\nvoid main() {').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+#ifdef USE_MAP
+        { float lat = (vUv.y - 0.5) * 3.14159265, Lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          float sea = uLake * smoothstep(1.0, 1.1, lat) * (1.0 - smoothstep(0.012, 0.03, Lm));
+          roughnessFactor = mix(roughnessFactor, 0.06, sea); }
+#endif`); };
+      mat.customProgramCacheKey = () => 'titan-seas'; }
     else mat = new THREE.MeshStandardMaterial({ map: moonTexture(o, idx + 3), roughness: 1 });
     o.mesh = new THREE.Mesh(geo, mat); o.mesh.castShadow = r > 100; o.mesh.receiveShadow = true; o.tilt.add(o.mesh);
-    if (o.haze) o.mesh.add(o.atm = rimGlow(rad * 1.07, 0xf29a40, 1.0, g.sunDir));
+    if (o.haze) o.mesh.add(o.atm = rimGlow(rad * 1.07, 0xf29a40, 1.0, g.sunDir, { inner: rad, mie: 0.85, g: 0.6, mieCol: 0xf6b064 }));
     const pts = []; for (let i = 0; i <= 256; i++) { const p = orbitPoint(o, i / 256 * TAU, cf.cw); pts.push(new THREE.Vector3(p[0], 0, p[1])); }
     const big = o.group === sys.bigGroup;
     o.baseOpacity = big ? 0.35 : 0.2;
@@ -3299,7 +3364,7 @@ function setSee(o, on) {
     if (on && !surfTex[k]) { surfTex[k] = new THREE.TextureLoader().setCrossOrigin('anonymous').load(SURF[k].u, () => { if (o.see) { m.needsUpdate = true; } }); surfTex[k].encoding = THREE.sRGBEncoding; surfTex[k].anisotropy = 8;
       if (SURF[k].lon0) { surfTex[k].wrapS = THREE.RepeatWrapping; surfTex[k].offset.x = -SURF[k].lon0 / 360; } }
     if (o.origMap === undefined) { o.origMap = m.map; o.origColor = m.color.getHex(); }
-    m.map = on ? surfTex[k] : o.origMap; m.color.setHex(on ? SURF[k].tint : o.origColor); m.needsUpdate = true;
+    m.map = on ? surfTex[k] : o.origMap; m.color.setHex(on ? SURF[k].tint : o.origColor); m.needsUpdate = true; if (m.userData.lake) m.userData.lake.value = on ? 1 : 0;
     if (o.atm) o.atm.visible = !on;
   }
   showSee(o);
@@ -3947,29 +4012,99 @@ const skyGround = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE
             float f = (h - hb) / (ht - hb);
             float sway = (0.25 * sin(tm * (1.6 + r3) + r3 * 6.28 + Db * 0.8) + 1.1 * gRow - 0.3) * 0.12 * bh / 0.33;
             float lean = (r2 - 0.5) * 0.16 * bh + (clump - 0.5) * 0.08 * bh;                // each clump leans its own way
-            float ac = ((ci + 0.5 + (r3 - 0.5) * 0.8) / n - 0.5) * 6.2831853 + (sway * side + lean) * f * f / Db;
+            float flut = 0.022 * sin(tm * (5.5 + 3.0 * r1) + r2 * 40.0) * (0.4 + gRow) * bh * f * f * f;   // the tips flutter in the gusts
+            float ac = ((ci + 0.5 + (r3 - 0.5) * 0.8) / n - 0.5) * 6.2831853 + (sway * side + lean + flut) * f * f / Db;
             float da = mod(a - ac + 3.14159265, 6.2831853) - 3.14159265;
             float w = (0.0062 * (1.0 - 0.82 * f) + seed * 0.0075 * smoothstep(0.8, 0.9, f) * (1.0 - smoothstep(0.97, 1.0, f))) / Db;
             float cov = clamp((w - abs(da)) / pix + 0.5, 0.0, 1.0) * rowFade * smoothstep(0.0, 0.35, f);   // the foot of each blade melts into the sward
             if (cov <= 0.0) continue;
             vec3 tipC = mix(vec3(0.150, 0.225, 0.060), vec3(0.215, 0.215, 0.085), r2 * 0.6 + smoothstep(0.55, 0.9, n1) * 0.4);
+            tipC = mix(tipC, vec3(0.100, 0.180, 0.070), smoothstep(0.62, 0.9, r3) * 0.7);    // some blades a deeper, bluer green (another grass)
             tipC = mix(tipC, vec3(0.240, 0.200, 0.110), seed * smoothstep(0.75, 0.9, f));    // the seed head: straw gold
             vec3 balb = mix(alb * mass * 0.9, tipC, smoothstep(0.1, 0.6, f)) * (0.85 + 0.3 * r1);   // low down it takes the colour of the grass around it
             balb = mix(balb, vec3(0.170, 0.140, 0.075) * (0.6 + 0.6 * f), max(dry, snow) * (0.5 + 0.4 * r2));   // dry stalks
             vec3 bc = 2.3 * balb * (amb * 0.8 + sunCol * lightK * (0.45 + 0.45 * (1.0 - toSun)) * (0.55 + 0.45 * f)) * shadeK;
-            bc += sunCol * (lightK * 0.10 + lowSun * 0.45) * back * f * f * vec3(1.0, 0.92, 0.45);   // light through the blades, Sun ahead
+            bc *= 1.0 + 0.22 * smoothstep(0.45, 0.85, gRow) * f * (1.0 - snow);             // a gust lays the blades over: their paler side shows
+            // sunlight through the blades with the Sun ahead of you: they glow the green of their own leaves (chlorophyll passes green
+            // and yellow), most at the thin tips and edges, and most when the Sun is low
+            float thru = back * (lightK * (0.3 + 0.7 * (1.0 - smoothstep(0.1, 0.7, sunH))) + lowSun * 0.6);
+            float edgeK = 0.6 + 0.4 * smoothstep(0.3, 1.0, abs(da) / max(w, 1e-7));
+            bc += sunCol * balb * vec3(2.2, 2.9, 1.0) * thru * (0.25 + 0.75 * f * f) * edgeK;
             c = mix(c, bc, cov);
           }
         }
         c = mix(c, air * 0.8, 0.22 * exp(h / 0.008));   // fading into the distance (a touch: the treeline stays crisp above it)
       }
       gl_FragColor = vec4(c, edge); }` }));
+// ---- the sky's light, worked out ahead of time (Dec 2026): sunlight scattered once on its way to your eye, by the air's molecules
+// (Rayleigh, which favours blue) and by haze (Mie, which throws light forward), along real curved paths through a 60 km atmosphere
+// that thins with height (scale heights 8 km and 1.2 km), with sunlight dimmed by all the air it crossed first and cut off by the
+// Earth's shadow. Tabulated for every view height, Sun height (−18° to +90°) and angle round from the Sun, as two small textures the
+// sky shader reads (the angular part of the scattering, the phase functions, is applied there). Built once, on the first look at the sky.
+const SKYLUT = (() => {
+  const NV = LITE ? 24 : 32, NS = LITE ? 28 : 32, NA = LITE ? 6 : 8, Rg = 6360, Rt = 6420, HR = 8, HM = 1.2;
+  const bR = [5.802e-3, 13.558e-3, 33.1e-3], bMs = 4e-3, bMe = bMs / 0.9, bO = [0.65e-3, 1.881e-3, 0.085e-3];   // ozone: absorbs orange-red, keeps twilight blue
+  const oz = hgt => Math.max(0, 1 - Math.abs(hgt - 25) / 15);   // ozone layer, peaking at 25 km
+  const sAlt = u => { const x = -Math.sqrt(18) + u * (Math.sqrt(18) + Math.sqrt(90)); return Math.sign(x) * x * x; };   // Sun heights, closer together near the horizon
+  const O = { NV, NS, NA, ready: false, R: null, M: null, mx: new THREE.Vector2(1, 1), ex: 1 };
+  function tSun(px, py, pz, sx, sy, sz, out) {   // optical depth from a point toward the Sun (null: the Earth is in the way)
+    const r2 = px * px + py * py + pz * pz, b = px * sx + py * sy + pz * sz;
+    if (b < 0 && b * b - (r2 - Rg * Rg) > 0) return false;
+    const L = -b + Math.sqrt(Math.max(0, b * b - (r2 - Rt * Rt))), n = 10; let dr = 0, dm = 0;
+    let dO = 0;
+    for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, t = L * f * f, dt = L * 2 * f / n, x = px + sx * t, y = py + sy * t, z = pz + sz * t, hgt = Math.sqrt(x * x + y * y + z * z) - Rg;
+      dr += Math.exp(-hgt / HR) * dt; dm += Math.exp(-hgt / HM) * dt; dO += oz(hgt) * dt; }
+    for (let k = 0; k < 3; k++) out[k] = bR[k] * dr + bMe * dm + bO[k] * dO; return true;
+  }
+  function cell(h, alt, phi, oR, oM) {   // h: sine of the view's altitude; alt: the Sun's altitude (deg); phi: azimuth from the Sun (rad)
+    h = Math.max(h, 0.001);   // (just under the horizon the ground and trees are drawn: carry the horizon's light on down, with no dark seam)
+    const r0 = Rg + 0.0017, cv = Math.sqrt(Math.max(0, 1 - h * h)), vx = cv, vy = 0, vz = h;
+    const sa = alt * Math.PI / 180, cs = Math.cos(sa), sx = cs * Math.cos(phi), sy = cs * Math.sin(phi), sz = Math.sin(sa);
+    const b = r0 * vz; let L;
+    if (b < 0 && b * b - (r0 * r0 - Rg * Rg) > 0) L = -b - Math.sqrt(b * b - (r0 * r0 - Rg * Rg)); else L = -b + Math.sqrt(b * b - (r0 * r0 - Rt * Rt));
+    const n = 24, ts = [0, 0, 0]; let cr = 0, cm = 0, co = 0; oR[0] = oR[1] = oR[2] = oM[0] = oM[1] = oM[2] = 0;
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n, t = L * f * f, dt = L * 2 * f / n, x = vx * t, y = vy * t, z = r0 + vz * t, hgt = Math.sqrt(x * x + y * y + z * z) - Rg;
+      const rr = Math.exp(-hgt / HR), rm = Math.exp(-hgt / HM), ro = oz(hgt);
+      cr += rr * dt * 0.5; cm += rm * dt * 0.5; co += ro * dt * 0.5;
+      if (tSun(x, y, z, sx, sy, sz, ts)) for (let k = 0; k < 3; k++) { const T = Math.exp(-(bR[k] * cr + bMe * cm + bO[k] * co) - ts[k]); oR[k] += rr * T * dt; oM[k] += rm * T * dt; }
+      cr += rr * dt * 0.5; cm += rm * dt * 0.5; co += ro * dt * 0.5;
+    }
+    for (let k = 0; k < 3; k++) { oR[k] *= bR[k]; oM[k] *= bMs; }
+  }
+  O.build = () => {
+    if (O.ready) return; const W = NV * NA, fR = new Float32Array(W * NS * 3), fM = new Float32Array(W * NS * 3), a = [0, 0, 0], m = [0, 0, 0]; let xR = 1e-9, xM = 1e-9;
+    for (let ia = 0; ia < NA; ia++) for (let is = 0; is < NS; is++) for (let iv = 0; iv < NV; iv++) {
+      const uV = iv / (NV - 1), h = uV * uV * 1.02 - 0.02; cell(h, sAlt(is / (NS - 1)), Math.PI * ia / (NA - 1), a, m);
+      const o = ((is * W) + ia * NV + iv) * 3; for (let k = 0; k < 3; k++) { fR[o + k] = a[k]; fM[o + k] = m[k]; xR = Math.max(xR, a[k]); xM = Math.max(xM, m[k]); }
+    }
+    const pack = (f, mx) => { const u = new Uint8Array(W * NS * 4); for (let i = 0, j = 0; i < f.length; i += 3, j += 4) { for (let k = 0; k < 3; k++) u[j + k] = Math.round(255 * Math.pow(f[i + k] / mx, 0.25)); u[j + 3] = 255; }
+      const t = new THREE.DataTexture(u, W, NS, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+    O.R = pack(fR, xR); O.M = pack(fM, xM); O.mx.set(xR, xM);
+    O.zRef = O.zen(60); O.ex = 0.56 / O.zRef;   // brightness: the blue overhead with the Sun 60° up as before
+    O.ready = true;
+  };
+  O.zen = alt => { const a = [0, 0, 0], m = [0, 0, 0], g = 0.76, mu = Math.sin(alt * Math.PI / 180); cell(1, alt, 0, a, m);   // the blue overhead, for the Sun at this height
+    return a[2] * 0.75 * (1 + mu * mu) + m[2] * (1 - g * g) / Math.pow(1 + g * g - 2 * g * mu, 1.5); };
+  // the eye (or a camera) opening up as the light fails: overhead brightness pulled part of the way back toward daylight, at most 50×
+  O.adapt = alt => { if (O._a === alt) return O._k; O._a = alt; return O._k = Math.min(50, Math.max(1, Math.pow(O.zRef / Math.max(O.zen(alt), 1e-9), 0.72))); };
+  return O;
+})();
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.ShaderMaterial({   // daylight and twilight, added over the stars
   side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
   uniforms: { up: { value: new THREE.Vector3(0, 1, 0) }, north: { value: new THREE.Vector3(0, 0, -1) }, east: { value: new THREE.Vector3(1, 0, 0) }, sun: { value: new THREE.Vector3(1, 0, 0) }, day: { value: 0 }, dusk: { value: 0 },
-    tm: { value: 0 }, wind: { value: SKY_WIND }, hz: { value: 0 }, tot: { value: 0 } }, vertexShader: skyVS,
+    tm: { value: 0 }, wind: { value: SKY_WIND }, hz: { value: 0 }, tot: { value: 0 }, atten: { value: 0 }, skyR: { value: null }, skyM: { value: null }, skyMx: { value: SKYLUT.mx }, skyEx: { value: 1 } }, vertexShader: skyVS,
   fragmentShader: `#include <logdepthbuf_pars_fragment>
     #define OCT ${LITE ? 3 : 5}
+    #define VOLC ${LITE ? 0 : 1}
+    #define NV ${SKYLUT.NV}.0
+    #define NS ${SKYLUT.NS}.0
+    #define NA ${SKYLUT.NA}.0
+    uniform float atten; uniform sampler2D skyR; uniform sampler2D skyM; uniform vec2 skyMx; uniform float skyEx;
+    vec3 dec4(vec4 t) { vec3 x = t.rgb * t.rgb; return x * x; }
+    vec3 lutAt(sampler2D T, float uV, float uS, float uA) { float fa = uA * (NA - 1.0), a0 = floor(fa), a1 = min(a0 + 1.0, NA - 1.0);
+      float x = 0.5 + uV * (NV - 1.0), y = (0.5 + uS * (NS - 1.0)) / NS;
+      return mix(dec4(texture2D(T, vec2((a0 * NV + x) / (NV * NA), y))), dec4(texture2D(T, vec2((a1 * NV + x) / (NV * NA), y))), fa - a0); }
     uniform vec3 up; uniform vec3 north; uniform vec3 east; uniform vec3 sun; uniform float day; uniform float dusk; uniform float tm; uniform vec2 wind; uniform float hz; uniform float tot; varying vec3 vD;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -3979,30 +4114,53 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.
     #include <logdepthbuf_fragment>
     vec3 d = normalize(vD); float h = dot(d, up); if (h < -0.02) discard;
     float hh = max(h, 0.0), mu = dot(d, sun), mp = max(mu, 0.0), sunH = dot(sun, up);
-    // daylight: deep blue overhead, paling through the thicker air to a milky horizon, brighter all round the Sun
-    vec3 c = mix(mix(vec3(0.075, 0.22, 0.56), vec3(0.24, 0.40, 0.66), hz), mix(vec3(0.58, 0.72, 0.87), vec3(0.74, 0.80, 0.86), hz), exp(-hh * (3.4 - 1.2 * hz)));   // spring: a softer, hazier blue
-    c += vec3(1.0, 0.95, 0.86) * (0.09 * pow(mp, 5.0) + 0.30 * pow(mp, 60.0) + 0.55 * pow(mp, 700.0));
-    // aerial perspective (Dec 2026): low down you look through far more air (the air mass climbs toward the horizon), so haze piles up
-    // there — brightest and whitest on the Sun's side, where the dust and droplets scatter its light forward, a cooler pale band elsewhere
-    float am = 1.0 / (hh + 0.045), amK = clamp((am - 1.0) / 21.0, 0.0, 1.0);
-    c += vec3(1.0, 0.93, 0.82) * amK * (0.04 + 0.18 * pow(mp, 3.0)) * (1.0 + 0.6 * hz) + vec3(0.80, 0.86, 0.92) * 0.035 * amK * amK;
-    c *= day;
-    // twilight: gold and orange along the horizon under the Sun, the pink Belt of Venus over the Earth's shadow opposite, blue above
-    float hz = exp(-hh * 7.0), side = 0.5 + 0.5 * mu;
-    c += vec3(1.0, 0.48, 0.18) * dusk * hz * (0.12 + 0.88 * pow(side, 4.0));
-    c += vec3(1.0, 0.72, 0.42) * dusk * pow(mp, 10.0) * 0.45;
-    c += vec3(0.46, 0.28, 0.38) * dusk * smoothstep(0.01, 0.07, hh) * exp(-hh / 0.14) * pow(1.0 - side, 2.0) * 0.6;
-    c += vec3(0.10, 0.15, 0.32) * dusk * (1.0 - hz) * 0.35;
+    // daylight and twilight (Dec 2026), physically: sunlight scattered once by molecules (Rayleigh: blue, about as much back as forward)
+    // and by haze (Mie: strongly forward, Henyey–Greenstein g = 0.76), read from the table worked out on the first look (SKYLUT). The
+    // deep blue overhead, the pale horizon, the aureole and golden horizon round a low Sun, the Earth's shadow and the pink Belt of
+    // Venus opposite, and the glow after sunset all come out of it. Spring haze adds more Mie.
+    vec3 hd = d - up * h, hs = sun - up * sunH; float lh = length(hd), ls = length(hs);
+    float cphi = lh > 1e-4 && ls > 1e-4 ? dot(hd / lh, hs / ls) : 1.0;
+    float sa = asin(clamp(sunH, -1.0, 1.0)) * 57.29578, sq = sign(sa) * sqrt(abs(sa));
+    float uV = sqrt(clamp((h + 0.02) / 1.02, 0.0, 1.0)), uS = clamp((sq + 4.2426407) / 13.729320, 0.0, 1.0), uA = acos(clamp(cphi, -1.0, 1.0)) / 3.14159265;
+    float phR = 0.75 * (1.0 + mu * mu), gm = 0.76, phM = (1.0 - gm * gm) / pow(1.0 + gm * gm - 2.0 * gm * mu, 1.5);
+    vec3 c = skyEx * atten * (lutAt(skyR, uV, uS, uA) * skyMx.x * phR + lutAt(skyM, uV, uS, uA) * skyMx.y * phM * (1.0 + 1.5 * hz));
+    // light scattered more than once (not in the table): a little of the blue overhead, filling the Earth's shadow and the low sky
+    c += skyEx * atten * 0.22 * (1.0 - 0.5 * hh) * lutAt(skyR, 1.0, uS, 0.5) * skyMx.x;
+    c += vec3(1.0, 0.95, 0.86) * 0.55 * pow(mp, 700.0) * day;                               // the glare right round the disc
+    float side = 0.5 + 0.5 * mu;
     // totality: a deep blue-violet dark overhead, and a sunset glow all the way round the horizon (sunlight from beyond the shadow)
     c += (vec3(1.0, 0.56, 0.26) * exp(-hh * 9.0) * 0.38 + vec3(0.035, 0.045, 0.11) * (1.0 - exp(-hh * 9.0))) * tot;
     // scattered clouds on a high layer, drifting with the breeze: lit on the Sun's side, gold and rose when it is low
     float lit = day + dusk;
     if (lit > 0.01 && h > 0.0) {
+      vec2 sd = vec2(dot(sun, east), dot(sun, north)); sd = length(sd) > 1e-4 ? normalize(sd) : vec2(0.0);
+    #if VOLC
+      // on computers (Dec 2026) the clouds have depth. Three slices through the cloud layer, each at its own height (so higher slices sit
+      // farther out along your line of sight), each with its own shading, stacked nearest-first with the light they let through.
+      // Thick cores go grey, thin edges toward the Sun light up, and the sky shows through the gaps (the light shafts are added later).
+      vec2 p0 = vec2(dot(d, east), dot(d, north)) / (hh + 0.035) * 0.55;
+      vec2 sw = 0.35 * vec2(fbm(p0 * 0.7 + 3.0 + wind * tm * 0.004), fbm(p0 * 0.7 + 11.0 + wind * tm * 0.004));   // a little swirl, so the shapes aren't blobs
+      float T = 1.0; vec3 acc = vec3(0.0);
+      for (int k = 0; k < 3; k++) {
+        float fk = float(k), lay = 1.0 + 0.16 * fk;
+        vec2 q = p0 * lay + wind * tm * 0.006 + sw + vec2(0.13, 0.07) * fk;
+        float n = fbm(q), prof = 1.0 - 0.18 * abs(fk - 1.0);
+        float dn = smoothstep(0.54, 0.80, n * prof + 0.02) * smoothstep(0.0, 0.12, hh);
+        if (dn <= 0.0) continue;
+        float lightSide = clamp((n - fbm(q + sd * 0.06)) * 6.0 + 0.5, 0.0, 1.0);
+        vec3 base = mix(vec3(0.52, 0.56, 0.64), vec3(1.0, 0.99, 0.97), lightSide) * (0.8 + 0.2 * smoothstep(0.0, 0.4, sunH)) * mix(1.0, 0.72, dn * (1.0 - lightSide));
+        vec3 warm = mix(vec3(0.42, 0.26, 0.32), vec3(1.0, 0.62, 0.36), lightSide);
+        vec3 cc = base * day + warm * dusk * (0.5 + 0.5 * side);
+        cc += vec3(1.0, 0.95, 0.85) * pow(mp, 14.0) * (1.0 - dn) * 0.8 * day;                   // silver lining near the Sun
+        float al = 1.0 - exp(-dn * 2.4);
+        acc += T * al * cc; T *= 1.0 - al;
+      }
+      c = c * (0.1 + 0.9 * T) + acc * 0.92;
+    #else
       vec2 p = vec2(dot(d, east), dot(d, north)) / (hh + 0.035) * 0.55 + wind * tm * 0.006;
       vec2 q = p + 0.35 * vec2(fbm(p * 0.7 + 3.0), fbm(p * 0.7 + 11.0));                     // a little swirl, so the shapes aren't blobs
       float n = fbm(q), cl = smoothstep(0.56, 0.78, n) * smoothstep(0.0, 0.12, hh);
       if (cl > 0.0) {
-        vec2 sd = vec2(dot(sun, east), dot(sun, north)); sd = length(sd) > 1e-4 ? normalize(sd) : vec2(0.0);
         float lightSide = clamp((n - fbm(q + sd * 0.06)) * 6.0 + 0.5, 0.0, 1.0);             // thinner toward the Sun: brighter edge
         vec3 base = mix(vec3(0.52, 0.56, 0.64), vec3(1.0, 0.99, 0.97), lightSide) * (0.8 + 0.2 * smoothstep(0.0, 0.4, sunH));
         vec3 warm = mix(vec3(0.42, 0.26, 0.32), vec3(1.0, 0.62, 0.36), lightSide);
@@ -4010,6 +4168,7 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.
         cc += vec3(1.0, 0.95, 0.85) * pow(mp, 14.0) * (1.0 - cl) * 0.8 * day;                    // silver lining near the Sun
         c = mix(c, cc, cl * 0.9);
       }
+    #endif
     }
     gl_FragColor = vec4(uasFilmic(c), 1.0); }` }));   // filmic: the glow round the Sun rolls off softly instead of clipping
 skyGround.visible = skyDome.visible = false; skyGround.frustumCulled = skyDome.frustumCulled = false; skyDome.renderOrder = -10;
@@ -4410,6 +4569,8 @@ function skyPaint() {
   starMat.uniforms.uLim.value = 9 - 7.6 * sstep(ob, 0.9, 1);   // in totality it's deep twilight, not night: only the brightest stars and the planets come out
   const day = sstep(sAlt, -8, 6) * thin * eDim, dusk = sstep(sAlt, -16, -2) * (1 - sstep(sAlt, 2, 10)) * thin;
   skyDome.material.uniforms.tot.value = tot * sstep(sAlt, -2, 4);
+  if (!SKYLUT.ready) { SKYLUT.build(); du.skyR.value = SKYLUT.R; du.skyM.value = SKYLUT.M; }
+  du.atten.value = thin * eDim; du.skyEx.value = SKYLUT.ex * SKYLUT.adapt(Math.round(sAlt * 10) / 10);   // like an eye or a camera, the view brightens as the light fails
   skyDome.material.uniforms.sun.value.copy(sp); gu.sun.value.copy(sp); skyDome.material.uniforms.day.value = day; skyDome.material.uniforms.dusk.value = dusk;
   gu.day.value = day; gu.dusk.value = dusk; SKY.day = day; skyMoons(day);
   skyRoot.visible = bandRoot.visible = day < 0.55;   // the stars and the Milky Way vanish in daylight
@@ -4927,7 +5088,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=5862ae77" data-place="info" defer></script>
+<script src="../music/music.js?v=3f18adf7" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
