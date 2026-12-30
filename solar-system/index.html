@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=0c43d78e"></script>
+<script src="../shared/close.js?v=5d01eac0"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=0c43d78e"></script>
-<script src="../shared/frame.js?v=0c43d78e"></script>
-<script src="../shared/clock.js?v=0c43d78e"></script>
-<script src="../shared/fold.js?v=0c43d78e"></script>
-<script src="baked/manifest.js?v=0c43d78e"></script>
-<script src="../shared/perf.js?v=0c43d78e"></script>
-<script src="../shared/galaxy-volume.js?v=0c43d78e"></script>
+<script src="../shared/commons.js?v=5d01eac0"></script>
+<script src="../shared/frame.js?v=5d01eac0"></script>
+<script src="../shared/clock.js?v=5d01eac0"></script>
+<script src="../shared/fold.js?v=5d01eac0"></script>
+<script src="baked/manifest.js?v=5d01eac0"></script>
+<script src="../shared/perf.js?v=5d01eac0"></script>
+<script src="../shared/galaxy-volume.js?v=5d01eac0"></script>
 <script>
 (() => {
 'use strict';
@@ -1231,7 +1231,8 @@ const starMat = new THREE.ShaderMaterial({
       float sSky = clamp(5.6 - 0.72 * m, 1.5, 8.0), aSky = clamp(1.4 - 0.13 * m, 0.0, 1.0) * smoothstep(7.6, 6.5, m) * smoothstep(uLim + 0.6, uLim - 0.6, m) * smoothstep(uAdapt + 0.8, uAdapt - 0.8, m);   // uAdapt: the eye dazzled by the Sun or a bright planet; uLim: the faintest that shows (an eclipse's twilight)
       float fr = clamp(0.75 + (6.0 - aM) * 0.17, 0.55, 2.6);            // the galaxy map's star dots, sized by true brightness
       float sMap = 2.0 * fr + 0.8, aMap = clamp(0.45 + (5.0 - aM) * 0.07, 0.28, 1.0) * aOn;
-      gl_PointSize = mix(sSky * 1.25, sMap, uMix) * uPR;   // (sky stars a touch bigger: the soft profile below is narrower than the old disc) vA = mix(aSky, aMap, uMix); vCol = aCol;
+      gl_PointSize = mix(sSky * 1.25, sMap, uMix) * uPR;   // (sky stars a touch bigger: the soft profile below is narrower than the old disc)
+      vA = mix(aSky, aMap, uMix); vCol = aCol;   // (Dec 30: this had slipped into the comment above, leaving every star's brightness and colour unset: the sky filled with static)
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
   fragmentShader: `varying vec3 vCol; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r >= 1.0) discard;   // a soft point of light: a bright core and a faint halo, with no rim (Dec 2026)
@@ -4921,7 +4922,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=0c43d78e" data-place="info" defer></script>
+<script src="../music/music.js?v=5d01eac0" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
