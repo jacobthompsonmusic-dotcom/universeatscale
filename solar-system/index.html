@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=f763e3a5"></script>
+<script src="../shared/close.js?v=ca86ff15"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=f763e3a5"></script>
-<script src="../shared/frame.js?v=f763e3a5"></script>
-<script src="../shared/clock.js?v=f763e3a5"></script>
-<script src="../shared/fold.js?v=f763e3a5"></script>
-<script src="baked/manifest.js?v=f763e3a5"></script>
-<script src="../shared/perf.js?v=f763e3a5"></script>
-<script src="../shared/galaxy-volume.js?v=f763e3a5"></script>
+<script src="../shared/commons.js?v=ca86ff15"></script>
+<script src="../shared/frame.js?v=ca86ff15"></script>
+<script src="../shared/clock.js?v=ca86ff15"></script>
+<script src="../shared/fold.js?v=ca86ff15"></script>
+<script src="baked/manifest.js?v=ca86ff15"></script>
+<script src="../shared/perf.js?v=ca86ff15"></script>
+<script src="../shared/galaxy-volume.js?v=ca86ff15"></script>
 <script>
 (() => {
 'use strict';
@@ -3065,6 +3065,9 @@ function select(o) {
     if (cf.incl[o.name] > 1) f.push(['Orbit tilt', `${cf.incl[o.name]}° from the equator`]);
     if (o.fact) f.push(o.fact);
     if (o.plumeFact) f.push(o.plumeFact);
+    { const fn = { Triton: 'Voyager 2 photos (1989). The north, in darkness then, is a creative rendering, not based on observation', Charon: 'New Horizons photos (2015). The south, in polar night then, is a creative rendering, not based on observation' }[o.name]
+        || (['Titania', 'Umbriel', 'Oberon'].includes(o.name) ? 'Voyager 2 photos (1986). The north, in darkness then, is a creative rendering, not based on observation' : null);
+      if (fn) f.push(['Map', fn]); }
     if (o.live || o.liveLead) f.push(['Position', o.liveLead ? `Real: it rides ${o.off > 0 ? 'ahead of' : 'behind'} ${o.lead}, whose place comes from NASA/JPL` : 'Real, from NASA/JPL orbit fits']);
     else if (o.parent.key === 'jupiter' && o.real !== undefined) f.push(['Position', 'Real, from Meeus’ theory of the Galilean moons']);
     else if (o.name !== 'Moon') f.push(['Position', 'Where it sits along its orbit is illustrative']);
@@ -5108,7 +5111,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f763e3a5" data-place="info" defer></script>
+<script src="../music/music.js?v=ca86ff15" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
