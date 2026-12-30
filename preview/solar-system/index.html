@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=a98fa0cd"></script>
+<script src="../shared/close.js?v=556c2d38"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=a98fa0cd"></script>
-<script src="../shared/frame.js?v=a98fa0cd"></script>
-<script src="../shared/clock.js?v=a98fa0cd"></script>
-<script src="../shared/fold.js?v=a98fa0cd"></script>
-<script src="baked/manifest.js?v=a98fa0cd"></script>
-<script src="../shared/perf.js?v=a98fa0cd"></script>
-<script src="../shared/galaxy-volume.js?v=a98fa0cd"></script>
+<script src="../shared/commons.js?v=556c2d38"></script>
+<script src="../shared/frame.js?v=556c2d38"></script>
+<script src="../shared/clock.js?v=556c2d38"></script>
+<script src="../shared/fold.js?v=556c2d38"></script>
+<script src="baked/manifest.js?v=556c2d38"></script>
+<script src="../shared/perf.js?v=556c2d38"></script>
+<script src="../shared/galaxy-volume.js?v=556c2d38"></script>
 <script>
 (() => {
 'use strict';
@@ -3134,7 +3134,7 @@ const MOONPHOTO = {
   Iapetus: { u: CMT('5/53/Iapetus_Color_Map.jpg', MW), A: 0, lon0: 180, desat: 0.6 },                  // two-faced: its own map sets the contrast
   Phobos: { u: CMT('3/30/Phobos_map_by_Askaniy.png', 960), A: 0.071, lon0: 0 },
   Deimos: { u: CMT('7/72/Deimos_map_by_Askaniy.png', 960), A: 0.068, lon0: 0 },
-  Triton: { fill: 1, u: CMT('6/61/Triton_map_no_grid.jpg', MW), A: 0.76, lon0: 0, desat: 0.3 },     // Voyager 2, 1989 (LPI/Paul Schenk); the north was in darkness. Centred on 0°: the 34° N plains (Tuonela) fall where the map reaches furthest north
+  Triton: { fill: 1, u: CMT('6/61/Triton_map_no_grid.jpg', MW), A: 0.76, lon0: 0, desat: 0.65 },     // Voyager 2, 1989 (LPI/Paul Schenk); the north was in darkness. Centred on 0°: the 34° N plains (Tuonela) fall where the map reaches furthest north
   Charon: { fill: 1, u: CMT('3/39/Charon_map_iau1803c.jpg', MW), A: 0.41, lon0: 0 },                 // New Horizons, 2015 (NASA/JHU APL/SwRI); the south was in polar night. Centred on the Pluto-facing side it flew past
   Titania: { fill: 1, u: CM + '8/85/Titania_map_JPL_USGS.jpg', A: 0.35, lon0: 0 },                              // Voyager 2 (only the southern half was lit in 1986)
   Umbriel: { fill: 1, u: CM + '4/42/Umbriel_map_JPL_USGS.jpg', A: 0.26, lon0: 0 },
@@ -3143,24 +3143,54 @@ const MOONPHOTO = {
 const MOON_K = 0.6;   // map average (linear) = 0.9 × albedo (gain kept within 0.2–2.2), so Callisto (0.22) shows a third as bright as Europa (0.67); our Moon's own map is left as it is
 function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the unseen parts filled, colour toned down (pure: also runs in a worker)
   const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  let s = 0, n = 0, sr = 0, sg = 0, sb = 0; const step = Math.max(1, Math.floor(w * h / 4096));
-  for (let i = 0; i < w * h; i += step) { const o = 4 * i; if (d[o] + d[o + 1] + d[o + 2] < 30) continue;   // black = never photographed
+  const step = Math.max(1, Math.floor(w * h / 4096));
+  // what counts as photographed: black is never-seen, and on maps with unlit parts (fill) the dim band along the night edge is too
+  // (it was seen only at a grazing low Sun: left in, it showed as a dark smear and a hard line across the globe)
+  let thr = 10;
+  if (P.fill) { const sm = []; for (let i = 0; i < w * h; i += step) { const o = 4 * i, v = (d[o] + d[o + 1] + d[o + 2]) / 3; if (v > 10) sm.push(v); }
+    sm.sort((a, b) => a - b); thr = Math.max(12, 0.3 * (sm[sm.length >> 1] || 120)); }
+  let s = 0, n = 0, sr = 0, sg = 0, sb = 0;
+  for (let i = 0; i < w * h; i += step) { const o = 4 * i; if (d[o] + d[o + 1] + d[o + 2] < 3 * thr) continue;
     s += (lin(d[o]) + lin(d[o + 1]) + lin(d[o + 2])) / 3; sr += d[o]; sg += d[o + 1]; sb += d[o + 2]; n++; }
   const meanLin = s / n; if (!full) return meanLin;
-  if (P.fill) {   // the part no spacecraft saw lit: plain, fading from the (smoothed) colour at the edge of what was seen into the average
-    const M = [sr / n, sg / n, sb / n], blk = (x, y) => { const o = 4 * (y * w + x); return d[o] + d[o + 1] + d[o + 2] < 30; }, fade = Math.round(h / 8), pad = Math.max(2, Math.round(h / 300));
-    const top = new Int32Array(w), bot = new Int32Array(w), eT = new Float32Array(w * 3), eB = new Float32Array(w * 3);
-    const edgeAvg = (x, edge, dir, out) => { let k = 0; for (let j = 0; j < 8; j++) { const yy = edge + dir * (pad + j); if (yy < 0 || yy >= h) break; const o = 4 * (yy * w + x); out[3 * x] += d[o]; out[3 * x + 1] += d[o + 1]; out[3 * x + 2] += d[o + 2]; k++; }
-      for (let c = 0; c < 3; c++) out[3 * x + c] = k ? out[3 * x + c] / k : M[c]; };
-    for (let x = 0; x < w; x++) { let t = 0; while (t < h && blk(x, t)) t++; let b = h - 1; while (b >= 0 && blk(x, b)) b--; top[x] = t; bot[x] = b;
-      if (t < h) { edgeAvg(x, t, 1, eT); edgeAvg(x, b, -1, eB); } else for (let c = 0; c < 3; c++) eT[3 * x + c] = eB[3 * x + c] = M[c]; }
-    const smooth = e => { const r = Math.round(w / 40), o = new Float32Array(e.length); for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let a = 0; for (let k = -r; k <= r; k++) a += e[3 * ((x + k + w) % w) + c]; o[3 * x + c] = a / (2 * r + 1); } return o; };
-    const sT = smooth(eT), sB = smooth(eB);
-    for (let x = 0; x < w; x++) {
-      const t = top[x], b = bot[x];
-      if (t >= h) { for (let y = 0; y < h; y++) { const o = 4 * (y * w + x); d[o] = M[0]; d[o + 1] = M[1]; d[o + 2] = M[2]; } continue; }
-      for (let y = 0; y < Math.min(h, t + pad); y++) if (t > 0) { const u = Math.min(1, (t + pad - y) / fade), q = u * u * (3 - 2 * u), o = 4 * (y * w + x); for (let c = 0; c < 3; c++) d[o + c] = sT[3 * x + c] + (M[c] - sT[3 * x + c]) * q; }
-      for (let y = Math.max(0, b - pad + 1); y < h; y++) if (b < h - 1) { const u = Math.min(1, (y - b + pad) / fade), q = u * u * (3 - 2 * u), o = 4 * (y * w + x); for (let c = 0; c < 3; c++) d[o + c] = sB[3 * x + c] + (M[c] - sB[3 * x + c]) * q; }
+  if (P.fill) {   // the part no spacecraft saw lit (Dec 30 2026): the colour at the edge of what was seen, easing into the moon's average,
+    // with fine relief borrowed from the seen terrain just inside the edge (its light and shade only, mirrored outward so the edge
+    // has no seam). The edge itself is smoothed along the longitude so it doesn't show as a ragged line. Illustrative, not observed.
+    const src = d.slice(), M = [sr / n, sg / n, sb / n], N = w * h, Ls = new Float32Array(N);
+    for (let i = 0; i < N; i++) Ls[i] = (src[4 * i] + src[4 * i + 1] + src[4 * i + 2]) / 3;
+    const seen = (x, y) => Ls[y * w + x] > thr && (y + 1 >= h || Ls[(y + 1) * w + x] > thr) && (y < 1 || Ls[(y - 1) * w + x] > thr);
+    const top = new Float32Array(w), bot = new Float32Array(w);
+    const run = Math.max(3, Math.round(h / 12)), solid = (x, y, dir) => { for (let k = 0; k < run; k++) { const yy = y + dir * k; if (yy < 0 || yy >= h || !seen(x, yy)) return false; } return true; };   // a real edge has seen ground behind it, not a stray scrap
+    for (let x = 0; x < w; x++) { let t = 0; while (t < h && !solid(x, t, 1)) t++; let b = h - 1; while (b >= 0 && !solid(x, b, -1)) b--; top[x] = t; bot[x] = b; }
+    const circ = (e, r, f) => { const o = new Float32Array(w); for (let x = 0; x < w; x++) { let a = f === 'avg' ? 0 : e[x]; for (let k = -r; k <= r; k++) { const v = e[(x + k + w) % w]; a = f === 'avg' ? a + v : f === 'max' ? Math.max(a, v) : Math.min(a, v); } o[x] = f === 'avg' ? a / (2 * r + 1) : a; } return o; };
+    const rm = Math.max(1, Math.round(w / 120)), ra = Math.max(1, Math.round(w / 50));
+    const T0 = circ(circ(top, rm, 'max'), ra, 'avg'), B0 = circ(circ(bot, rm, 'min'), ra, 'avg');
+    // fine relief: brightness minus its local blur (a box blur, rows then columns)
+    const rb = Math.max(2, Math.round(h / 90)), tmp = new Float32Array(N), Lb = new Float32Array(N);
+    for (let y = 0; y < h; y++) { let a = 0; for (let k = -rb; k <= rb; k++) a += Ls[y * w + (k + w) % w]; for (let x = 0; x < w; x++) { tmp[y * w + x] = a / (2 * rb + 1); a += Ls[y * w + (x + rb + 1) % w] - Ls[y * w + (x - rb + w) % w]; } }
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let a = 0, c = 0; for (let k = -rb; k <= rb; k++) { const yy = y + k; if (yy >= 0 && yy < h) { a += tmp[yy * w + x]; c++; } } Lb[y * w + x] = a / c; }
+    const pad = Math.max(3, Math.round(h / 60)), deep = Math.max(4, Math.round(h / 30)), band = Math.max(8, Math.round(h / 8)), fe = Math.max(4, Math.round(h / 60)), far = Math.round(h / 3);
+    // the colour just inside the edge, column by column, smoothed along the longitude
+    const edgeCol = (E, dir) => { const c = new Float32Array(3 * w); for (let x = 0; x < w; x++) { const e = Math.round(E[x]); let k = 0, a0 = 0, a1 = 0, a2 = 0;
+        for (let j = pad; j < pad + deep; j++) { const yy = e + dir * j; if (yy < 0 || yy >= h || Ls[yy * w + x] <= thr) continue; const o = 4 * (yy * w + x); a0 += src[o]; a1 += src[o + 1]; a2 += src[o + 2]; k++; }
+        c[3 * x] = k ? a0 / k : M[0]; c[3 * x + 1] = k ? a1 / k : M[1]; c[3 * x + 2] = k ? a2 / k : M[2]; }
+      const r = Math.round(w / 30), o = new Float32Array(3 * w); for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) { let a = 0; for (let k = -r; k <= r; k++) a += c[3 * ((x + k + w) % w) + ch]; o[3 * x + ch] = a / (2 * r + 1); } return o; };
+    const eT = edgeCol(T0, 1), eB = edgeCol(B0, -1);
+    for (const [E, C, dir] of [[T0, eT, 1], [B0, eB, -1]]) for (let x = 0; x < w; x++) {
+      const e = E[x]; if (dir > 0 ? e <= 0.5 : e >= h - 1.5) continue;
+      const whole = dir > 0 ? e >= h - 1 : e < 1;
+      for (let y = dir > 0 ? 0 : h - 1; dir > 0 ? y < Math.min(h, e + fe) : y > Math.max(-1, e - fe); y += dir) {
+        const o = 4 * (y * w + x), dist = (e - y) * dir, q = Math.min(1, Math.max(0, dist) / far), qs = q * q * (3 - 2 * q);
+        let c0 = M[0], c1 = M[1], c2 = M[2], rel = 0;
+        if (!whole) {
+          c0 = C[3 * x] + (M[0] - C[3 * x]) * qs; c1 = C[3 * x + 1] + (M[1] - C[3 * x + 1]) * qs; c2 = C[3 * x + 2] + (M[2] - C[3 * x + 2]) * qs;
+          let k = Math.abs(dist) % (2 * band); if (k >= band) k = 2 * band - 1 - k;   // reflect back and forth through a band of seen terrain
+          const yy = Math.min(h - 1, Math.max(0, Math.round(e + dir * (pad + k)))), xx = ((x + Math.round(Math.max(0, dist) * 0.4)) % w + w) % w, i = yy * w + xx;
+          if (Ls[i] > thr) rel = (Ls[i] - Lb[i]) * (0.5 - 0.3 * qs);
+        }
+        const u = dist >= 0 ? 1 : Math.max(0, (fe + dist) / fe), f = u * u * (3 - 2 * u);   // a short feather just inside the edge
+        d[o] = src[o] + (c0 + rel - src[o]) * f; d[o + 1] = src[o + 1] + (c1 + rel - src[o + 1]) * f; d[o + 2] = src[o + 2] + (c2 + rel - src[o + 2]) * f;
+      }
     }
   }
   if (P.desat) for (let i = 0; i < w * h; i++) { const o = 4 * i, y = 0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]; d[o] += (y - d[o]) * P.desat; d[o + 1] += (y - d[o + 1]) * P.desat; d[o + 2] += (y - d[o + 2]) * P.desat; }
@@ -5077,7 +5107,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a98fa0cd" data-place="info" defer></script>
+<script src="../music/music.js?v=556c2d38" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
