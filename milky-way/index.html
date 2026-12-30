@@ -4816,7 +4816,7 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
   row.addEventListener('click', () => { if (!window.UAS_KEEPMORE && legFold) legFold.set(true); });   // out of the way, to see the new view (the guided tour keeps it open)
 }
 if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('gohome'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
-{ const tf = UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top', sync: 'search' });   // on a phone the search panel starts put away too
+{ const tf = UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top', sync: 'search', focus: '#search' });   // on a phone the search panel starts put away too
   if (tf && !UAS_FOLD.phone.matches) tf.set(true); }   // desktop too, as in the Solar System (Dec 2026): it opens only when you open it, and keeps one state across both maps
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined, keep: id === 'orbpanel' }); }
 
