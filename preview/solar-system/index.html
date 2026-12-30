@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=9d8ce62c"></script>
+<script src="../shared/close.js?v=b2d8645c"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=9d8ce62c"></script>
-<script src="../shared/frame.js?v=9d8ce62c"></script>
-<script src="../shared/clock.js?v=9d8ce62c"></script>
-<script src="../shared/fold.js?v=9d8ce62c"></script>
-<script src="baked/manifest.js?v=9d8ce62c"></script>
-<script src="../shared/perf.js?v=9d8ce62c"></script>
-<script src="../shared/galaxy-volume.js?v=9d8ce62c"></script>
+<script src="../shared/commons.js?v=b2d8645c"></script>
+<script src="../shared/frame.js?v=b2d8645c"></script>
+<script src="../shared/clock.js?v=b2d8645c"></script>
+<script src="../shared/fold.js?v=b2d8645c"></script>
+<script src="baked/manifest.js?v=b2d8645c"></script>
+<script src="../shared/perf.js?v=b2d8645c"></script>
+<script src="../shared/galaxy-volume.js?v=b2d8645c"></script>
 <script>
 (() => {
 'use strict';
@@ -1731,11 +1731,15 @@ SUN.prom.mesh.frustumCulled = false; SUN.prom.mesh.renderOrder = 2; SUN.root.add
 //  beyond the planets: the Kuiper belt, the heliopause, the Oort cloud — and rings to judge distance by
 // ===================================================================
 const FAR = new THREE.Group(); space.add(FAR);
+// a soft round dot for the belts and the Oort cloud (Dec 30 2026): hard one-pixel squares read as grain
+const SOFTDOT = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c); })();
 function farCloud(n, seed, sample, color, size) {
   const pos = new Float32Array(n * 3), r = mulberry32(seed);
   for (let i = 0; i < n; i++) { const [x, y, z] = sample(r); pos.set([x * AUS, z * AUS, -y * AUS], i * 3); }   // ecliptic x, y, z in AU → scene axes
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const p = new THREE.Points(g, new THREE.PointsMaterial({ size, sizeAttenuation: false, color, transparent: true, opacity: 0, depthWrite: false }));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ size: size * 2.2, map: SOFTDOT, sizeAttenuation: false, color, transparent: true, opacity: 0, depthWrite: false }));
   p.frustumCulled = false; FAR.add(p); return p;
 }
 const gaussR = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
@@ -1768,7 +1772,7 @@ const BELT = (() => {
   }
   const pos = new Float32Array(N * 3); pts.forEach(([x, y, z], i) => pos.set([x * AUS, z * AUS, -y * AUS], i * 3));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.1, sizeAttenuation: false, color: 0xb8a890, transparent: true, opacity: 0, depthWrite: false }));
+  const dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.4, map: SOFTDOT, sizeAttenuation: false, color: 0xb8a890, transparent: true, opacity: 0, depthWrite: false }));
   dots.frustumCulled = false; FAR.add(dots);
   // one lumpy rock, copied: an icosphere pushed in and out by smooth noise, flat-shaded so its facets catch the sunlight
   const geo = new THREE.IcosahedronGeometry(1, LITE ? 1 : 2), P = geo.attributes.position, v = new THREE.Vector3();
@@ -1789,7 +1793,7 @@ const BELT = (() => {
   const sp = new THREE.Vector3();
   return { dots, rocks, update(camD) {
     const la = Math.log(camD / AUS);
-    dots.material.opacity = 0.32 * sstep(la, Math.log(0.6), Math.log(3)) * (1 - sstep(la, Math.log(40), Math.log(250)));
+    dots.material.opacity = 0.17 * sstep(la, Math.log(0.6), Math.log(3)) * (1 - sstep(la, Math.log(40), Math.log(250)));
     dots.visible = dots.material.opacity > 0.004;
     relOf(SUN, sp); const dSun = sp.distanceTo(camera.position) / AUS;
     rocks.visible = dSun > 1.9 && dSun < 3.6 && camD / AUS < 0.2;   // only when you're actually out in the belt
@@ -4877,8 +4881,8 @@ function frame(t) {
     }
   }
   { const la = Math.log(camD / AUS);   // the icy outskirts fade in as you pull back
-    KUIPER.material.opacity = 0.3 * sstep(la, Math.log(6), Math.log(30)) * (1 - sstep(la, Math.log(4000), Math.log(30000)));
-    OORT.material.opacity = 0.42 * sstep(la, Math.log(300), Math.log(4000)) * (1 - 0.55 * sstep(la, Math.log(15000), Math.log(200000)));
+    KUIPER.material.opacity = 0.17 * sstep(la, Math.log(6), Math.log(30)) * (1 - sstep(la, Math.log(4000), Math.log(30000)));
+    OORT.material.opacity = 0.26 * sstep(la, Math.log(300), Math.log(4000)) * (1 - 0.55 * sstep(la, Math.log(15000), Math.log(200000)));
     KUIPER.visible = !LITE && KUIPER.material.opacity > 0.004; OORT.visible = !LITE && OORT.material.opacity > 0.004; }
   BELT.update(camD);   // phones: the rings and names only, no dust
 
@@ -5108,7 +5112,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=9d8ce62c" data-place="info" defer></script>
+<script src="../music/music.js?v=b2d8645c" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
