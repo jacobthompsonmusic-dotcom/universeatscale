@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=a8b2534c"></script>
+<script src="../shared/close.js?v=68291add"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -421,13 +421,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=a8b2534c"></script>
-<script src="../shared/frame.js?v=a8b2534c"></script>
-<script src="../shared/clock.js?v=a8b2534c"></script>
-<script src="../shared/fold.js?v=a8b2534c"></script>
-<script src="baked/manifest.js?v=a8b2534c"></script>
-<script src="../shared/perf.js?v=a8b2534c"></script>
-<script src="../shared/galaxy-volume.js?v=a8b2534c"></script>
+<script src="../shared/commons.js?v=68291add"></script>
+<script src="../shared/frame.js?v=68291add"></script>
+<script src="../shared/clock.js?v=68291add"></script>
+<script src="../shared/fold.js?v=68291add"></script>
+<script src="baked/manifest.js?v=68291add"></script>
+<script src="../shared/perf.js?v=68291add"></script>
+<script src="../shared/galaxy-volume.js?v=68291add"></script>
 <script>
 (() => {
 'use strict';
@@ -1592,7 +1592,7 @@ const BLOOM = (() => {
       if (sky) {
         relOf(SUN, sunV).project(camera);
         if (sunV.z < 1) { const u = sunV.x * 0.5 + 0.5, v = sunV.y * 0.5 + 0.5, out = Math.max(0, Math.max(-u, u - 1, -v, v - 1));
-          rk = 0.55 * (1 - sstep(out, 0, 0.35)) * SKY.day;
+          rk = 0.3 * (1 - sstep(out, 0, 0.35)) * SKY.day;
           if (rk > 0.01) { rays.uniforms.t.value = A.texture; rays.uniforms.sunUv.value.set(u, v); pass(rays, B); } }
       }
       renderer.autoClear = prevClear;
@@ -4081,13 +4081,16 @@ const SKYLUT = (() => {
     const pack = (f, mx) => { const u = new Uint8Array(W * NS * 4); for (let i = 0, j = 0; i < f.length; i += 3, j += 4) { for (let k = 0; k < 3; k++) u[j + k] = Math.round(255 * Math.pow(f[i + k] / mx, 0.25)); u[j + 3] = 255; }
       const t = new THREE.DataTexture(u, W, NS, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     O.R = pack(fR, xR); O.M = pack(fM, xM); O.mx.set(xR, xM);
-    O.zRef = O.zen(60); O.ex = 0.56 / O.zRef;   // brightness: the blue overhead with the Sun 60° up as before
+    O.zRef = O.zen(60); O.ex = 0.5 / O.zRef;   // brightness: the blue overhead with the Sun 60° up, a little deeper than before
     O.ready = true;
   };
   O.zen = alt => { const a = [0, 0, 0], m = [0, 0, 0], g = 0.76, mu = Math.sin(alt * Math.PI / 180); cell(1, alt, 0, a, m);   // the blue overhead, for the Sun at this height
     return a[2] * 0.75 * (1 + mu * mu) + m[2] * (1 - g * g) / Math.pow(1 + g * g - 2 * g * mu, 1.5); };
   // the eye (or a camera) opening up as the light fails: overhead brightness pulled part of the way back toward daylight, at most 50×
-  O.adapt = alt => { if (O._a === alt) return O._k; O._a = alt; return O._k = Math.min(50, Math.max(1, Math.pow(O.zRef / Math.max(O.zen(alt), 1e-9), 0.72))); };
+  // (only once the Sun is down: with the Sun up the sky keeps its real brightness, so a low Sun doesn't wash the whole sky out to white)
+  O.adapt = alt => { if (O._a === alt) return O._k; O._a = alt; if (alt >= 3) return O._k = 1;
+    const raw = Math.min(20, Math.max(1, Math.pow(O.zRef / Math.max(O.zen(alt), 1e-9), 0.6))), t = alt <= -3 ? 0 : (alt + 3) / 6, e = t * t * (3 - 2 * t);
+    return O._k = raw + (1 - raw) * e; };
   return O;
 })();
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(0.9, 96, 48), new THREE.ShaderMaterial({   // daylight and twilight, added over the stars
@@ -5088,7 +5091,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a8b2534c" data-place="info" defer></script>
+<script src="../music/music.js?v=68291add" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
