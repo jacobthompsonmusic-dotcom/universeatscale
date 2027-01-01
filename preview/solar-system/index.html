@@ -291,7 +291,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=f54ad57a"></script>
+<script src="../shared/close.js?v=90d39505"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -423,13 +423,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=f54ad57a"></script>
-<script src="../shared/frame.js?v=f54ad57a"></script>
-<script src="../shared/clock.js?v=f54ad57a"></script>
-<script src="../shared/fold.js?v=f54ad57a"></script>
-<script src="baked/manifest.js?v=f54ad57a"></script>
-<script src="../shared/perf.js?v=f54ad57a"></script>
-<script src="../shared/galaxy-volume.js?v=f54ad57a"></script>
+<script src="../shared/commons.js?v=90d39505"></script>
+<script src="../shared/frame.js?v=90d39505"></script>
+<script src="../shared/clock.js?v=90d39505"></script>
+<script src="../shared/fold.js?v=90d39505"></script>
+<script src="baked/manifest.js?v=90d39505"></script>
+<script src="../shared/perf.js?v=90d39505"></script>
+<script src="../shared/galaxy-volume.js?v=90d39505"></script>
 <script>
 (() => {
 'use strict';
@@ -929,7 +929,7 @@ function rimGlow(radius, color, strength, sunDir, opt = {}) {
   const u = { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength }, camO: { value: new THREE.Vector3() }, sunO: { value: new THREE.Vector3(1, 0, 0) },
     Ra: { value: radius }, Rp: { value: inner }, Hs: { value: (radius - inner) / 4 }, mie: { value: opt.mie ?? 0.3 }, gM: { value: opt.g ?? 0.7 },
     mieCol: { value: new THREE.Color(opt.mieCol ?? 0xfff4e6) } };
-  const W = opt.dusk ? ' * mix(vec3(1.0, 0.36, 0.1), vec3(1.0), smoothstep(-0.02, 0.2, ps / length(p)))' : '';   // opt.dusk: near the day-night line the sunlight itself has turned orange
+  const W = opt.dusk ? ' * mix(vec3(1.0, 0.5, 0.26), vec3(1.0), smoothstep(-0.02, 0.2, ps / length(p)))' : '';   // opt.dusk: near the day-night line the sunlight itself has turned orange
   const m = new THREE.Mesh(new THREE.SphereGeometry(radius, opt.seg || 64, (opt.seg || 64) / 2), new THREE.ShaderMaterial({
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: u,
     vertexShader: `#include <common>
@@ -1305,7 +1305,7 @@ const MWV = { ready: false };
 const LITE = window.UAS_PERF.tier > 0;
 const SPH = (r, w, h) => new THREE.SphereGeometry(r, LITE ? Math.max(16, w >> 1) : w, LITE ? Math.max(10, h >> 1) : h);   // phones: half the segments
 {
-  const tex = LITE ? null : new THREE.TextureLoader().load('../milky-way/galaxy-disc.jpg', () => { MWV.ready = true; });
+  const tex = LITE ? null : new THREE.TextureLoader().load('../milky-way/galaxy-disc.jpg?c=2', () => { MWV.ready = true; });
   if (tex) { tex.flipY = false; tex.anisotropy = 8; }
   const V3 = () => ({ value: new THREE.Vector3() });
   MWV.mat = new THREE.ShaderMaterial({
@@ -2043,8 +2043,8 @@ function earthMaterial(sunDir) {
         float cl = max(cos((vUv.y - 0.5) * 3.14159265), 0.12);
         float hE = texture2D(rcMap, vUv + vec2(texel.x, 0.0)).r - texture2D(rcMap, vUv - vec2(texel.x, 0.0)).r;
         float hN = texture2D(rcMap, vUv + vec2(0.0, texel.y)).r - texture2D(rcMap, vUv - vec2(0.0, texel.y)).r;
-        vec3 Nb = normalize(N - relief * land * (hE / cl * E + hN * Nn));
-        float lit = smoothstep(-0.05, 0.16, d) * (0.07 + 1.13 * max(mix(d, dot(Nb, sun), land), 0.0));   // hard sunlight: in space nothing but the Sun lights the day side
+        vec3 Nb = normalize(N - 0.7 * relief * land * (hE / cl * E + hN * Nn));
+        float lit = smoothstep(-0.08, 0.26, d) * (0.14 + 1.02 * max(mix(d, dot(Nb, sun), land), 0.0));   // hard sunlight: in space nothing but the Sun lights the day side
         vec2 cuv = vec2(vUv.x + cloudShift, vUv.y) + sunStep(N, normalize(vAx), sun, vUv.y, 0.0016);
         float cs = cloudOn * smoothstep(0.1, 0.85, texture2D(rcMap, cuv).b);            // the clouds above, for their shadows (none once they're cleared)
         vec3 V = normalize(cameraPosition - vP), Hh = normalize(sun + V);
@@ -2057,7 +2057,7 @@ function earthMaterial(sunDir) {
         vec3 lights = nt * (0.2 + 1.8 * smoothstep(0.1, 0.32, nl)) * vec3(1.0, 0.86, 0.62) * dark * (1.0 - 0.55 * cs);   // city lights, over a faint glimpse of the land
         vec3 dusk = vec3(0.35, 0.12, 0.02) * smoothstep(0.14, 0.0, abs(d)) * 0.14;
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0) * smoothstep(-0.15, 0.4, d);   // a thin blue haze at the limb, where we look through more air
-        vec3 col = day * lit * (1.0 - 0.6 * cs * smoothstep(0.0, 0.2, d)) + glint * vec3(1.0, 0.95, 0.85) + lights + dusk * (1.0 - ocean * 0.5);
+        vec3 col = day * lit * (1.0 - 0.42 * cs * smoothstep(0.0, 0.28, d)) + glint * vec3(1.0, 0.95, 0.85) + lights + dusk * (1.0 - ocean * 0.5);
         // aerial perspective, seen from space: the air over the whole disc adds a faint blue veil that thickens toward the edge; near the
         // day-night line that light has crossed more air, so the haze there turns warm
         vec3 air = mix(vec3(0.42, 0.62, 1.0), vec3(1.0, 0.62, 0.38), smoothstep(0.3, 0.02, d) * 0.65);
@@ -2079,13 +2079,13 @@ function cloudMaterial(sunDir) {
         float c0 = texture2D(rcMap, vUv).b; if (c0 < 0.03) discard;      // clear sky: nothing more to work out
         vec2 up = sunStep(normalize(vN), normalize(vAx), sun, vUv.y, 0.0011);
         float hi = texture2D(rcMap, vUv + up).b;
-        if (near > 0.0 && dot(normalize(vN), sun) > -0.08) { float k = near * 0.75 * smoothstep(0.02, 0.3, c0) * smoothstep(0.0, 0.14, min(vUv.y, 1.0 - vUv.y));
-          vec2 q = vUv * 9.0 + 0.37; float f = ${LITE ? '-0.18' : 'texture2D(rcMap, vUv * 37.0 + 0.11).b * 0.4 - 0.3'};   // (phones: one read fewer)
+        if (near > 0.0 && dot(normalize(vN), sun) > -0.08) { float k = near * 0.4 * smoothstep(0.02, 0.3, c0) * smoothstep(0.0, 0.14, min(vUv.y, 1.0 - vUv.y));
+          vec2 q = vUv * 9.0 + 0.37; float f = -0.18;   // one octave only, and gently: finer grain read as too sharp (Jacob, Jan 1 2027)
           c0 = clamp(c0 + k * (f + 0.6 * texture2D(rcMap, q).b), 0.0, 1.0); hi = clamp(hi + k * (f + 0.6 * texture2D(rcMap, q + up * 9.0).b), 0.0, 1.0); }
-        float c = smoothstep(0.1, 0.85, c0); vec3 N = normalize(vN); float d = dot(N, sun);
+        float c = smoothstep(0.06, 0.95, c0); vec3 N = normalize(vN); float d = dot(N, sun);
         // sides facing the Sun are brighter and the far sides fall into shade, more so when the Sun is low
-        float puff = clamp(1.0 + (c0 - hi) * mix(3.2, 1.5, max(d, 0.0)), 0.35, 1.35);
-        float l = smoothstep(-0.07, 0.16, d) * (0.07 + 0.98 * max(d, 0.0)) * puff;
+        float puff = clamp(1.0 + (c0 - hi) * mix(1.5, 0.8, max(d, 0.0)), 0.6, 1.2);
+        float l = smoothstep(-0.1, 0.26, d) * (0.14 + 0.9 * max(d, 0.0)) * puff;
         vec3 tint = mix(vec3(1.0, 0.55, 0.3), vec3(1.0, 0.99, 0.97), smoothstep(-0.02, 0.24, d));   // sunset light on the cloud tops
         gl_FragColor = vec4(uasFilmic(tint * l) * c, c * 0.92);   // premultiplied: dark grey clouds by night still hide the city lights a little
       }`,
@@ -3804,7 +3804,7 @@ function updateLabels() {
     }
     if (o.isSun && o.el.classList.contains('edge')) { o.el.classList.remove('edge'); o.el.textContent = 'Sun'; o.el._h = o.el._t = ''; }   // (only when it changes: rewriting it every frame cost a layout)
     if (o.belowH) { o.el.style.display = 'none'; o.el._d = 'none'; continue; }
-    const show = o.onScreen && opts.labels && o.px < 160;   // labels off means every name, the picked one included
+    const show = o.onScreen && opts.labels && o.px < 160 && !(o.isSun && deep.q >= 0.5);   // labels off means every name, the picked one included
     const sx = o.ax + Math.max(0, o.px - 4);
     const dsp = show ? 'block' : 'none'; if (o.el._d !== dsp) { o.el._d = dsp; o.el.style.display = dsp; }   // DOM writes only when something changed
     if (show) { const tf = `translate(${(sx + 10).toFixed(1)}px, ${o.ay.toFixed(1)}px) translateY(-50%)`; if (o.el._t !== tf) { o.el._t = tf; o.el.style.transform = tf; } }
@@ -5192,7 +5192,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=f54ad57a" data-place="info" defer></script>
+<script src="../music/music.js?v=90d39505" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
