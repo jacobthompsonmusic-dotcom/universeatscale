@@ -158,11 +158,11 @@
   @media (prefers-reduced-motion: reduce) { #welcome, #enter { transition: none; } #enter::after { animation: none; opacity: .6; } #welcome.leaving { transform: none; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="shared/close.js?v=c52f18c9"></script>
+<script src="shared/close.js?v=e57b593d"></script>
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=c52f18c9" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=e57b593d" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -204,7 +204,7 @@
         <dt>Planets &amp; moons</dt><dd>NASA JPL <span>(orbital elements, Horizons, Small-Body Database)</span>, VSOP87 <span>(Bretagnon &amp; Francou)</span>, IAU rotation models</dd>
         <dt>The Moon &amp; eclipses</dt><dd>Jean Meeus, <i>Astronomical Algorithms</i> <span>· the astronomia library</span></dd>
         <dt>Stars</dt><dd>ESA Gaia DR3 &amp; Hipparcos <span>via the AT-HYG catalogue by David Nash</span></dd>
-        <dt>The Milky Way</dt><dd>GRAVITY Collaboration <span>(Sgr A*, S2)</span>, Reid et al. <span>(spiral arms)</span>, Event Horizon Telescope</dd>
+        <dt>The Milky Way</dt><dd>GRAVITY Collaboration <span>(Sgr A*, S2)</span>, Reid et al. <span>(spiral arms)</span>, Event Horizon Telescope, NASA/JPL-Caltech <span>(face-on illustration, R. Hurt)</span></dd>
         <dt>Beyond</dt><dd>Cosmicflows <span>(Tully et al.)</span>, ESA Planck <span>(cosmology and the CMB)</span>, JWST and Hubble surveys</dd>
         <dt>Pictures</dt><dd>NASA, ESA, ESO, Hubble &amp; Webb <span>via Wikimedia Commons</span>, Solar System Scope <span>(Earth)</span>, ESO/S. Brunier <span>(Milky Way)</span></dd>
         <dt>Built with</dt><dd>three.js <span>·</span> IM Fell <span>by Igino Marini ·</span> Instrument Serif <span>·</span> IBM Plex</dd>
@@ -233,7 +233,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
-<script src="shared/tutorial.js?v=c52f18c9" defer></script>
+<script src="shared/tutorial.js?v=e57b593d" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
