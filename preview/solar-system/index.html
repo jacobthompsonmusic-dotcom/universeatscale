@@ -1619,15 +1619,14 @@ const BLOOM = (() => {
   } catch (e) { return off; }
 })();
 // a faint lens flare (Dec 2026): the ghosts a camera lens throws along the line from the Sun through the middle of the picture.
-// Drawn over the finished frame; it fades as the Sun nears the edge, grows big on screen, sets or slips behind a planet or moon
+// Drawn over the finished frame; it is gone before the Sun reaches the edge, and fades as the Sun grows big on screen, sets or slips behind a planet or moon
 const FLARE = (() => {
   const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
-  const disc = radialSprite([[0, 'rgba(255,255,255,0.32)'], [0.62, 'rgba(255,255,255,0.42)'], [0.82, 'rgba(255,255,255,0.22)'], [1, 'rgba(255,255,255,0)']], 128);
   const soft = radialSprite([[0, 'rgba(255,255,255,0.8)'], [0.3, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']], 128);
-  // [where along the Sun→centre line (1 = on the Sun, 0 = the centre, below 0 = past it), size (screen half-heights), colour, strength, soft?]
-  const G = [[0.62, 0.05, 0xfff0d0, 0.10, 1], [0.32, 0.022, 0xb8ffd8, 0.10, 0], [-0.18, 0.06, 0x9fb8ff, 0.07, 0], [-0.42, 0.035, 0xffd6a0, 0.09, 0],
-             [-0.66, 0.11, 0xc8a8ff, 0.045, 0], [-1.0, 0.075, 0xa0ffe0, 0.05, 0], [-1.3, 0.16, 0xffe2b8, 0.03, 1]];
-  const ms = G.map(([t, sz, col, k, sf]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * sz, 2 * sz), new THREE.MeshBasicMaterial({ map: sf ? soft : disc, color: col, transparent: true, opacity: 0,
+  // [where along the Sun→centre line (1 = on the Sun, 0 = the centre, below 0 = past it), size (screen half-heights), colour, strength]
+  // just three, small, soft and nearly neutral (Jan 2027: the old row of seven coloured discs looked cheesy)
+  const G = [[0.55, 0.035, 0xfff0d8, 0.08], [-0.3, 0.022, 0xdfe6ff, 0.06], [-0.75, 0.07, 0xffeedd, 0.03]];
+  const ms = G.map(([t, sz, col, k]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * sz, 2 * sz), new THREE.MeshBasicMaterial({ map: soft, color: col, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false })); m.userData = { t, k }; sc.add(m); return m; });
   const v = new THREE.Vector3(), c = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
   let vis = 0;
@@ -1642,7 +1641,7 @@ const FLARE = (() => {
     let target = SUN.glare.visible ? SUN.glare.material.opacity : 0;
     if (target > 0.01) { v.project(camera); if (v.z > 1 || !isFinite(v.x)) target = 0; else {
       const ndcR = (SUN.R / dist) / Math.tan(camera.fov * DEG / 2);   // the Sun's radius on screen, in half-heights
-      target *= (1 - sstep(Math.max(Math.abs(v.x), Math.abs(v.y)), 0.85, 1.15)) * (1 - sstep(ndcR, 0.06, 0.25)) * (SKY.on ? 0.55 : 1);
+      target *= (1 - sstep(Math.max(Math.abs(v.x), Math.abs(v.y)), 0.55, 0.92)) * (1 - sstep(ndcR, 0.06, 0.25)) * (SKY.on ? 0.55 : 1);
       if (target > 0.01 && blocked(sp)) target = 0; } }
     vis += (target - vis) * 0.5; if (vis < 0.004) return;
     const asp = camera.aspect; cam.left = -asp; cam.right = asp; cam.updateProjectionMatrix();
