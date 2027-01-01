@@ -131,6 +131,8 @@
   .tg.on { color:var(--text); background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); }
   #legend .hint { margin-top:8px; color:var(--muted); font-size:13.5px; max-width:270px; }
 
+  @media (min-width:761px) and (max-width:1100px) { body #controls { bottom:78px; } #info:not(.uas-folded) { top:10px; padding:10px 16px; width:min(500px, calc(100vw - 320px)); } #info:not(.uas-folded) .go { margin-top:6px; } }   /* tablets: buttons clear of the time bar, a wider and shorter card clear of the planet */
+  @media (min-width:761px) and (max-width:1440px) { #legend { bottom:78px; } }   /* narrower windows: above the time bar, which would cover its corner */
   #time { bottom:16px; left:50%; transform:translateX(-50%); padding:8px 10px; display:flex; align-items:center; gap:10px; white-space:nowrap; z-index:2; }
   #time button { height:32px; min-width:32px; padding:0 10px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,0.05); color:var(--text); font:italic 14px "IM Fell English", Georgia, serif; cursor:pointer; }
   #time .date { font:italic 14px "IM Fell English", Georgia, serif; color:#d6d0c6; min-width:170px; text-align:center; font-variant-numeric:tabular-nums; }
@@ -289,7 +291,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=5c5e1657"></script>
+<script src="../shared/close.js?v=e64cad8d"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +422,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=5c5e1657"></script>
-<script src="../shared/frame.js?v=5c5e1657"></script>
-<script src="../shared/clock.js?v=5c5e1657"></script>
-<script src="../shared/fold.js?v=5c5e1657"></script>
-<script src="baked/manifest.js?v=5c5e1657"></script>
-<script src="../shared/perf.js?v=5c5e1657"></script>
-<script src="../shared/galaxy-volume.js?v=5c5e1657"></script>
+<script src="../shared/commons.js?v=e64cad8d"></script>
+<script src="../shared/frame.js?v=e64cad8d"></script>
+<script src="../shared/clock.js?v=e64cad8d"></script>
+<script src="../shared/fold.js?v=e64cad8d"></script>
+<script src="baked/manifest.js?v=e64cad8d"></script>
+<script src="../shared/perf.js?v=e64cad8d"></script>
+<script src="../shared/galaxy-volume.js?v=e64cad8d"></script>
 <script>
 (() => {
 'use strict';
@@ -5131,7 +5133,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=5c5e1657" data-place="info" defer></script>
+<script src="../music/music.js?v=e64cad8d" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
