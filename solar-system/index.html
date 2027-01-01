@@ -291,7 +291,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=e64cad8d"></script>
+<script src="../shared/close.js?v=ecbb30b4"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -422,13 +422,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=e64cad8d"></script>
-<script src="../shared/frame.js?v=e64cad8d"></script>
-<script src="../shared/clock.js?v=e64cad8d"></script>
-<script src="../shared/fold.js?v=e64cad8d"></script>
-<script src="baked/manifest.js?v=e64cad8d"></script>
-<script src="../shared/perf.js?v=e64cad8d"></script>
-<script src="../shared/galaxy-volume.js?v=e64cad8d"></script>
+<script src="../shared/commons.js?v=ecbb30b4"></script>
+<script src="../shared/frame.js?v=ecbb30b4"></script>
+<script src="../shared/clock.js?v=ecbb30b4"></script>
+<script src="../shared/fold.js?v=ecbb30b4"></script>
+<script src="baked/manifest.js?v=ecbb30b4"></script>
+<script src="../shared/perf.js?v=ecbb30b4"></script>
+<script src="../shared/galaxy-volume.js?v=ecbb30b4"></script>
 <script>
 (() => {
 'use strict';
@@ -1393,13 +1393,12 @@ function updateMWV() {
   const lit = SKY.on && SKY.day >= 0.55;   // standing on Earth in daylight: no Milky Way
   // the photograph instead of the model: on the ground and everywhere in the Solar System (phones too: one flat picture is far lighter than the model), drawn straight to the
   // screen at full resolution (the model goes through a smaller, softened picture) — in space a little quieter, matching the galaxy map
-  const ground = SKY.on && !SKY.lifted, photo = SKYPHOTO.ready && opts.milky && opts.bgstars ; // (the photograph is full of stars: with Stars off, the starless model glow stands in)
-  if (MWV.mat && SKYPHOTO.ready) { const mix = opts.bgstars ? 1 : 0; if (MWV.mat.uniforms.uSkyMix.value !== mix) { MWV.mat.uniforms.uSkyMix.value = mix; MWV.key = ''; } }
+  const ground = SKY.on && !SKY.lifted, band = opts.milky && opts.bgstars, photo = SKYPHOTO.ready && band;   // with Stars off the sky is plain black: no photo (it is full of stars) and no model glow in its place (Jacob, Jan 1 2027: it lit up the whole background)
   SKYPHOTO.mesh.visible = photo && !lit;
   if (SKYPHOTO.mesh.visible) { const u = SKYPHOTO.mesh.material.uniforms;
     u.gnd.value = ground ? 1 : 0; u.bp.value = ground ? 0.035 : 0.065; u.gam.value = ground ? 1.15 : 1.35; u.gain.value = ground ? 1.05 : 0.6;
     u.a.value = ground ? (1 - sstep(SKY.day, 0.08, 0.55)) * (1 - sstep(ECL.obsc, 0.2, 0.6)) : 1;   /* no Milky Way in an eclipse's daytime dark */ u.up.value.copy(SKY.up).applyQuaternion(_q3.copy(bandRoot.quaternion).invert()); }
-  MWV.mesh.visible = MWV.ready && opts.milky && !lit && !photo; milky.visible = opts.milky && !MWV.ready && !photo;
+  MWV.mesh.visible = MWV.ready && band && !lit && !photo; milky.visible = band && !MWV.ready && !photo;
   if (!MWV.mesh.visible) return;
   const u = MWV.mat.uniforms; _q3.copy(skyRoot.quaternion).invert();
   galToMap(sceneToGal(_v3.copy(skyCam.position).applyQuaternion(_q3), _g3), u.uCam.value, true);
@@ -4936,7 +4935,7 @@ function frame(t) {
   bandRoot.quaternion.copy(skyRoot.quaternion); bandCam.quaternion.copy(camera.quaternion); bandCam.aspect = camera.aspect; bandCam.updateProjectionMatrix();
   starMat.uniforms.uMix.value = sstep(ls, Math.log(1.2), Math.log(5)); milky.userData.glow.material.opacity = 0.38 * (1 - 0.55 * deep.p); milky.userData.pts.material.opacity = 0.9 * (1 - 0.55 * deep.p);
   spf('r-pre'); updateMWV(); spf('mwv');
-  { const a = opts.milky && !MWV.ready && !SKYPHOTO.mesh.visible ? 0.09 * Math.max(deep.p, 0.6 * deep.t) : 0; haze.visible = a > 0.002;
+  { const a = opts.milky && opts.bgstars && !MWV.ready && !SKYPHOTO.mesh.visible ? 0.09 * Math.max(deep.p, 0.6 * deep.t) : 0; haze.visible = a > 0.002;
     if (haze.visible) {   // brighter toward the galactic centre: its direction on screen (device pixels, y up)
       skyCam.updateMatrixWorld(); const g = GC_DIR.clone().multiplyScalar(GC_LY).applyQuaternion(skyRoot.quaternion).project(skyCam);
       let dx = g.x * innerWidth, dy = g.y * innerHeight; if (g.z > 1) { dx = -dx; dy = -dy; } const L = Math.hypot(dx, dy) || 1;
@@ -5133,7 +5132,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=e64cad8d" data-place="info" defer></script>
+<script src="../music/music.js?v=ecbb30b4" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
