@@ -289,7 +289,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=a1815077"></script>
+<script src="../shared/close.js?v=1ddbf8f8"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -420,13 +420,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=a1815077"></script>
-<script src="../shared/frame.js?v=a1815077"></script>
-<script src="../shared/clock.js?v=a1815077"></script>
-<script src="../shared/fold.js?v=a1815077"></script>
-<script src="baked/manifest.js?v=a1815077"></script>
-<script src="../shared/perf.js?v=a1815077"></script>
-<script src="../shared/galaxy-volume.js?v=a1815077"></script>
+<script src="../shared/commons.js?v=1ddbf8f8"></script>
+<script src="../shared/frame.js?v=1ddbf8f8"></script>
+<script src="../shared/clock.js?v=1ddbf8f8"></script>
+<script src="../shared/fold.js?v=1ddbf8f8"></script>
+<script src="baked/manifest.js?v=1ddbf8f8"></script>
+<script src="../shared/perf.js?v=1ddbf8f8"></script>
+<script src="../shared/galaxy-volume.js?v=1ddbf8f8"></script>
 <script>
 (() => {
 'use strict';
@@ -2970,7 +2970,7 @@ function keepOutside() { // never let the camera sink inside anything
 // the standalone page can't hand over to the galaxy map: at the outer limit, carry on out on the joined page instead
 let leaving = false;
 const outward = f => { if (EMBED || f <= 1 || leaving || camera.position.distanceTo(controls.target) < MAXD * 0.97) return false; leaving = true; location.href = '../universe/#nearest-stars'; return true; };
-const dolly = f => { if (outward(f)) return; fly = null; HX.tw = null; const off = camera.position.clone().sub(controls.target); const minD = controls.target.length() < 1e-6 ? radiusOf(focus) * 1.3 : 0.0005; camera.position.copy(controls.target).add(off.setLength(THREE.MathUtils.clamp(off.length() * f, minD, MAXD))); keepOutside(); };
+const dolly = f => { if (outward(f)) return; fly = null; HX.tw = null; SITES.tw = null; const off = camera.position.clone().sub(controls.target); const minD = controls.target.length() < 1e-6 ? radiusOf(focus) * 1.3 : 0.0005; camera.position.copy(controls.target).add(off.setLength(THREE.MathUtils.clamp(off.length() * f, minD, MAXD))); keepOutside(); };
 // zooming in with something selected heads for it: glide over and centre on it
 function approach(o) { const P = relOf(o), L = camera.position.distanceTo(P), dir = camera.position.clone().sub(P).normalize(); flyTo(o, Math.max(L * 0.45, radiusOf(o) * 3), dir, L > 5e5 ? 2000 : 900); }
 const aimAt = () => selected && !selected.in && selected.kind !== 'site' && selected !== focus && !(fly && fly.o === selected) ? selected : null;
@@ -3598,7 +3598,7 @@ function buildSites() {
       const loc = new THREE.Vector3(-Math.cos(ph) * Math.cos(la), Math.sin(la), Math.sin(ph) * Math.cos(la)).multiplyScalar(R * 1.002);
       const el = document.createElement('div'); el.className = 'lab site'; el.textContent = `${name} · ${yr}`; el.title = 'Click for its story'; el.style.display = 'none'; labelBox.appendChild(el);
       const I = SITE_INFO[name] || [String(yr), '', '', note], site = { kind: 'site', name, body: b, color: '#ffcf6e', lat, lon, info: I, blurb: I[3] };
-      el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('click', e => { e.stopPropagation(); select(site); });   // a click: its write-up in the card
+      el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('click', e => { e.stopPropagation(); goSite(site); });   // a click: fly there, with its write-up in the card
       SITES.list.push({ b, mesh, R, loc, el, site }); } }
 }
 // the nearest landing site to a click, if any is within easy reach (they're tiny: be generous)
@@ -3607,13 +3607,20 @@ function siteUnder(X, Y) {
   for (const s of SITES.list) if (s.hit) { const d = Math.hypot(s.sx - X, s.sy - Y); if (d < bd) { bd = d; b = s; } }
   return b && b.site;
 }
-// picked from a card's list: swing round the world (keeping the same height) until the site faces you
+// picked (on the map, by its name or from a card's list): fly in over the site, so it ends up in the middle of the view, close up
+function goSite(o) {
+  select(o); const s = SITES.list.find(q => q.site === o); if (!s || SKY.on || (SITES.tw && SITES.tw.s === s)) return;
+  if (focus !== s.b) setFocus(s.b); fly = null; HX.tw = null;
+  const L = camera.position.length(), L1 = Math.min(L, radiusOf(s.b) * 1.5);   // (already closer: stay at that height)
+  SITES.tw = { s, t0: performance.now(), dur: Math.min(4000, 1500 + 450 * Math.log(L / L1)), from: camera.position.clone().normalize(), L0: L, L1, fromT: controls.target.clone() };
+}
 function turnToSite() {
-  const T = SITES.tw, s = T.s; if (focus !== s.b || fly) { SITES.tw = null; return; }
-  const f = Math.min(1, (performance.now() - T.t0) / 1400), e = f * f * (3 - 2 * f);
-  s.mesh.localToWorld(_sv.copy(s.loc)); s.mesh.getWorldPosition(_sn); const to = _sv.sub(_sn).normalize(), c = controls.target;
-  const L = camera.position.distanceTo(c), d = T.from.clone().lerp(to, e); if (d.lengthSq() < 1e-6) d.copy(to); d.normalize();
-  camera.position.copy(c).addScaledVector(d, L); controls.update(); if (f >= 1) SITES.tw = null;
+  const T = SITES.tw, s = T.s; if (focus !== s.b || fly || SKY.on) { SITES.tw = null; return; }
+  const f = Math.min(1, (performance.now() - T.t0) / T.dur), e = f * f * (3 - 2 * f);
+  s.mesh.localToWorld(_sv.copy(s.loc)); s.mesh.getWorldPosition(_sn); const to = _sv.sub(_sn).normalize();   // (followed as the world turns)
+  const q = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(T.from, to), e);
+  controls.target.lerpVectors(T.fromT, ZERO, Math.min(1, e * 2));
+  camera.position.copy(T.from).applyQuaternion(q).multiplyScalar(T.L0 * Math.pow(T.L1 / T.L0, e)); if (f >= 1) SITES.tw = null;
 }
 function showSiteList(o) {
   const box = document.getElementById('info-sites');
@@ -3622,13 +3629,11 @@ function showSiteList(o) {
   if (!others.length) { box.style.display = 'none'; return; }
   box.innerHTML = `<div class="h">Also on ${o.body.name === 'Moon' ? 'the Moon' : o.body.name}</div>` + others.map((s, i) => `<button data-i="${SITES.list.indexOf(s)}">${s.site.name} <span>${s.site.info[0].slice(-4)}</span></button>`).join('');
   box.style.display = 'block';
-  box.querySelectorAll('button').forEach(bt => bt.onclick = e => { e.stopPropagation(); const s = SITES.list[+bt.dataset.i]; select(s.site);
-    if (focus === s.b) { const c = controls.target; SITES.tw = { s, t0: performance.now(), from: camera.position.clone().sub(c).normalize() }; } });
+  box.querySelectorAll('button').forEach(bt => bt.onclick = e => { e.stopPropagation(); goSite(SITES.list[+bt.dataset.i].site); });
 }
 function updateSites() {
   if (!SITES.list) { if (typeof labelBox === 'undefined' || !MOONS.length) return; buildSites(); }
   const W = innerWidth, H = innerHeight, pxs = H / 2 / Math.tan(camera.fov * DEG / 2), show = opts.labels !== false && !SKY.on;
-  if (SITES.tw) turnToSite();
   for (const s of SITES.list) {
     let on = false; s.hit = false;
     if (!SKY.on && s.mesh.visible) { s.mesh.localToWorld(_sv.copy(s.loc)); const d = _sv.distanceTo(camera.position), px = s.R / d * pxs;
@@ -3788,7 +3793,7 @@ function tapLabel(X, Y) {
 }
 const cardUp = () => { if (selected && infoFold && infoFold.folded()) infoFold.set(false); };   // a finger tap on something brings its card up, even if its × had put it away
 function doubleTap(o) {   // zoom in: to what was tapped, closer still if we're already there, or just closer on empty sky
-  if (o && o.in) o = o.planet; else if (o && o.kind === 'site') o = o.body;
+  if (o && o.in) o = o.planet; else if (o && o.kind === 'site') return goSite(o);
   if (SKY.on) { if (o && o !== EARTH) flyTo(o); else skyZoom(0.6); return; }
   if (!o || o === focus) { if (!ZOOM_OK) return; const L = camera.position.distanceTo(controls.target); if (o && L > radiusOf(o) * 200) flyTo(o); else dolly(0.5); return; }
   flyTo(o);
@@ -3805,6 +3810,7 @@ if (TOUCHY) {   // steadier fingers: a tap's wobble doesn't turn the view, and a
   }, { capture: true, passive: true });
 }
 function pickAt(e) {
+  if (SITES.tw && performance.now() - SITES.tw.t0 < 450) return;   // the second click of a double click on a landing site
   const fg = giantOf(focus);
   if (fg && fg.rings) { // a ring of the planet you're visiting?
     mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
@@ -3816,12 +3822,12 @@ function pickAt(e) {
     }
     if (hit && hit.object === fg.planet) return select(fg);
   }
-  const st = siteUnder(e.clientX, e.clientY); if (st) return select(st);   // a landing site near the click wins over the world it's on
+  const st = siteUnder(e.clientX, e.clientY); if (st) return goSite(st);   // a landing site near the click wins over the world it's on
   const best = bodyUnder(e.clientX, e.clientY, 20) || looseUnder(e.clientX, e.clientY);
   if (best) return select(best);
   select(null);
 }
-canvas.addEventListener('dblclick', e => { const b = (selected && selected.kind !== 'site' && !selected.in && performance.now() - (select.t || 0) < 700 ? selected : null) || bodyUnder(e.clientX, e.clientY, 14) || looseUnder(e.clientX, e.clientY); if (b) flyTo(b); });   // (the pick from the first click wins: the card opening can slide the view)
+canvas.addEventListener('dblclick', e => { if (SITES.tw) return; const b = (selected && selected.kind !== 'site' && !selected.in && performance.now() - (select.t || 0) < 700 ? selected : null) || bodyUnder(e.clientX, e.clientY, 14) || looseUnder(e.clientX, e.clientY); if (b) flyTo(b); });   // (the pick from the first click wins: the card opening can slide the view)
 let lastWheel = 0, gestureHover = null;
 addEventListener('wheel', e => {
   if (e.target !== canvas && !labelBox.contains(e.target)) return;
@@ -4845,6 +4851,7 @@ function frame(t) {
   if (!SKY.on) ECL.update();   // the Earth's shadow on the Moon, seen from anywhere (from the ground skyPaint does it)
   if (SKY.on) skyCamera();
   else { if (fly) stepFly(t);
+    if (SITES.tw) turnToSite();
     if (HX.tw && !fly) { const k = Math.min(1, (performance.now() - HX.tw.t0) / HX.tw.dur), e = k * k * (3 - 2 * k); camera.position.lerpVectors(HX.tw.from, HX.tw.to, e); if (HX.tw.fromT) controls.target.lerpVectors(HX.tw.fromT, ZERO, e); if (k >= 1) HX.tw = null; }
     controls.autoRotate = !!TOURSPIN && !fly && !HX.tw; controls.autoRotateSpeed = TOURSPIN;
     if (LITE) { const dt = Math.min(200, t - (frame.dl || t - 16.7)); frame.dl = t; controls.dampingFactor = 1 - Math.pow(0.9, dt / 16.7); }   // phones: the glide after a swipe stops in the same time however slow the frames (per-frame damping at 15–30 fps coasted for seconds)
@@ -5124,7 +5131,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=a1815077" data-place="info" defer></script>
+<script src="../music/music.js?v=1ddbf8f8" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
