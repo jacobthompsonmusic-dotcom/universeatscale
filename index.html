@@ -139,15 +139,13 @@
   #galstrip a:hover img, #galstrip a:focus-visible img { transform: scale(1.04); }
   .support { text-align: center; }
   .support p { max-width: 50ch; margin: 0 auto; color: var(--dim); font-size: 15px; }
-  .give { display: inline-block; margin-top: 20px; font: 500 14px/1 var(--body); color: var(--amber); background: none; border: 1px solid rgba(240, 181, 106, 0.5); border-radius: 999px; padding: 11px 22px; cursor: pointer; }
-  .give[aria-expanded="true"] { display: none; }
   #kofi { max-width: 420px; margin: 26px auto 0; border-radius: 14px; overflow: hidden; background: #0d0d0f; border: 1px solid rgba(240, 181, 106, 0.18); }
   /* Ko-fi's panel only comes in white; turned dark here (inverted, with the hues turned back so colours and photos look right) */
   #kofi iframe { filter: invert(0.93) hue-rotate(180deg) saturate(0.9); margin-top: -110px; height: 650px; }   /* the banner and photo (which the colour flip would spoil) sit above the panel's top edge */
   #kofi iframe { display: block; width: 100%; height: 540px; border: 0; }   /* fits the tip form; the card-payment step scrolls inside it */
-  #kofi { height: 400px; }   /* the panel's last line ("Your payment goes directly to…") sits below this edge */
+  #kofi { position: relative; height: 400px; } #kofi iframe { position: relative; }   /* the panel's last line ("Your payment goes directly to…") sits below this edge */
+  #kofi::before { content: "Loading the tip form…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 14px; }   /* covered by the panel once it's in */
   #kofi.after { height: auto; } #kofi.after iframe { filter: none; margin-top: 0; }   /* Ko-fi's thank-you page (a fresh page load): shown as Ko-fi draws it, so the photo isn't colour-flipped */
-  .give:hover, .give:focus-visible { background: rgba(240, 181, 106, 0.1); border-color: var(--amber); }
 
   footer { border-top: 1px solid var(--rule); padding: 20px 0 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13.5px; color: var(--dim); }
 
@@ -160,11 +158,11 @@
   @media (prefers-reduced-motion: reduce) { #welcome, #enter { transition: none; } #enter::after { animation: none; opacity: .6; } #welcome.leaving { transform: none; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="shared/close.js?v=a1815077"></script>
+<script src="shared/close.js?v=e57b593d"></script>
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=a1815077" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=e57b593d" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
@@ -206,7 +204,7 @@
         <dt>Planets &amp; moons</dt><dd>NASA JPL <span>(orbital elements, Horizons, Small-Body Database)</span>, VSOP87 <span>(Bretagnon &amp; Francou)</span>, IAU rotation models</dd>
         <dt>The Moon &amp; eclipses</dt><dd>Jean Meeus, <i>Astronomical Algorithms</i> <span>· the astronomia library</span></dd>
         <dt>Stars</dt><dd>ESA Gaia DR3 &amp; Hipparcos <span>via the AT-HYG catalogue by David Nash</span></dd>
-        <dt>The Milky Way</dt><dd>GRAVITY Collaboration <span>(Sgr A*, S2)</span>, Reid et al. <span>(spiral arms)</span>, Event Horizon Telescope</dd>
+        <dt>The Milky Way</dt><dd>GRAVITY Collaboration <span>(Sgr A*, S2)</span>, Reid et al. <span>(spiral arms)</span>, Event Horizon Telescope, NASA/JPL-Caltech <span>(face-on illustration, R. Hurt)</span></dd>
         <dt>Beyond</dt><dd>Cosmicflows <span>(Tully et al.)</span>, ESA Planck <span>(cosmology and the CMB)</span>, JWST and Hubble surveys</dd>
         <dt>Pictures</dt><dd>NASA, ESA, ESO, Hubble &amp; Webb <span>via Wikimedia Commons</span>, Solar System Scope <span>(Earth)</span>, ESO/S. Brunier <span>(Milky Way)</span></dd>
         <dt>Built with</dt><dd>three.js <span>·</span> IM Fell <span>by Igino Marini ·</span> Instrument Serif <span>·</span> IBM Plex</dd>
@@ -224,8 +222,7 @@
     <section class="support" id="support" hidden aria-labelledby="support-h">
       <h2 id="support-h">Support the site</h2>
       <p>Universe at Scale is free and has no ads. If it gave you a new sense of where we are, you can chip in to help keep it growing.</p>
-      <button class="give" id="give" type="button" aria-expanded="false" aria-controls="kofi">Leave a tip ♥</button>
-      <div id="kofi" hidden></div>
+      <div id="kofi"></div>
     </section>
 
     <footer>
@@ -236,7 +233,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
-<script src="shared/tutorial.js?v=a1815077" defer></script>
+<script src="shared/tutorial.js?v=e57b593d" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
@@ -249,12 +246,10 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
   const DONATE_URL = 'https://ko-fi.com/universeatscale';
   if (DONATE_URL) {
     document.getElementById('support').hidden = false;
-    const give = document.getElementById('give'), box = document.getElementById('kofi');
-    const load = () => {   // Ko-fi's own tip panel, right here on the page; it loads once the map has, so it never slows the map
-      if (!box.firstChild) { const f = document.createElement('iframe'); f.title = 'Leave a tip on Ko-fi'; f.src = DONATE_URL + '/?hidefeed=true&widget=true&embed=true&preview=true'; let n = 0; f.addEventListener('load', () => { if (++n > 1) box.classList.add('after'); }); box.appendChild(f); }
-      box.hidden = false; give.setAttribute('aria-expanded', 'true');
-    };
-    give.onclick = () => { load(); setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); };
+    const box = document.getElementById('kofi');
+    const load = () => { if (box.firstChild) return; const f = document.createElement('iframe'); f.title = 'Leave a tip on Ko-fi'; f.src = DONATE_URL + '/?hidefeed=true&widget=true&embed=true&preview=true'; let n = 0; f.addEventListener('load', () => { if (++n > 1) box.classList.add('after'); }); box.appendChild(f); };   // Ko-fi's own tip panel, always open on the page
+    // it fills in as you scroll towards it, or once the map has loaded, whichever is first, so it never slows the map
+    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); load(); } }, { root: document.getElementById('welcome'), rootMargin: '600px 0px' }).observe(box);
     if (document.readyState === 'complete') setTimeout(load, 2500); else addEventListener('load', () => setTimeout(load, 2500));
   }
 
