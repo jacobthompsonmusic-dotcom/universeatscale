@@ -929,7 +929,7 @@ function rimGlow(radius, color, strength, sunDir, opt = {}) {
   const u = { sun: { value: sunDir }, col: { value: new THREE.Color(color) }, k: { value: strength }, camO: { value: new THREE.Vector3() }, sunO: { value: new THREE.Vector3(1, 0, 0) },
     Ra: { value: radius }, Rp: { value: inner }, Hs: { value: (radius - inner) / 4 }, mie: { value: opt.mie ?? 0.3 }, gM: { value: opt.g ?? 0.7 },
     mieCol: { value: new THREE.Color(opt.mieCol ?? 0xfff4e6) } };
-  const W = opt.dusk ? ' * mix(vec3(1.0, 0.36, 0.1), vec3(1.0), smoothstep(-0.02, 0.2, ps / length(p)))' : '';   // opt.dusk: near the day-night line the sunlight itself has turned orange
+  const W = opt.dusk ? ' * mix(vec3(1.0, 0.5, 0.26), vec3(1.0), smoothstep(-0.02, 0.2, ps / length(p)))' : '';   // opt.dusk: near the day-night line the sunlight itself has turned orange
   const m = new THREE.Mesh(new THREE.SphereGeometry(radius, opt.seg || 64, (opt.seg || 64) / 2), new THREE.ShaderMaterial({
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: u,
     vertexShader: `#include <common>
@@ -2043,8 +2043,8 @@ function earthMaterial(sunDir) {
         float cl = max(cos((vUv.y - 0.5) * 3.14159265), 0.12);
         float hE = texture2D(rcMap, vUv + vec2(texel.x, 0.0)).r - texture2D(rcMap, vUv - vec2(texel.x, 0.0)).r;
         float hN = texture2D(rcMap, vUv + vec2(0.0, texel.y)).r - texture2D(rcMap, vUv - vec2(0.0, texel.y)).r;
-        vec3 Nb = normalize(N - relief * land * (hE / cl * E + hN * Nn));
-        float lit = smoothstep(-0.05, 0.16, d) * (0.07 + 1.13 * max(mix(d, dot(Nb, sun), land), 0.0));   // hard sunlight: in space nothing but the Sun lights the day side
+        vec3 Nb = normalize(N - 0.7 * relief * land * (hE / cl * E + hN * Nn));
+        float lit = smoothstep(-0.08, 0.26, d) * (0.14 + 1.02 * max(mix(d, dot(Nb, sun), land), 0.0));   // hard sunlight: in space nothing but the Sun lights the day side
         vec2 cuv = vec2(vUv.x + cloudShift, vUv.y) + sunStep(N, normalize(vAx), sun, vUv.y, 0.0016);
         float cs = cloudOn * smoothstep(0.1, 0.85, texture2D(rcMap, cuv).b);            // the clouds above, for their shadows (none once they're cleared)
         vec3 V = normalize(cameraPosition - vP), Hh = normalize(sun + V);
@@ -2057,7 +2057,7 @@ function earthMaterial(sunDir) {
         vec3 lights = nt * (0.2 + 1.8 * smoothstep(0.1, 0.32, nl)) * vec3(1.0, 0.86, 0.62) * dark * (1.0 - 0.55 * cs);   // city lights, over a faint glimpse of the land
         vec3 dusk = vec3(0.35, 0.12, 0.02) * smoothstep(0.14, 0.0, abs(d)) * 0.14;
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0) * smoothstep(-0.15, 0.4, d);   // a thin blue haze at the limb, where we look through more air
-        vec3 col = day * lit * (1.0 - 0.6 * cs * smoothstep(0.0, 0.2, d)) + glint * vec3(1.0, 0.95, 0.85) + lights + dusk * (1.0 - ocean * 0.5);
+        vec3 col = day * lit * (1.0 - 0.42 * cs * smoothstep(0.0, 0.28, d)) + glint * vec3(1.0, 0.95, 0.85) + lights + dusk * (1.0 - ocean * 0.5);
         // aerial perspective, seen from space: the air over the whole disc adds a faint blue veil that thickens toward the edge; near the
         // day-night line that light has crossed more air, so the haze there turns warm
         vec3 air = mix(vec3(0.42, 0.62, 1.0), vec3(1.0, 0.62, 0.38), smoothstep(0.3, 0.02, d) * 0.65);
@@ -2079,13 +2079,13 @@ function cloudMaterial(sunDir) {
         float c0 = texture2D(rcMap, vUv).b; if (c0 < 0.03) discard;      // clear sky: nothing more to work out
         vec2 up = sunStep(normalize(vN), normalize(vAx), sun, vUv.y, 0.0011);
         float hi = texture2D(rcMap, vUv + up).b;
-        if (near > 0.0 && dot(normalize(vN), sun) > -0.08) { float k = near * 0.75 * smoothstep(0.02, 0.3, c0) * smoothstep(0.0, 0.14, min(vUv.y, 1.0 - vUv.y));
-          vec2 q = vUv * 9.0 + 0.37; float f = ${LITE ? '-0.18' : 'texture2D(rcMap, vUv * 37.0 + 0.11).b * 0.4 - 0.3'};   // (phones: one read fewer)
+        if (near > 0.0 && dot(normalize(vN), sun) > -0.08) { float k = near * 0.4 * smoothstep(0.02, 0.3, c0) * smoothstep(0.0, 0.14, min(vUv.y, 1.0 - vUv.y));
+          vec2 q = vUv * 9.0 + 0.37; float f = -0.18;   // one octave only, and gently: finer grain read as too sharp (Jacob, Jan 1 2027)
           c0 = clamp(c0 + k * (f + 0.6 * texture2D(rcMap, q).b), 0.0, 1.0); hi = clamp(hi + k * (f + 0.6 * texture2D(rcMap, q + up * 9.0).b), 0.0, 1.0); }
-        float c = smoothstep(0.1, 0.85, c0); vec3 N = normalize(vN); float d = dot(N, sun);
+        float c = smoothstep(0.06, 0.95, c0); vec3 N = normalize(vN); float d = dot(N, sun);
         // sides facing the Sun are brighter and the far sides fall into shade, more so when the Sun is low
-        float puff = clamp(1.0 + (c0 - hi) * mix(3.2, 1.5, max(d, 0.0)), 0.35, 1.35);
-        float l = smoothstep(-0.07, 0.16, d) * (0.07 + 0.98 * max(d, 0.0)) * puff;
+        float puff = clamp(1.0 + (c0 - hi) * mix(1.5, 0.8, max(d, 0.0)), 0.6, 1.2);
+        float l = smoothstep(-0.1, 0.26, d) * (0.14 + 0.9 * max(d, 0.0)) * puff;
         vec3 tint = mix(vec3(1.0, 0.55, 0.3), vec3(1.0, 0.99, 0.97), smoothstep(-0.02, 0.24, d));   // sunset light on the cloud tops
         gl_FragColor = vec4(uasFilmic(tint * l) * c, c * 0.92);   // premultiplied: dark grey clouds by night still hide the city lights a little
       }`,
