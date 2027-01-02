@@ -291,7 +291,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=ffd1622c"></script>
+<script src="../shared/close.js?v=24d08dbd"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -422,13 +422,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=ffd1622c"></script>
-<script src="../shared/frame.js?v=ffd1622c"></script>
-<script src="../shared/clock.js?v=ffd1622c"></script>
-<script src="../shared/fold.js?v=ffd1622c"></script>
-<script src="baked/manifest.js?v=ffd1622c"></script>
-<script src="../shared/perf.js?v=ffd1622c"></script>
-<script src="../shared/galaxy-volume.js?v=ffd1622c"></script>
+<script src="../shared/commons.js?v=24d08dbd"></script>
+<script src="../shared/frame.js?v=24d08dbd"></script>
+<script src="../shared/clock.js?v=24d08dbd"></script>
+<script src="../shared/fold.js?v=24d08dbd"></script>
+<script src="baked/manifest.js?v=24d08dbd"></script>
+<script src="../shared/perf.js?v=24d08dbd"></script>
+<script src="../shared/galaxy-volume.js?v=24d08dbd"></script>
 <script>
 (() => {
 'use strict';
@@ -1394,6 +1394,17 @@ SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.
       c *= mix(1.0, mix(0.25, 1.0, smoothstep(-0.02, 0.35, h)), gnd);     // on the ground: dimmer through the thick air near the horizon
       gl_FragColor = vec4(c * a, 1.0); }`, extensions: { derivatives: true, shaderTextureLOD: true }, defines: SKYGRAD ? { UAS_GRAD: 1 } : {} }));
 SKYPHOTO.mesh.visible = false; SKYPHOTO.mesh.frustumCulled = false; SKYPHOTO.mesh.renderOrder = -5; bandRoot.add(SKYPHOTO.mesh);
+// Stars off + Milky Way on: the same photograph with its individual stars taken out (tools/sky/starless.py), fetched the first time it's wanted
+const SKYGLOW = { ready: false, mesh: new THREE.Mesh(SKYPHOTO.mesh.geometry, SKYPHOTO.mesh.material.clone()) };
+Object.assign(SKYGLOW.mesh.material.uniforms, { GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs } });
+SKYGLOW.mesh.visible = false; SKYGLOW.mesh.frustumCulled = false; SKYGLOW.mesh.renderOrder = -5; bandRoot.add(SKYGLOW.mesh);
+function skyGlowLoad() {
+  if (SKYGLOW.loading) return; SKYGLOW.loading = true;
+  new THREE.TextureLoader().setCrossOrigin('anonymous').load(renderer.capabilities.maxTextureSize >= 4096 ? '/sky/mwglow4k.jpg?c=1' : '/sky/mwglow2k.jpg?c=1', t => {
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; skyMips(t);
+    SKYGLOW.mesh.material.uniforms.map.value = t; SKYGLOW.ready = true; gpuUp(t); IDLE.dirty++;
+  }, undefined, () => setTimeout(() => { SKYGLOW.loading = false; }, 5000));
+}
 function skyPhotoLoad() {
   if (SKYPHOTO.loading) return; SKYPHOTO.loading = true;
   new THREE.TextureLoader().setCrossOrigin('anonymous').load(SKYPHOTO.url, t => {
@@ -1426,9 +1437,10 @@ function updateMWV() {
   const lit = SKY.on && SKY.day >= 0.55;   // standing on Earth in daylight: no Milky Way
   // the photograph instead of the model: on the ground and everywhere in the Solar System (phones too: one flat picture is far lighter than the model), drawn straight to the
   // screen at full resolution (the model goes through a smaller, softened picture) — in space a little quieter, matching the galaxy map
-  const ground = SKY.on && !SKY.lifted, band = opts.milky && opts.bgstars, photo = SKYPHOTO.ready && band;   // with Stars off the sky is plain black: no photo (it is full of stars) and no model glow in its place (Jacob, Jan 1 2027: it lit up the whole background)
-  SKYPHOTO.mesh.visible = photo && !lit;
-  if (SKYPHOTO.mesh.visible) { const u = SKYPHOTO.mesh.material.uniforms;
+  const ground = SKY.on && !SKY.lifted, band = opts.milky && opts.bgstars, photo = SKYPHOTO.ready && band, starless = opts.milky && !opts.bgstars;   // Stars off: the photo with its stars taken out; both off: plain black (never the model's glow, it lit up the whole background)
+  if (starless && !lit) skyGlowLoad();
+  SKYPHOTO.mesh.visible = photo && !lit; SKYGLOW.mesh.visible = starless && SKYGLOW.ready && !lit;
+  for (const M of [SKYPHOTO.mesh, SKYGLOW.mesh]) if (M.visible) { const u = M.material.uniforms;
     u.gnd.value = ground ? 1 : 0; u.bp.value = ground ? 0.035 : 0.065; u.gam.value = ground ? 1.15 : 1.35; u.gain.value = ground ? 1.05 : 0.6;
     u.a.value = ground ? (1 - sstep(SKY.day, 0.08, 0.55)) * (1 - sstep(ECL.obsc, 0.2, 0.6)) : 1;   /* no Milky Way in an eclipse's daytime dark */ u.up.value.copy(SKY.up).applyQuaternion(_q3.copy(bandRoot.quaternion).invert()); }
   MWV.mesh.visible = MWV.ready && band && !lit && !photo; milky.visible = band && !MWV.ready && !photo;
@@ -5197,7 +5209,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=ffd1622c" data-place="info" defer></script>
+<script src="../music/music.js?v=24d08dbd" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
