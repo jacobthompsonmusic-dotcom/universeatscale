@@ -213,8 +213,14 @@
   /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
+  @media (min-width: 761px) and (max-height: 900px) { body:has(#results[style*="block"]) #top:not(.uas-folded) ~ #legend { visibility: hidden; } }   /* short windows: the layers step aside while search results are listed */
+  @media (max-width: 760px) { body.embed #top.uas-folded { width: calc(100% - 212px) !important; } }   /* phones: the tab ends before the open Scale list */
+  body.embed #note { display:none; }   /* the joined page's credits say all this */
+  @media (pointer: coarse) { #readout { display:none; } }   /* it follows the mouse: nothing to show on a touch screen */
+  @media (max-width: 760px) { body:has(#legend:not(.uas-folded)) #scale { display:none; } }   /* the layers open over the scale bar */
+  #info a { color:#ffcf6e; }
 </style>
-<script src="../shared/close.js?v=d9ad3388"></script>
+<script src="../shared/close.js?v=0dd69276"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -235,12 +241,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=d9ad3388"></script>
-<script src="../shared/frame.js?v=d9ad3388"></script>
-<script src="../shared/clock.js?v=d9ad3388"></script>
-<script src="../shared/fold.js?v=d9ad3388"></script>
-<script src="../shared/perf.js?v=d9ad3388"></script>
-<script src="../shared/galaxy-volume.js?v=d9ad3388"></script>
+<script src="../shared/commons.js?v=0dd69276"></script>
+<script src="../shared/frame.js?v=0dd69276"></script>
+<script src="../shared/clock.js?v=0dd69276"></script>
+<script src="../shared/fold.js?v=0dd69276"></script>
+<script src="../shared/perf.js?v=0dd69276"></script>
+<script src="../shared/galaxy-volume.js?v=0dd69276"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -321,7 +327,7 @@ void main() {
 <div id="top" class="panel">
   <a class="homelink" href="../index.html" title="Back to the welcome page" aria-label="Back to the welcome page">←</a>
   <h1>The Milky Way</h1>
-  <p>Every star sits where its measured parallax puts it. <span class="hint-mouse"><b>Drag</b> to tilt and spin, <b>Shift-drag or right-drag</b> to move, <b>scroll</b> to zoom</span><span class="hint-touch"><b>Drag one finger</b> to tilt and spin, <b>two fingers</b> to move, <b>pinch</b> to zoom</span> — all the way round, even underneath. Press <b>3D</b> to flip between overhead and side-on. <span class="hint-mouse">Click</span><span class="hint-touch">Tap</span> anything, then zoom, to dive straight into it. Keep zooming out — or tap LG, LAN and OBS — to reach the edge of the observable universe.<span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span><span class="solo"> Or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span></p>
+  <p>Every star sits where its measured parallax puts it.<span class="embed-only"> Press <b>3D</b> to flip between overhead and side-on.</span><span class="solo"> <span class="hint-mouse"><b>Drag</b> to tilt and spin, <b>Shift-drag or right-drag</b> to move, <b>scroll</b> to zoom</span><span class="hint-touch"><b>Drag one finger</b> to tilt and spin, <b>two fingers</b> to move, <b>pinch</b> to zoom</span>. Tap LG, LAN and OBS to reach the edge of the observable universe, or take the <a href="../universe/index.html" style="color:#ffcf6e">whole journey</a>, starting at Earth.</span><span class="embed-only"> Zoom in on the <b>Sun</b> and you drop straight into the Solar System.</span></p>
   <div class="searchrow">
     <input id="search" type="text" aria-label="Search" autocomplete="off" spellcheck="false">
     <button id="about" aria-label="Hide intro">i</button>
@@ -516,7 +522,7 @@ const OBJ = [
   ['Rigel', 'star', 860, 209.2, 4, 'Orion', 'The blue supergiant at Orion\'s foot.'],
   ['Polaris', 'star', 433, 123.3, 4, 'Ursa Minor', 'The North Star. It is actually a triple-star system led by a yellow supergiant — and the closest Cepheid variable, which makes its distance a rung on the cosmic distance ladder.'],
   ['Hyades', 'cluster', 153, 180.1, 4, 'Taurus', 'The nearest open cluster, forming the V-shaped face of Taurus the bull.'],
-  ['Vega', 'star', 25, 67.4, 4, 'Lyra', 'The fifth-brightest star in the night sky. It was the pole star around 12,000 BC and will be again.'],
+  ['Vega', 'star', 25, 67.4, 4, 'Lyra', 'The fifth-brightest star in the night sky, and the first star after the Sun to be photographed, at Harvard in 1850. It was the pole star around 12,000 BC and will be again.'],
   ['Sirius', 'star', 8.6, 227.2, 4, 'Canis Major', 'The brightest star in the night sky, with a faint white-dwarf companion.'],
   ['Alpha Centauri', 'star', 4.37, 315.7, 4, 'Centaurus', 'The nearest star system: two Sun-like stars, A and B, that circle each other every 80 years, and the small red dwarf Proxima, which orbits them both from about 13,000 AU away and has two known planets. Zoom in to enter the system.'],
   ['Barnard\'s Star', 'star', 5.96, 31.0, 5, 'Ophiuchus', 'The fastest-moving star across our sky, and the closest single star to the Sun.'],
@@ -531,7 +537,7 @@ const OBJ = [
   ["Teegarden's Star", 'planets', 12.5, 160.3, 6, 'Aries', 'A tiny, faint red dwarf with three Earth-mass planets, two of them in its habitable zone. Found only in 2003, despite being one of our closest neighbours.'],
   ['Epsilon Indi', 'planets', 11.9, 336.2, 6, 'Indus', 'An orange dwarf with a giant planet and a pair of brown dwarfs in orbit around it.'],
   ['Altair', 'star', 16.7, 47.7, 5, 'Aquila', 'Spins so fast — once every nine hours — that it bulges at its equator. One corner of the Summer Triangle.'],
-  ['Fomalhaut', 'star', 25.1, 20.5, 5, 'Piscis Austrinus', 'A bright southern star ringed by a huge disc of icy debris, imaged by Hubble and Webb.'],
+  ['Fomalhaut', 'star', 25.1, 20.5, 5, 'Piscis Austrinus', 'A bright southern star ringed by icy debris. In 2008 astronomers announced a planet here, and then it vanished. It now appears to have been a dust cloud from two colliding bodies. Hubble has since caught a second crash, though theory expected one every 100,000 years or more.'],
   ['Pollux', 'planets', 33.8, 192.2, 5, 'Gemini', 'The nearest giant star to the Sun, with a planet heavier than Jupiter. The brighter of the Gemini twins.'],
   ['Denebola', 'star', 36, 250.6, 6, 'Leo', 'The tail of Leo the lion. A young star surrounded by a disc of dust.'],
   ['Arcturus', 'star', 36.7, 15.1, 5, 'Boötes', 'The brightest star in the northern sky — an orange giant. Follow the arc of the Big Dipper\'s handle to find it.'],
@@ -554,7 +560,7 @@ const OBJ = [
   ['Algol', 'star', 90, 149.0, 5, 'Perseus', 'The "Demon Star": it dims every three days when its companion passes in front.'],
   ['Alpheratz', 'star', 97, 111.7, 6, 'Andromeda', 'Shared corner of the Great Square of Pegasus; points the way to the Andromeda Galaxy.'],
   ['Achernar', 'star', 139, 290.8, 5, 'Eridanus', 'Spins so fast it is the flattest star known — about 50% wider at the equator than pole to pole.'],
-  ['Eltanin', 'star', 154, 79.1, 6, 'Draco', 'The dragon\'s eye — the brightest star in Draco.'],
+  ['Eltanin', 'star', 154, 79.1, 6, 'Draco', 'The dragon\'s eye, the brightest star in Draco. In 1725 James Bradley saw it shift in a way he couldn\'t explain. The cause was Earth\'s own motion, the first observational proof that we orbit the Sun.'],
   ['Alphard', 'star', 177, 241.4, 6, 'Hydra', '"The Solitary One" — a bright orange giant sitting alone in a dim stretch of sky.'],
   ['Peacock', 'star', 179, 340.9, 6, 'Pavo', 'The brightest star in Pavo. It got its name from the Royal Air Force, which needed names for navigation stars in the 1930s.'],
   ['Mirach', 'star', 197, 127.0, 6, 'Andromeda', 'A red giant and the classic jumping-off point for finding the Andromeda Galaxy.'],
@@ -2557,7 +2563,7 @@ function drawObjects() {
     put.a = 1; { const e = NEB[o.name]; if (e) { const sz = (o.gal ? o.diam : e.w) * view.s * (proj(o.x, o.y, o.z)[3] || 1), M = Math.min(Wd, Ht);
       put.a = 1 - sstep(sz, 0.35 * M, 0.65 * M); if (put.a < 0.02) continue; } }
     const big = o.pr <= 1, pr = o === selected ? -10 : o === hover ? -9 : o.pr;
-    const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : 10;
+    const off = o.gal && !o.mw ? Math.max(10, o.diam * view.s * 0.32) : o.ns && o.ns.rs > 4 ? o.ns.rs + 8 : o === selected && o.type !== 'sun' ? 18 : o === hover && o.type !== 'sun' ? 15 : 10;   // (clear of the ring round the picked one)
     put(o.name, X, Y, big, o.type === 'sun' ? '#ffe27a' : (big ? '#ffffff' : 'rgba(230,234,245,0.85)'), off, pr, o.type === 'sun' ? 'You are here' : null, -(dep || 0));   // (dep grows toward you)
   }
   put.a = 1;
@@ -2568,7 +2574,7 @@ function drawObjects() {
       if ((!fprop[i] || (LITE && fmag[i] > 3)) && !sel) continue;
       const fo = fieldCache.get(i), nr = fo && fo.ns ? fo.ns.rs : 0;
       if (NSUN.occ.length && nsHidden(fieldPts[k + 1], fieldPts[k + 2], fo)) continue;
-      put(fname[i], fieldPts[k + 1], fieldPts[k + 2], false, 'rgba(200,208,230,0.7)', nr > 4 ? nr + 8 : 7, sel ? -10 : 7.5);
+      put(fname[i], fieldPts[k + 1], fieldPts[k + 2], false, 'rgba(200,208,230,0.7)', nr > 4 ? nr + 8 : sel ? 17 : 7, sel ? -10 : 7.5);
     }
   }
   ctx.globalAlpha = 1;
@@ -2759,7 +2765,7 @@ function updateGC() {
   let lx = Math.min(Wd - bw - 8, Math.max(8, ex - bw / 2)), ly = ey;
   const rects = ['top', 'info', 'legend', 'controls', 'readout'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()).filter(r => r.width);
   rects.push(...hostRects());   // the joined page's Scale list, camera and note
-  for (const r of rects) if (lx + bw > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + bw / 2 < Wd / 2) ? r.right + 10 : r.left - bw - 10; else ly = (ly < Ht / 2) ? r.bottom + 18 : r.top - 18; }
+  [lx, ly] = UAS_FOLD.pin(lx, ly, bw, rects, Wd, Ht);
   gcEl.style.transform = `translate(${lx.toFixed(1)}px, ${(ly - 12).toFixed(1)}px)`;
 }
 // ===================================================================
@@ -2983,7 +2989,7 @@ var NSUN = (() => {
     ['Tau Ceti', 0.793, 5344, 'interferometry (Teixeira et al. 2009)'],
     ["Teegarden's Star", 0.12, 3034, 'from its brightness and spectrum (Marfil et al. 2021)', { flare: true }],
     ['Altair', 2.029, 7550, 'interferometry (Monnier et al. 2007)', { ra: 297.6958, de: 8.8683, Rp: 1.636, Tp: 8450, Te: 6860, inc: 57.2, pa: -61.8, spin: 'once every 8.9 hours — so fast it bulges at the equator' }],
-    ['Vega', 2.818, 9600, 'interferometry (Monnier et al. 2012)', { ra: 279.2347, de: 38.7837, Rp: 2.362, Tp: 10070, Te: 8910, inc: 6.2, pa: 8, spin: 'once every 16.5 hours; we see it almost pole-on' }],
+    ['Vega', 2.726, 9600, 'interferometry (Monnier et al. 2012)', { ra: 279.2347, de: 38.7837, Rp: 2.418, Tp: 10070, Te: 8910, inc: 6.2, pa: -58, spin: 'once every 17 hours; we see it almost pole-on' }],
     ['Fomalhaut', 1.842, 8590, 'interferometry (Mamajek 2012)'],
     ['Ross 154', 0.24, 3250, EST, { flare: true }],
     ['Ross 248', 0.16, 2800, EST, { flare: true }],
@@ -3312,11 +3318,11 @@ function drawFieldSuns() {
 function nsHidden(X, Y, self) { for (const c of NSUN.occ) if (c.o !== self && (X - c.x) ** 2 + (Y - c.y) ** 2 < c.r * c.r) return true; return false; }
 function nsFacts(o) {
   const st = o.ns, f = [];
-  const w = st.R >= 0.1 ? st.R.toFixed(2) : st.R >= 0.01 ? st.R.toFixed(3) : st.R.toFixed(4);
-  f.push(['Width', `${w} × the Sun${st.Rp ? ` at the equator, ${st.Rp.toFixed(2)} pole to pole` : ''} <span class="src">(${st.src})</span>`]);
+  const w = /^estimated/.test(st.src) ? String(+st.R.toPrecision(2)) : st.R >= 0.1 ? st.R.toFixed(2) : st.R >= 0.01 ? st.R.toFixed(3) : st.R.toFixed(4);
+  f.push(['Width', `${w} × the Sun${st.Rp ? ` at the equator, ${st.Rp.toFixed(2)} pole to pole` : ''} <span class="src">(${st.src.replace(/ \(([^()]*)\)/g, ', $1')})</span>`]);
   f.push(['Surface', st.Tp ? `${st.Tp.toLocaleString('en-CA')} K at the poles, ${st.Te.toLocaleString('en-CA')} K at the equator` : `${st.T.toLocaleString('en-CA')} K`]);
   if (st.spin) f.push(['Spins', st.spin]);
-  if (st.comp) { const c = st.comp; f.push(['Companion', `${c.name}: ${c.what}, ${c.R < 0.1 ? c.R.toFixed(4) : c.R.toFixed(2)} × the Sun, ${c.T.toLocaleString('en-CA')} K <span class="src">(${c.src})</span>`],
+  if (st.comp) { const c = st.comp; f.push(['Companion', `${c.name}: ${c.what}, ${c.R < 0.1 ? c.R.toFixed(4) : c.R.toFixed(2)} × the Sun, ${c.T.toLocaleString('en-CA')} K <span class="src">(${c.src.replace(/ \(([^()]*)\)/g, ', $1')})</span>`],
     ['Their orbit', c.orb ? `every ${c.orb.P.toFixed(1)} years <span class="src">(${c.orb.src})</span>` : `~${c.sep} AU apart, ~${c.per.toLocaleString('en-CA')} years <span class="src">(direction drawn illustrative)</span>`]); }
   if (st.flare) f.push(['Flares', 'a flare star: brightens suddenly now and then']);
   if (st.note) f.push(['Also', st.note]);
@@ -3710,7 +3716,7 @@ var QSO = (() => {
       lt: 10.83, incTxt: 'the tilt of its disc is illustrative', neb: { r: 165000 }, span0: 820000 },
     { name: 'J0529-4351', ra: 82.31583, de: -43.86444, M: 8e8, Mtxt: '800 million suns', Msrc: 'gas orbits resolved by GRAVITY+ (2026; the 2024 discovery paper estimated 17 billion)', mdot: 3,
       blr: 2080 * LD, blrTxt: '~6 ly (estimated; GRAVITY+ finds much of this gas blowing outward)', dust: 6240 * LD, dustTxt: '~17 ly (estimated)',
-      lt: 12.23, L: 'about 500 trillion suns — the most luminous object known', incTxt: 'the tilt of its disc is illustrative', span0: 70 },
+      lt: 12.23, L: 'about 500 trillion suns', incTxt: 'the tilt of its disc is illustrative', span0: 70 },
     { name: 'Einstein Cross quasar', ra: 340.12625, de: 3.35861, M: 1e9, Mtxt: 'roughly a billion suns', Msrc: 'estimates from line widths vary', mdot: 0.3,
       blr: 66 * LD, blrTxt: '~2 light-months (microlensing, Sluse et al. 2011)', dust: 200 * LD, dustTxt: '~0.5 ly (estimated)',
       lt: 9.96, incTxt: 'the tilt of its disc is illustrative', span0: 3 },
@@ -4510,7 +4516,7 @@ function select(o, fly) {
     else if (MULT[o.name]) facts.push(['Star system', MULT[o.name]]);
     if (o.ns) facts.push(...nsFacts(o)); if (o.nsys) facts.push(...NSYS.facts(o));
     facts.push(['From Sun', fmtLy(o.d)]);
-    if (o !== GCO) facts.push([o.gal ? 'From our centre' : 'From centre', fmtLy(gc)]);
+    if (o !== GCO && !(o.gal && fmtLy(gc) === fmtLy(o.d))) facts.push([o.gal ? 'From our centre' : 'From centre', fmtLy(gc)]);
     if (o.name !== 'Sagittarius A*' && !o.qso && o.d < 1e8) facts.push(['Height', height(o.z)]);
     facts.push(['Direction', dirName(o.l)]);
     if (o.name !== 'Sagittarius A*') facts.push(['Galactic l / b', `${o.l.toFixed(1)}° / ${signed(o.b)}°`]);
@@ -4836,8 +4842,9 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
 }
 if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('gohome'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
 { const tf = UAS_FOLD.foldable(document.getElementById('top'), { title: 'Search', arrow: '▾', group: 'top', sync: 'search', focus: '#search' });   // on a phone the search panel starts put away too
-  if (tf && !UAS_FOLD.phone.matches) tf.set(true); }   // desktop too, as in the Solar System (Dec 2026): it opens only when you open it, and keeps one state across both maps
+  if (tf && !UAS_FOLD.phone.matches) tf.set(true); window._topFold = tf; }   // desktop too, as in the Solar System (Dec 2026): it opens only when you open it, and keeps one state across both maps
 for (const id of ['t1panel', 'acpanel', 'qpanel', 'ppanel', 'orbpanel']) { const el = document.getElementById(id); el._fold = UAS_FOLD.foldable(el, { title: () => (el.querySelector('h3') || {}).textContent || 'Details', group: id === 'orbpanel' ? 'top' : undefined, keep: id === 'orbpanel' }); }
+UAS_FOLD.oneAtATime([window._topFold, infoFold, document.getElementById('orbpanel')._fold].filter(Boolean));
 
 addEventListener('resize', resize);
 resize();
@@ -4845,7 +4852,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=d9ad3388" data-place="info" defer></script>
+<script src="../music/music.js?v=0dd69276" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

@@ -290,8 +290,24 @@
   /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
+  @media (min-width: 761px) and (max-height: 900px) { body:has(#results[style*="block"]) #top:not(.uas-folded) ~ #legend { visibility: hidden; } }   /* short windows: the layers step aside while search results are listed */
+  @media (max-width: 760px) { body.embed #top.uas-folded { width: calc(100% - 212px) !important; } }   /* phones: the tab ends before the open Scale list */
+  /* the date picker stands where the scale bar is; on tablets it sits between the layers and the view buttons */
+  body:has(#datepick:not([hidden])) #scale { display:none !important; }
+  @media (min-width:761px) and (max-width:1100px) { #datepick { left:auto; right:calc(486px - 50vw); transform:none; max-width:calc(100vw - 430px); box-sizing:border-box; } }
+  @media (min-width:1101px) and (max-width:1440px) { #datepick { max-width:calc(100vw - 660px); box-sizing:border-box; } }
+  /* 'Through the galaxy' beside an open card: narrower windows slide it left of the card; tablets put it down by the clock */
+  @media (min-width:1101px) and (max-width:1600px) {
+    body:has(#info[style*="block"]:not(.uas-folded)) #helixpanel { left:170px; transform:none; width:min(560px, calc(100vw - 660px)); box-sizing:border-box; }
+    body:has(#info[style*="block"]:not(.uas-folded)):has(#top:not(.uas-folded)) #helixpanel { left:410px; width:min(560px, calc(100vw - 900px)); }
+  }
+  @media (min-width:1101px) and (max-width:1300px) { body:has(#top:not(.uas-folded)) #helixpanel { display:none; } }   /* no room beside the search panel: back when it's put away */
+  @media (min-width:761px) and (max-width:1100px) {
+    #helixpanel { top:auto; bottom:78px; left:auto; right:96px; transform:none; width:calc(100vw - 430px); box-sizing:border-box; } #hx-note { display:none; }
+    body:has(#helixpanel:not([hidden])) #scale { display:none !important; } body:has(#datepick:not([hidden])) #helixpanel { display:none; }
+  }
 </style>
-<script src="../shared/close.js?v=6895d206"></script>
+<script src="../shared/close.js?v=0dd69276"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -422,13 +438,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=6895d206"></script>
-<script src="../shared/frame.js?v=6895d206"></script>
-<script src="../shared/clock.js?v=6895d206"></script>
-<script src="../shared/fold.js?v=6895d206"></script>
-<script src="baked/manifest.js?v=6895d206"></script>
-<script src="../shared/perf.js?v=6895d206"></script>
-<script src="../shared/galaxy-volume.js?v=6895d206"></script>
+<script src="../shared/commons.js?v=0dd69276"></script>
+<script src="../shared/frame.js?v=0dd69276"></script>
+<script src="../shared/clock.js?v=0dd69276"></script>
+<script src="../shared/fold.js?v=0dd69276"></script>
+<script src="baked/manifest.js?v=0dd69276"></script>
+<script src="../shared/perf.js?v=0dd69276"></script>
+<script src="../shared/galaxy-volume.js?v=0dd69276"></script>
 <script>
 (() => {
 'use strict';
@@ -3569,10 +3585,8 @@ function updateGC() {
   ly = Math.min(ly, H - 100);   // clear of the clock bar's band
   const rects = ['top', 'info', 'legend', 'controls', 'time'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()).filter(r => r.width);
   rects.push(...hostRects());   // the joined page's Scale list, camera and note
-  for (const r of rects) if (lx + bw > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + bw / 2 < W / 2) ? r.right + 10 : r.left - bw - 10; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
-  if (SUN.el.classList.contains('edge') && SUN.el.style.display !== 'none') {   // don't sit on top of the Sun's pointer
-    const r = SUN.el.getBoundingClientRect(); if (lx + bw > r.left && lx < r.right && Math.abs(ly - (r.top + r.bottom) / 2) < 26) ly += ly < H / 2 ? 30 : -30;
-  }
+  if (SUN.el.classList.contains('edge') && SUN.el.style.display !== 'none') rects.push(SUN.el.getBoundingClientRect());   // don't sit on top of the Sun's pointer
+  [lx, ly] = UAS_FOLD.pin(lx, ly, bw, rects, W, H);
   gcEl.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) translateY(-50%)`;
 }
 // The nearest stars, named once you're far enough out to see them as places (same measured positions as the galaxy map, so the
@@ -3811,10 +3825,7 @@ function updateLabels() {
       { const hh = `<span class="arr" style="transform:rotate(${ang.toFixed(0)}deg)"><svg class="arrsvg" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 3.9h7.4V1.2L13.2 5 8.4 8.8V6.1H1z" fill="currentColor"/></svg></span>Sun`; if (o.el._h !== hh) { o.el._h = hh; o.el.innerHTML = hh; } }
       o.el.classList.add('edge'); o.el.style.display = 'block'; o.el._d = 'block';
       let lx = Math.min(W - 90, Math.max(8, ex - 30)), ly = Math.min(ey, H - 100);   // clear of the clock bar's band
-      for (const r of [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()]) {   // + the joined page's Scale list and tools
-        if (!r.width && !(r.right > r.left)) continue;
-        if (lx + 80 > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + 40 < W / 2) ? r.right + 10 : r.left - 90; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
-      }
+      [lx, ly] = UAS_FOLD.pin(lx, ly, 82, [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()], W, H);   // clear of every panel, the joined page's Scale list and tools too
       o.el.style.transform = `translate(${lx}px, ${ly}px) translateY(-50%)`; o.onScreen = false; continue;
     }
     if (o.isSun && o.el.classList.contains('edge')) { o.el.classList.remove('edge'); o.el.textContent = 'Sun'; o.el._h = o.el._t = ''; }   // (only when it changes: rewriting it every frame cost a layout)
@@ -3956,7 +3967,7 @@ speedIn.oninput = () => { logTarget = +speedIn.value / 1000 * MAXLOG; };
 // pick a date (a birthday, say): the planets, moons and probes jump to where they were, and time pauses there
 { const dEl = document.getElementById('date'), box = document.getElementById('datepick'), di = document.getElementById('dp-d'), ti = document.getElementById('dp-t');
   const pad = n => String(n).padStart(2, '0');
-  const open = () => { const d = new Date(simMs); di.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ti.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; const pp = document.getElementById('dp-p'); pp.value = SKY.place ? `${SKY.place.lat.toFixed(2)}, ${SKY.place.lon.toFixed(2)}` : ''; box.hidden = false; di.focus(); };
+  const open = () => { const d = new Date(simMs); di.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ti.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; const pp = document.getElementById('dp-p'); pp.value = SKY.place ? `${SKY.place.lat.toFixed(2)}, ${SKY.place.lon.toFixed(2)}` : ''; box.hidden = false; if (UAS_FOLD.phone.matches) { if (topFold) topFold.set(true); UAS_FOLD.opened('top'); } di.focus(); };   // phones: the tall date picker reaches the top menus, so they fold away
   dEl.onclick = () => box.hidden ? open() : (box.hidden = true); dEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dEl.onclick(); } };
   const go = () => { if (!di.value) return; const ms = new Date(`${di.value}T${ti.value || '12:00'}`).getTime(); if (!isFinite(ms)) return;
     CK.set(Math.min(TMAX, Math.max(TMIN, ms))); simMs = CK.now(); playing = false; CK.setPlaying(false); playBtn.textContent = '▶\ufe0e';
@@ -4764,6 +4775,7 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
 if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('p-home'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
 
 document.querySelector('#legend .tg[data-k="helix"]').addEventListener('click', e => { if (e.isTrusted && opts.helix) { UAS_FOLD.foldAll(); UAS_FOLD.opened('top'); } });   // phones: switching Galactic motion on puts the open menus away (Layers, Clock, Search, Scale, Tools), so the motion shows; the tour's own clicks leave them be
+UAS_FOLD.oneAtATime([topFold, infoFold].filter(Boolean));
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
   const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('time'), () => timeFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
   const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
@@ -5209,7 +5221,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=6895d206" data-place="info" defer></script>
+<script src="../music/music.js?v=0dd69276" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

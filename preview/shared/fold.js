@@ -81,5 +81,22 @@
   addEventListener('message', e => { const d = e.data; if (!d || typeof d.uasFoldSync !== 'string') return;
     for (const it of items) if (it.opts.sync === d.uasFoldSync && it.folded() !== !!d.folded) it.set(!!d.folded);
     const ks = kids(); if (ks.includes(e.source)) { for (const k of ks) if (k !== e.source) send(k, d); } });   // from one map: pass it on to the other
-  window.UAS_FOLD = { foldable, foldAll, phone, join, opened, homeButton, HOUSE };
+  // an edge pointer ('→ Sun', '↑ Galactic centre'): the free spot nearest to where it wants to be — never off the screen, never on a panel.
+  // (x, y) is the left end and middle line of a pill bw wide; rects are the panels on screen
+  function pin(x, y, bw, rects, W, H) {
+    const R = rects.concat([...document.querySelectorAll('.uas-home, .homelink, #helixpanel, #orbpanel, #datepick, #scale')].map(e => e.getBoundingClientRect())).filter(r => r.right > r.left && r.bottom > r.top);
+    const ok = (a, b) => a >= 6 && a + bw <= W - 6 && b >= 18 && b <= H - 18 && !R.some(r => a + bw > r.left - 4 && a < r.right + 4 && b + 14 > r.top - 4 && b - 14 < r.bottom + 4);
+    x = Math.min(W - bw - 8, Math.max(8, x)); y = Math.min(H - 20, Math.max(20, y)); if (ok(x, y)) return [x, y];
+    const xs = [x], ys = [y]; for (const r of R) { xs.push(r.right + 10, r.left - bw - 10); ys.push(r.bottom + 20, r.top - 20); }
+    let best = null, bd = 1e9; for (const a of xs) for (const b of ys) { const d = Math.hypot(a - x, b - y); if (d < bd && ok(a, b)) { bd = d; best = [a, b]; } }
+    return best || [x, y];
+  }
+  // tablets and narrow windows (761–1100 px): the search panel and the info card share the top of the screen, so opening one puts the other away
+  function oneAtATime(list) {
+    const open = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none', was = new Map();
+    const mo = new MutationObserver(() => { if (innerWidth > 760 && innerWidth <= 1100) for (const it of list) if (open(it.el) && !was.get(it.el)) for (const o of list) if (o !== it && open(o.el)) o.set(true);
+      for (const it of list) was.set(it.el, open(it.el)); });
+    for (const it of list) { was.set(it.el, open(it.el)); mo.observe(it.el, { attributes: true, attributeFilter: ['class', 'style'] }); }
+  }
+  window.UAS_FOLD = { pin, oneAtATime, foldable, foldAll, phone, join, opened, homeButton, HOUSE };
 })();

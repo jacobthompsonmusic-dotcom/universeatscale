@@ -109,6 +109,7 @@
   #howto-go { color: var(--ink); background: none; border: 1px solid rgba(240, 181, 106, 0.45); }
   #howto-go:hover, #howto-go:focus-visible { border-color: var(--amber); color: #fff; outline: none; }
   .howto-sub { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
+  @media (max-width: 760px) { .howto-sub { display: none; } }   /* phones: both buttons fit without scrolling */
   .linkish { display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer; font: 500 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
   .linkish:hover, .linkish:focus-visible { color: var(--amber); outline: none; }
   #enter:focus-visible { box-shadow: 0 0 0 2px var(--sky), 0 0 0 3px rgba(240, 181, 106, 0.7); }
@@ -158,27 +159,27 @@
   @media (prefers-reduced-motion: reduce) { #welcome, #enter { transition: none; } #enter::after { animation: none; opacity: .6; } #welcome.leaving { transform: none; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="shared/close.js?v=d9ad3388"></script>
+<script src="shared/close.js?v=0dd69276"></script>
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=d9ad3388" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=0dd69276" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
     <button id="howto-x" type="button" aria-label="Close" title="Close">×</button>
     <h2 id="howto-h">How to explore</h2>
     <ul>
-      <li><b class="k">Zoom</b><span><span class="m">Scroll to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span><span class="t">Pinch to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span></span></li>
-      <li><b class="k">Look around</b><span><span class="m">Drag to turn the view.</span><span class="t">Drag to turn the view.</span></span></li>
-      <li><b class="k">Move</b><span><span class="m"><b>Shift-drag</b> (or right-drag) to slide the view sideways, everywhere from the Sun to the edge.</span><span class="t">Drag with <b>two fingers</b> to slide the view sideways, everywhere from the Sun to the edge.</span></span></li>
+      <li><b class="k">Zoom</b><span><span class="m">Scroll to zoom. Keep going out past Neptune for the stars, the Milky Way and the whole universe.</span><span class="t">Pinch to zoom. Keep going out past Neptune for the stars, the Milky Way and the whole universe.</span></span></li>
+      <li><b class="k">Look around</b><span>Drag to turn the view.</span></li>
+      <li><b class="k">Move</b><span><span class="m"><b>Shift-drag</b> (or right-drag) to slide the view sideways.</span><span class="t">Drag with <b>two fingers</b> to slide the view sideways.</span></span></li>
       <li><b class="k">Explore</b><span><span class="m">Click anything for its story. Double-click to fly there.</span><span class="t">Tap anything for its story, with a button to fly there.</span></span></li>
-      <li><b class="k">Jump</b><span>The <b>Scale</b> list jumps between levels; <b>HOME</b> flies you back to Earth.</span></li>
+      <li><b class="k">Jump</b><span>The <b>Scale</b> list jumps between levels; the <b>house</b> flies you home to Earth.</span></li>
       <li><b class="k">Time</b><span><b>▶</b> sets the planets moving. Tap the date to visit any day from 1800 to 2050, or an eclipse.</span></li>
       <li><b class="k">Stand on Earth</b><span><b>See the sky</b> puts you on the ground under that moment's sky.</span></li>
       <li><b class="k">Picture</b><span>The <b>camera</b> saves a clean shot of the view, without the menus or names.</span></li>
       <li><b class="k">Listen</b><span>The <b>♪</b> plays or pauses the soundtrack.</span></li>
-      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge of the universe.</span></li>
+      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge.</span></li>
     </ul>
     <div class="howto-btns"><button id="howto-tour" type="button">Show me around</button><button id="howto-go" type="button">Start exploring</button></div>
     <p class="howto-sub">The tour lights up each control in turn and shows it working.</p>
@@ -233,7 +234,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
-<script src="shared/tutorial.js?v=d9ad3388" defer></script>
+<script src="shared/tutorial.js?v=0dd69276" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');
@@ -293,22 +294,22 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     ready = true;
   });
   // the maps are up and can be zoomed (universe/ sends 'live'): only now fetch the rest of the pictures, and let Enter through
-  let live = false, waiting = false, maps = false; const enterBtn = document.getElementById('enter');
-  function goLive() { if (live) return; live = true; preload(); if (waiting && maps) go(); }
+  let live = false, waiting = false; const enterBtn = document.getElementById('enter');
+  function goLive() { if (live) return; live = true; preload(); if (waiting) go(); }
   addEventListener('message', e => { if (e.source === uni.contentWindow && e.data && e.data.src === 'uas-uni' && e.data.live) goLive(); });
   setTimeout(goLive, 30000);   // never keep anyone out for good
   // desktop: while the sign is up, fetch every photograph and texture in the maps (planets, moons, nebulae, galaxies, the Milky Way),
-  // so nothing pops in later. Enter waits for them (a minute at most); the line under it shows how far it's got.
+  // so nothing pops in later. The button works at any moment; the line under it shows how far it's got.
   function preload() {
     const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
-    if (phone) { maps = true; status.textContent = 'Ready when you are'; status.classList.add('ready'); if (waiting) go(); return; }
+    if (phone) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
     let kicked = 0; const t0 = Date.now();
     (function tick() {
       let done = 0, total = 0;
       try { const u = uni.contentWindow, fr = [u.document.getElementById('ss'), u.document.getElementById('mw')];
         for (const f of fr) { const w = f && f.contentWindow; if (!w || !w.UAS_LOADSTATE) { total += 30; continue; } if (!(kicked & (f.id === 'ss' ? 1 : 2)) && w.UAS_PRELOAD) { w.UAS_PRELOAD(); kicked |= f.id === 'ss' ? 1 : 2; } const s = w.UAS_LOADSTATE(); done += s.done; total += s.total; } } catch (e) {}
       const pct = total ? Math.min(100, Math.round(100 * done / total)) : 0;
-      if (pct >= 100 || Date.now() - t0 > 60000) { maps = true; status.textContent = 'Ready when you are'; status.classList.add('ready'); if (waiting) go(); return; }   // (a minute at most: never keep anyone out for good)
+      if (pct >= 100 || Date.now() - t0 > 90000) { status.textContent = 'Ready when you are'; status.classList.add('ready'); return; }
       const LINES = ['Gathering the universe', 'Polishing Saturn’s rings', 'Charting 9,407 nearby stars', 'Painting the Milky Way', 'Lighting the Sun', 'Placing the planets where they are today', 'Folding in the Oort cloud', 'Tuning the black hole', 'Measuring the distance to Andromeda', 'Hanging the nebulae', 'Counting galaxies', 'Warming up the Big Bang’s afterglow'];
       status.textContent = `${LINES[Math.floor((Date.now() - t0) / 3200) % LINES.length]}… ${pct}%`; setTimeout(tick, 400);
     })();
@@ -352,7 +353,7 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
     try { const w = uni.contentWindow; w.UAS_MUSIC_PLAY && w.UAS_MUSIC_PLAY(); } catch (e) {}   // the soundtrack starts with the way in (browsers need a click for sound)
     enter(true);
   }
-  function tryEnter() { if (live && maps) return go(); waiting = true; enterBtn.textContent = live ? 'Loading the photo maps…' : 'Getting ready…'; enterBtn.style.opacity = '0.75'; }   // still loading: hold the sign up until the maps can move and (Dec 30 2026) the real photo maps are on, so no painted stand-in shows
+  function tryEnter() { if (live) return go(); waiting = true; enterBtn.textContent = 'Getting ready…'; enterBtn.style.opacity = '0.75'; }   // still loading: hold the sign up until the maps can move
   addEventListener('keydown', e => { if (!inside && e.key === 'Enter' && document.activeElement === document.body) tryEnter(); });
   enterBtn.onclick = tryEnter;
   addEventListener('keydown', e => {   // once you're in, the space bar starts and stops the clock
@@ -367,4 +368,4 @@ addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gall
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>
-<!-- preview built 2027-01-01T23:40:48Z from 95912de -->
+<!-- preview built 2027-01-02T16:28:01Z from 5f519af -->

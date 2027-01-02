@@ -109,6 +109,7 @@
   #howto-go { color: var(--ink); background: none; border: 1px solid rgba(240, 181, 106, 0.45); }
   #howto-go:hover, #howto-go:focus-visible { border-color: var(--amber); color: #fff; outline: none; }
   .howto-sub { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--dim); }
+  @media (max-width: 760px) { .howto-sub { display: none; } }   /* phones: both buttons fit without scrolling */
   .linkish { display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer; font: 500 11.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
   .linkish:hover, .linkish:focus-visible { color: var(--amber); outline: none; }
   #enter:focus-visible { box-shadow: 0 0 0 2px var(--sky), 0 0 0 3px rgba(240, 181, 106, 0.7); }
@@ -158,27 +159,27 @@
   @media (prefers-reduced-motion: reduce) { #welcome, #enter { transition: none; } #enter::after { animation: none; opacity: .6; } #welcome.leaving { transform: none; } }
   @media (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }   /* phones: no per-frame re-blur over the moving map */
 </style>
-<script src="shared/close.js?v=6895d206"></script>
+<script src="shared/close.js?v=0dd69276"></script>
 </head>
 <body>
 <!-- the universe, loading from the moment the page opens -->
-<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=6895d206" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
+<iframe id="uni" title="Universe at Scale: from Earth to the edge of the universe" src="universe/index.html?v=0dd69276" allow="autoplay; encrypted-media; fullscreen" inert></iframe>
 
 <div id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-h" hidden>
   <div class="card">
     <button id="howto-x" type="button" aria-label="Close" title="Close">×</button>
     <h2 id="howto-h">How to explore</h2>
     <ul>
-      <li><b class="k">Zoom</b><span><span class="m">Scroll to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span><span class="t">Pinch to zoom in and out. Keep zooming out past Neptune for the stars, the Milky Way and the whole universe.</span></span></li>
-      <li><b class="k">Look around</b><span><span class="m">Drag to turn the view.</span><span class="t">Drag to turn the view.</span></span></li>
-      <li><b class="k">Move</b><span><span class="m"><b>Shift-drag</b> (or right-drag) to slide the view sideways, everywhere from the Sun to the edge.</span><span class="t">Drag with <b>two fingers</b> to slide the view sideways, everywhere from the Sun to the edge.</span></span></li>
+      <li><b class="k">Zoom</b><span><span class="m">Scroll to zoom. Keep going out past Neptune for the stars, the Milky Way and the whole universe.</span><span class="t">Pinch to zoom. Keep going out past Neptune for the stars, the Milky Way and the whole universe.</span></span></li>
+      <li><b class="k">Look around</b><span>Drag to turn the view.</span></li>
+      <li><b class="k">Move</b><span><span class="m"><b>Shift-drag</b> (or right-drag) to slide the view sideways.</span><span class="t">Drag with <b>two fingers</b> to slide the view sideways.</span></span></li>
       <li><b class="k">Explore</b><span><span class="m">Click anything for its story. Double-click to fly there.</span><span class="t">Tap anything for its story, with a button to fly there.</span></span></li>
-      <li><b class="k">Jump</b><span>The <b>Scale</b> list jumps between levels; <b>HOME</b> flies you back to Earth.</span></li>
+      <li><b class="k">Jump</b><span>The <b>Scale</b> list jumps between levels; the <b>house</b> flies you home to Earth.</span></li>
       <li><b class="k">Time</b><span><b>▶</b> sets the planets moving. Tap the date to visit any day from 1800 to 2050, or an eclipse.</span></li>
       <li><b class="k">Stand on Earth</b><span><b>See the sky</b> puts you on the ground under that moment's sky.</span></li>
       <li><b class="k">Picture</b><span>The <b>camera</b> saves a clean shot of the view, without the menus or names.</span></li>
       <li><b class="k">Listen</b><span>The <b>♪</b> plays or pauses the soundtrack.</span></li>
-      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge of the universe.</span></li>
+      <li><b class="k">Journey</b><span>The <b>rocket</b> takes you on a five-minute guided flight from Earth to the edge.</span></li>
     </ul>
     <div class="howto-btns"><button id="howto-tour" type="button">Show me around</button><button id="howto-go" type="button">Start exploring</button></div>
     <p class="howto-sub">The tour lights up each control in turn and shows it working.</p>
@@ -233,7 +234,7 @@
 </div>
 
 <script src="gallery/photos.js" defer></script>
-<script src="shared/tutorial.js?v=6895d206" defer></script>
+<script src="shared/tutorial.js?v=0dd69276" defer></script>
 <script>
 addEventListener('DOMContentLoaded', () => {   // a strip of the six newest gallery pictures
   const P = (window.UAS_GALLERY || []).slice(-6).reverse(), box = document.getElementById('galstrip');

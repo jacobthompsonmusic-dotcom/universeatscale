@@ -290,8 +290,24 @@
   /* the way back to the welcome page: a round ← button, always at the top left, beside the search/planets panel */
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
+  @media (min-width: 761px) and (max-height: 900px) { body:has(#results[style*="block"]) #top:not(.uas-folded) ~ #legend { visibility: hidden; } }   /* short windows: the layers step aside while search results are listed */
+  @media (max-width: 760px) { body.embed #top.uas-folded { width: calc(100% - 212px) !important; } }   /* phones: the tab ends before the open Scale list */
+  /* the date picker stands where the scale bar is; on tablets it sits between the layers and the view buttons */
+  body:has(#datepick:not([hidden])) #scale { display:none !important; }
+  @media (min-width:761px) and (max-width:1100px) { #datepick { left:auto; right:calc(486px - 50vw); transform:none; max-width:calc(100vw - 430px); box-sizing:border-box; } }
+  @media (min-width:1101px) and (max-width:1440px) { #datepick { max-width:calc(100vw - 660px); box-sizing:border-box; } }
+  /* 'Through the galaxy' beside an open card: narrower windows slide it left of the card; tablets put it down by the clock */
+  @media (min-width:1101px) and (max-width:1600px) {
+    body:has(#info[style*="block"]:not(.uas-folded)) #helixpanel { left:170px; transform:none; width:min(560px, calc(100vw - 660px)); box-sizing:border-box; }
+    body:has(#info[style*="block"]:not(.uas-folded)):has(#top:not(.uas-folded)) #helixpanel { left:410px; width:min(560px, calc(100vw - 900px)); }
+  }
+  @media (min-width:1101px) and (max-width:1300px) { body:has(#top:not(.uas-folded)) #helixpanel { display:none; } }   /* no room beside the search panel: back when it's put away */
+  @media (min-width:761px) and (max-width:1100px) {
+    #helixpanel { top:auto; bottom:78px; left:auto; right:96px; transform:none; width:calc(100vw - 430px); box-sizing:border-box; } #hx-note { display:none; }
+    body:has(#helixpanel:not([hidden])) #scale { display:none !important; } body:has(#datepick:not([hidden])) #helixpanel { display:none; }
+  }
 </style>
-<script src="../shared/close.js?v=d9ad3388"></script>
+<script src="../shared/close.js?v=0dd69276"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -422,13 +438,13 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../shared/commons.js?v=d9ad3388"></script>
-<script src="../shared/frame.js?v=d9ad3388"></script>
-<script src="../shared/clock.js?v=d9ad3388"></script>
-<script src="../shared/fold.js?v=d9ad3388"></script>
-<script src="baked/manifest.js?v=d9ad3388"></script>
-<script src="../shared/perf.js?v=d9ad3388"></script>
-<script src="../shared/galaxy-volume.js?v=d9ad3388"></script>
+<script src="../shared/commons.js?v=0dd69276"></script>
+<script src="../shared/frame.js?v=0dd69276"></script>
+<script src="../shared/clock.js?v=0dd69276"></script>
+<script src="../shared/fold.js?v=0dd69276"></script>
+<script src="baked/manifest.js?v=0dd69276"></script>
+<script src="../shared/perf.js?v=0dd69276"></script>
+<script src="../shared/galaxy-volume.js?v=0dd69276"></script>
 <script>
 (() => {
 'use strict';
@@ -750,8 +766,26 @@ function canvas2(W, H) { const c = document.createElement('canvas'); c.width = W
 // loads those in the background — a body shows in its average colour for a moment — and only paints a texture itself if its
 // file is missing (e.g. after the painting code changes and before the next bake). ?bake=1 is how the tool collects them.
 const BAKED = window.UAS_BAKED || {}, BAKING = window.__BAKE = /[?&]bake=1/.test(location.search) ? [] : null;
+// Painted maps are flat pictures, so a round crater near the top or bottom edge shrinks to a thin wedge on the globe, and they all meet in a
+// star at the pole (Jan 1 2027, Jacob saw one on the Moon). Past ~45° each way, the detail is taken instead from a patch of the same map
+// that lies on the equator, where nothing is stretched, turned up to cover the pole. Each latitude keeps its own average colour (polar caps stay).
+// Runs when baking (or when a baked file is missing), so it costs nothing on the page. Mars and Pluto have real places painted in: left alone.
+const UNPINCH = new Set(['moon', 'plain', 'ceres', 'mercury']);
+function unpinch(c) {
+  const W = c.width, H = c.height, g = c.getContext('2d'), im = g.getImageData(0, 0, W, H), d = im.data, s = new Uint8ClampedArray(d), raw = new Float32Array(H * 3), mean = new Float32Array(H * 3), TP = 2 * Math.PI;
+  for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) { let m = 0; for (let x = 0; x < W; x++) m += s[4 * (y * W + x) + k]; raw[3 * y + k] = m / W; }
+  for (let y = 0, r = H >> 3; y < H; y++) for (let k = 0; k < 3; k++) { let m = 0, n = 0; for (let j = Math.max(0, y - r); j <= Math.min(H - 1, y + r); j++) { const q = r + 1 - Math.abs(j - y); m += q * raw[3 * j + k]; n += q; } mean[3 * y + k] = m / n; }   // (smoothed, or single craters leave faint rings)
+  const at = (x, y, k) => { const y0 = Math.max(0, Math.min(H - 2, Math.floor(y))), x0 = Math.floor(x), fx = x - x0, fy = Math.max(0, Math.min(1, y - y0)), a = ((x0 % W) + W) % W, b = (a + 1) % W, q = (X, Y) => s[4 * (Y * W + X) + k] - mean[3 * Y + k];
+    return (q(a, y0) * (1 - fx) + q(b, y0) * fx) * (1 - fy) + (q(a, y0 + 1) * (1 - fx) + q(b, y0 + 1) * fx) * fy; };
+  for (let y = 0; y < H; y++) { const la = (0.5 - (y + 0.5) / H) * Math.PI, t = Math.max(0, Math.min(1, (Math.abs(la) * 180 / Math.PI - 40) / 12)), w = t * t * (3 - 2 * t); if (!w) continue;
+    for (let x = 0; x < W; x++) { const lo = (x + 0.5) / W * 2 * Math.PI, up = Math.sign(la), X = Math.abs(Math.sin(la)), Y = Math.cos(la) * Math.cos(lo), Z = Math.cos(la) * Math.sin(lo);   // the pole goes to the middle of the patch
+      const u = (Math.atan2(Y, X) / TP + (up > 0 ? 0.4 : 0.7)) * W - 0.5, v = (0.5 - Math.asin(Z) / Math.PI) * H - 0.5, o = 4 * (y * W + x);
+      for (let k = 0; k < 3; k++) { const m = mean[3 * y + k]; d[o + k] = m + (s[o + k] - m) * (1 - w) + at(u, v, k) * w; } } }
+  g.putImageData(im, 0, 0);
+}
 const NO_WRAP = new Set(['dense', 'milkyway']);   // ring and sky maps: not globes
-function bakeable(name, make) {
+function bakeable(name, make0) {
+  const make = UNPINCH.has(name) ? function (...a) { const t = make0.apply(this, a); unpinch(t.image); return t; } : make0;
   return function (...args) {
     const key = name + (args.length ? '-' + JSON.stringify(args.map(a => a && typeof a === 'object' && !Array.isArray(a) ? (a.name || a.key || '') : a)).replace(/[^\w.,-]+/g, '') : '');
     if (BAKING) { const t = make.apply(this, args); BAKING.push({ key, t }); return t; }
@@ -1301,7 +1335,22 @@ const GALAXY_FS = '#define MAX_STEPS ' + (window.UAS_PERF.tier > 0 ? 150 : 260) 
 const MWV = { ready: false };
 // phones (LITE) skip the ray-marched Milky Way and keep the pre-made band of stars and glow: the volume is the heaviest thing in the view
 const LITE = window.UAS_PERF.tier > 0;
-const SPH = (r, w, h) => new THREE.SphereGeometry(r, LITE ? Math.max(16, w >> 1) : w, LITE ? Math.max(10, h >> 1) : h);   // phones: half the segments
+const SPH = (r, w, h) => finePoles(new THREE.SphereGeometry(r, LITE ? Math.max(16, w >> 1) : w, LITE ? Math.max(10, h >> 1) : h));   // phones: half the segments
+// a globe's last ring of triangles can't follow a map's converging meridians: the picture breaks into saw-teeth round the pole. Four thinner
+// and thinner rings at each end shrink that to a speck.
+function finePoles(g0) {
+  const { radius: r, widthSegments: w, heightSegments: h } = g0.parameters, N = 4, g = new THREE.SphereGeometry(r, w, h + 2 * N), P = g.attributes.position, Q = g.attributes.normal, T = g.attributes.uv, H = h + 2 * N;
+  const row = i => i === 0 ? 0 : i <= N ? 1 / h / (1 << (N + 1 - i)) : (i - N) / h;
+  for (let y = 0, k = 0; y <= H; y++) { const v = y <= H / 2 ? row(y) : 1 - row(H - y), sn = Math.sin(v * Math.PI), cs = Math.cos(v * Math.PI);
+    for (let x = 0; x <= w; x++, k++) { const a = x / w * Math.PI * 2, X = -Math.cos(a) * sn, Z = Math.sin(a) * sn; P.setXYZ(k, r * X, r * cs, r * Z); Q.setXYZ(k, X, cs, Z); T.setY(k, 1 - v); } }
+  g0.dispose(); return g;
+}
+// Relief on every globe (Moon, Mercury, Mars): three.js scales a normal map's two directions by one shared number, the larger of the two. On a
+// globe map, degrees of longitude shrink toward the poles, so there the north–south slopes faded to nothing and only the east–west ones were
+// left: craters turned into streaks pointing at the pole. Each direction gets its own scale instead.
+THREE.ShaderChunk.normalmap_pars_fragment = THREE.ShaderChunk.normalmap_pars_fragment
+  .replace(/float det = max\([^;]*;\s*float scale = [^;]*;/, 'float tl = length( T ), bl = length( B ); T *= tl == 0.0 ? 0.0 : faceDirection / tl; B *= bl == 0.0 ? 0.0 : faceDirection / bl;')
+  .replace(/\* scale/g, '');
 {
   const tex = LITE ? null : new THREE.TextureLoader().load('../milky-way/galaxy-disc.jpg?c=2', () => { MWV.ready = true; });
   if (tex) { tex.flipY = false; tex.anisotropy = 8; }
@@ -1361,6 +1410,17 @@ SKYPHOTO.mesh = new THREE.Mesh(new THREE.SphereGeometry(1e5, 96, 48), new THREE.
       c *= mix(1.0, mix(0.25, 1.0, smoothstep(-0.02, 0.35, h)), gnd);     // on the ground: dimmer through the thick air near the horizon
       gl_FragColor = vec4(c * a, 1.0); }`, extensions: { derivatives: true, shaderTextureLOD: true }, defines: SKYGRAD ? { UAS_GRAD: 1 } : {} }));
 SKYPHOTO.mesh.visible = false; SKYPHOTO.mesh.frustumCulled = false; SKYPHOTO.mesh.renderOrder = -5; bandRoot.add(SKYPHOTO.mesh);
+// Stars off + Milky Way on: the same photograph with its individual stars taken out (tools/sky/starless.py), fetched the first time it's wanted
+const SKYGLOW = { ready: false, mesh: new THREE.Mesh(SKYPHOTO.mesh.geometry, SKYPHOTO.mesh.material.clone()) };
+Object.assign(SKYGLOW.mesh.material.uniforms, { GX: { value: GXs }, GY: { value: GYs }, GZ: { value: GZs } });
+SKYGLOW.mesh.visible = false; SKYGLOW.mesh.frustumCulled = false; SKYGLOW.mesh.renderOrder = -5; bandRoot.add(SKYGLOW.mesh);
+function skyGlowLoad() {
+  if (SKYGLOW.loading) return; SKYGLOW.loading = true;
+  new THREE.TextureLoader().setCrossOrigin('anonymous').load(renderer.capabilities.maxTextureSize >= 4096 ? '/sky/mwglow4k.jpg?c=1' : '/sky/mwglow2k.jpg?c=1', t => {
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; skyMips(t);
+    SKYGLOW.mesh.material.uniforms.map.value = t; SKYGLOW.ready = true; gpuUp(t); IDLE.dirty++;
+  }, undefined, () => setTimeout(() => { SKYGLOW.loading = false; }, 5000));
+}
 function skyPhotoLoad() {
   if (SKYPHOTO.loading) return; SKYPHOTO.loading = true;
   new THREE.TextureLoader().setCrossOrigin('anonymous').load(SKYPHOTO.url, t => {
@@ -1393,13 +1453,13 @@ function updateMWV() {
   const lit = SKY.on && SKY.day >= 0.55;   // standing on Earth in daylight: no Milky Way
   // the photograph instead of the model: on the ground and everywhere in the Solar System (phones too: one flat picture is far lighter than the model), drawn straight to the
   // screen at full resolution (the model goes through a smaller, softened picture) — in space a little quieter, matching the galaxy map
-  const ground = SKY.on && !SKY.lifted, photo = SKYPHOTO.ready && opts.milky && opts.bgstars ; // (the photograph is full of stars: with Stars off, the starless model glow stands in)
-  if (MWV.mat && SKYPHOTO.ready) { const mix = opts.bgstars ? 1 : 0; if (MWV.mat.uniforms.uSkyMix.value !== mix) { MWV.mat.uniforms.uSkyMix.value = mix; MWV.key = ''; } }
-  SKYPHOTO.mesh.visible = photo && !lit;
-  if (SKYPHOTO.mesh.visible) { const u = SKYPHOTO.mesh.material.uniforms;
+  const ground = SKY.on && !SKY.lifted, band = opts.milky && opts.bgstars, photo = SKYPHOTO.ready && band, starless = opts.milky && !opts.bgstars;   // Stars off: the photo with its stars taken out; both off: plain black (never the model's glow, it lit up the whole background)
+  if (starless && !lit) skyGlowLoad();
+  SKYPHOTO.mesh.visible = photo && !lit; SKYGLOW.mesh.visible = starless && SKYGLOW.ready && !lit;
+  for (const M of [SKYPHOTO.mesh, SKYGLOW.mesh]) if (M.visible) { const u = M.material.uniforms;
     u.gnd.value = ground ? 1 : 0; u.bp.value = ground ? 0.035 : 0.065; u.gam.value = ground ? 1.15 : 1.35; u.gain.value = ground ? 1.05 : 0.6;
     u.a.value = ground ? (1 - sstep(SKY.day, 0.08, 0.55)) * (1 - sstep(ECL.obsc, 0.2, 0.6)) : 1;   /* no Milky Way in an eclipse's daytime dark */ u.up.value.copy(SKY.up).applyQuaternion(_q3.copy(bandRoot.quaternion).invert()); }
-  MWV.mesh.visible = MWV.ready && opts.milky && !lit && !photo; milky.visible = opts.milky && !MWV.ready && !photo;
+  MWV.mesh.visible = MWV.ready && band && !lit && !photo; milky.visible = band && !MWV.ready && !photo;
   if (!MWV.mesh.visible) return;
   const u = MWV.mat.uniforms; _q3.copy(skyRoot.quaternion).invert();
   galToMap(sceneToGal(_v3.copy(skyCam.position).applyQuaternion(_q3), _g3), u.uCam.value, true);
@@ -2209,7 +2269,7 @@ function moonGeo(ms) {
   { const L = new THREE.TextureLoader(), m = M.mesh.material, aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const prep = t => { t.wrapS = THREE.RepeatWrapping; t.offset.x = 0.25; t.anisotropy = aniso; return t; };
     const c = prep(L.load(LITE ? 'moon/color-2k.jpg' : 'moon/color-4k.jpg', () => { m.map = c; m.color.setHex(0xffffff); m.needsUpdate = true; bumpIdle(); })); c.encoding = THREE.sRGBEncoding;
-    const n = prep(L.load(LITE ? 'moon/normal-1k.jpg' : 'moon/normal-2k.jpg', () => { m.normalMap = n; m.normalScale.set(1, 1); m.needsUpdate = true; bumpIdle(); })); }
+    const n = prep(L.load(LITE ? 'moon/normal-1k.jpg?c=2' : 'moon/normal-2k.jpg?c=2', () => { m.normalMap = n; m.normalScale.set(1, 1); m.needsUpdate = true; bumpIdle(); })); }
   M.mesh.material.onBeforeCompile = sh => {   // the Earth's shadow: a red-brown umbra (sunlight bent through our atmosphere) inside a soft penumbra
     const u = M.mesh.material.userData.ecl = { uEarth: { value: new THREE.Vector3() }, uAxis: { value: new THREE.Vector3(1, 0, 0) } };
     Object.assign(sh.uniforms, u);
@@ -2531,7 +2591,7 @@ function buildGiant(key) {
     const o = { name, group, a, P, r, e, color, disc, blurb, ...ex, th0, w, node, b: a * Math.sqrt(1 - e * e), kind: 'moon', parent: g, pr: pr + 1 };
     o.frame = new THREE.Group(); o.frame.rotation.y = o.real !== undefined ? 0 : node * DEG;
     o.tilt = new THREE.Group(); o.tilt.rotation.x = (cf.incl[name] || 0) * DEG; o.frame.add(o.tilt); g.eq.add(o.frame);
-    const rad = Math.max(r * U, 0.0008), seg = r > 100 ? 64 : 24, geo = new THREE.SphereGeometry(rad, seg, seg / 2);
+    const rad = Math.max(r * U, 0.0008), seg = r > 100 ? 64 : 24, geo = finePoles(new THREE.SphereGeometry(rad, seg, seg / 2));
     let mat;
     if (o.twoTone) {
       const cols = [], p = geo.attributes.position, base = new THREE.Color('#e2dbcf'), dark = new THREE.Color('#3a2a1c');
@@ -3114,7 +3174,7 @@ const SURF = {
 // u = 0.5 is 0° E, so a map centred on lon0 needs offset −lon0/360; tidally locked dwarfs face their moon with u = 0.25.
 const CM = 'https://upload.wikimedia.org/wikipedia/commons/', CMT = (p, w) => CM + 'thumb/' + p + '/' + w + 'px-' + p.split('/').pop();
 const PHOTO = {
-  mercury: { u: CMT('0/04/Mercury_-_complete_mono_basemap_2500mpp_equirectangular.png', LITE ? 1920 : 3840), tint: 0xcdc3b6, off: 0 },   // MESSENGER MDIS mosaic (monochrome; Mercury's own faint brownish grey added)
+  mercury: { u: LITE ? 'mercury/color-2k.jpg' : 'mercury/color-4k.jpg', tint: 0xcdc3b6, off: 0 },   // MESSENGER MDIS low-incidence mosaic (USGS, 166 m/px, scaled down): every part taken under a high Sun, so no patch is smoother than the next (the old mosaic mixed high and low Sun, which showed as a smooth band down the globe). Monochrome; Mercury's own faint brownish grey added. Made by tools/mercury.py
   mars: { u: CMT('1/1f/Mars_Viking_MDIM21_ClrMosaic_1km.jpg', LITE ? 1920 : 3840), tint: 0xffffff, off: 0, soft: LITE ? 0.6 : 0.8 },                                // Viking Orbiter colour mosaic (MDIM 2.1)
   jupiter: { u: CM + '1/1e/Jupiter_Cylindrical_Map_-_Dec_2000_PIA07782.jpg', tint: 0xffffff, off: 0 },                                        // Cassini, Dec 2000 (PIA07782)
   saturn: { u: CM + (LITE ? 'e/ea/Solarsystemscope_texture_2k_saturn.jpg' : '1/1e/Solarsystemscope_texture_8k_saturn.jpg'), tint: 0xa39684, off: 0 },   // Solar System Scope, from Cassini imagery (toned down: at full strength the lit side burnt out to white)
@@ -3186,7 +3246,7 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
     const PS = Math.max(8, Math.round(h / 10)), hp = (i) => Ls[i] - Lb[i], src0 = [];
     for (let y = PS; y < h - PS; y += Math.max(2, PS >> 2)) for (let x = 0; x < w; x += Math.max(2, PS >> 2)) {
       let ok = true; for (const [dx, dy] of [[0, 0], [-PS, -PS], [PS, -PS], [-PS, PS], [PS, PS], [0, -PS], [0, PS], [-PS, 0], [PS, 0]]) { const yy = y + dy, xx = (x + dx + w) % w; if (yy < 0 || yy >= h || Ls[yy * w + xx] <= thr) { ok = false; break; } }
-      if (ok && Math.abs(y - h / 2) < h * 0.38) src0.push(x, y); }   // (away from the stretched polar rows)
+      if (ok && Math.abs(y - h / 2) < h * 0.3) src0.push(x, y); }   // (away from the stretched polar rows)
     const nS = src0.length / 2, hash = (a, b) => { let t = (a * 374761393 + b * 668265263) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
     const cellsX = Math.max(1, Math.round(w / PS));
     const tile = (x, y) => {   // the blended texture at (x, y): four overlapping patches, tent-weighted, keeping the terrain's contrast
@@ -3203,7 +3263,9 @@ function moonPix(d, w, h, P, full) {   // the pixel work: mean brightness, the u
         let c0 = M[0], c1 = M[1], c2 = M[2], rel = 0;
         if (!whole) {
           c0 = C[3 * x] + (M[0] - C[3 * x]) * qs; c1 = C[3 * x + 1] + (M[1] - C[3 * x + 1]) * qs; c2 = C[3 * x + 2] + (M[2] - C[3 * x + 2]) * qs;
-          rel = tile(x, y) * (1 - 0.25 * qs);
+          const cl = Math.min(y + 0.5, h - y - 0.5), pw = Math.min(1, Math.max(0, (0.28 * h - cl) / (0.06 * h))), an = (x + 0.5) / w * 2 * Math.PI, sg = y < h / 2 ? 0 : 7 * w;   // round the poles the tiles are laid flat over the pole instead, so they don't squeeze into a star there
+          const te = pw < 1 ? tile(x, y) : 0, tp = pw > 0 ? tile(cl * Math.cos(an) + sg, cl * Math.sin(an) + 3 * h) : 0;
+          rel = (te * (1 - pw) + tp * pw) / Math.sqrt((1 - pw) * (1 - pw) + pw * pw) * (1 - 0.25 * qs);
         }
         const u = dist >= 0 ? 1 : Math.max(0, (fe + dist) / fe), f = u * u * (3 - 2 * u);   // a short feather just inside the edge
         d[o] = src[o] + (c0 + rel - src[o]) * f; d[o + 1] = src[o + 1] + (c1 + rel - src[o + 1]) * f; d[o + 2] = src[o + 2] + (c2 + rel - src[o + 2]) * f;
@@ -3354,13 +3416,13 @@ function junoPoles(mat) {
 }
 // ---- relief: the slopes that catch the light along the terminator, worked out from measured elevation models (as the Moon's are
 // from LOLA). The heights are turned into a normal map in a worker, so the page doesn't stall.
-//   Mercury — MESSENGER's global DEM (USGS, 665 m/px, v2 2016; grey levels span −5.38 to +4.48 km). Public domain.
+//   Mercury — MESSENGER's global DEM (USGS, 665 m/px, v2 2016). Public domain.
 //   Mars    — MOLA (Mars Global Surveyor) topography, NASA GSFC's colour-coded global map: the colour ramp is read back into
 //             heights along its blue → cyan → green → yellow → red → white sequence (approximate levels, a few hundred metres).
 // Both maps run 0–360° E, so they're rolled half a turn to meet the photo maps (centred on 0°); slopes are exaggerated ×X so the
 // relief reads at planetary scale. Pluto has no global elevation model (New Horizons mapped heights on the encounter side only).
 const RELIEF = {
-  mercury: { u: CMT('d/d9/Mercury_Messenger_DEM_Global_665m_v2_max.png', LITE ? 1920 : 3840), R: 2439.4, X: 4, kind: 'grey', lo: -5.38, hi: 4.48 },
+  mercury: { n: LITE ? 'mercury/normal-1k.jpg' : 'mercury/normal-2k.jpg' },   // (worked out ahead of time from the 16-bit model, slopes ×4: tools/mercury.py)
   mars: { u: LITE ? CMT('8/89/Mars_topography_%28MOLA_dataset%29.png', 1280) : CM + '8/89/Mars_topography_%28MOLA_dataset%29.png', R: 3389.5, X: 3, kind: 'ramp',   // X 5 → 3 (Dec 30 2026: too sharp beside the Viking photo's own shading)
    
     eq: 641 / 1300, k: 7.1 / 1300 },   // this map's rows aren't quite a degree apart: equator at row 641, 7.1 rows a degree (fitted to Olympus, Ascraeus, Pavonis, Arsia and Elysium Mons)
@@ -3404,6 +3466,10 @@ const RELIEF_WORKER = `onmessage = e => {
     for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) hgt[j * W + x] = (tmp[Math.max(0, j - 1) * W + x] + tmp[j * W + x] + tmp[Math.min(H - 1, j + 1) * W + x]) / 3;
   }
   const out = new Uint8ClampedArray(W * H * 4), dy = Math.PI * P.R / H;
+  for (let j = 0; j < H; j++) {   // toward the poles a pixel gets ever narrower but no shorter: average along the row until the detail is as coarse both ways, or the slopes run into streaks that meet at the pole
+    const c = Math.cos((0.5 - (j + 0.5) / H) * Math.PI), r = Math.min(W >> 3, Math.round(1.3 * Math.sqrt(Math.max(0, 1 / (c * c) - 1)))), row = new Float32Array(W); if (!r) continue;
+    for (let p = 0; p < 2; p++) { let a = 0; for (let x = -r; x <= r; x++) a += hgt[j * W + (x + W) % W];
+      for (let x = 0; x < W; x++) { row[x] = a / (2 * r + 1); a += hgt[j * W + (x + r + 1) % W] - hgt[j * W + (x - r + W) % W]; } hgt.set(row, j * W); } }
   for (let j = 0; j < H; j++) { const lat = (90 - (j + 0.5) * 180 / H) * Math.PI / 180, dx = 2 * Math.PI * P.R * Math.max(0.02, Math.cos(lat)) / W;
     for (let x = 0; x < W; x++) { const i = j * W + x;
       const gx = (hgt[j * W + (x + 1) % W] - hgt[j * W + (x + W - 1) % W]) / (2 * dx), gy = (hgt[Math.max(0, j - 1) * W + x] - hgt[Math.min(H - 1, j + 1) * W + x]) / (2 * dy);
@@ -3413,6 +3479,8 @@ const RELIEF_WORKER = `onmessage = e => {
 };`;
 function reliefLoad(key, mat) {
   const P = RELIEF[key]; if (!P || P.state) return; P.state = 1;
+  if (P.n) { new THREE.TextureLoader().load(P.n, t => whenQuiet(() => { t.wrapS = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    mat.normalMap = t; mat.normalScale.set(1, 1); mat.needsUpdate = true; P.tex = t; P.state = 2; gpuUp(t); bumpIdle(); })); return; }
   const img = new Image(); img.crossOrigin = 'anonymous';
   img.onload = () => whenQuiet(img.go); img.go = () => {   // (in a quiet moment)
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -3439,9 +3507,9 @@ window.UAS_PRELOAD = () => { if (LITE) return; try { skyPhotoLoad(); } catch (e)
 window.UAS_LOADSTATE = () => { photoSync(); return { done: photoQ.filter(x => x.state >= 2).length + (SKYPHOTO.ready ? 1 : 0) + (MWV.ready ? 1 : 0), total: photoQ.length + 2 }; };
 function photoNext() { photoSync(); if (LITE) return; setTimeout(() => { const it = photoQ.find(x => !x.state); if (it) photoLoad(it); }, 150); }
 photoSync();
-// desktop: four maps at a time, starting just after the first frame (Dec 30 2026: one at a time with pauses took a minute or more,
-// so the painted stand-ins showed for that long and looked like the old pictures coming back)
-if (!LITE) setTimeout(() => { for (let i = 0; i < 4; i++) photoNext(); }, 1200);
+// desktop: two maps at a time, once the first views are up (one at a time with pauses took a minute or more, so the painted
+// stand-ins showed for that long; more than two at once would crowd the page's start and Wikimedia's limits)
+if (!LITE) setTimeout(() => { for (let i = 0; i < 2; i++) setTimeout(photoNext, i * 400); }, 2500);
 setInterval(() => {                       // phones: only the planet you're near; desktop too, ahead of the queue (Dec 30 2026: Triton is last
                                           // in line, so on a slow connection you could sit beside it for a minute looking at the painted stand-in)
   photoSync(); for (const it of photoQ) if (!it.state) { const p = it.mesh.getWorldPosition(_photoV); if (p.distanceTo(camera.position) < 400 * (it.b.R || it.b.r * U)) photoLoad(it); }
@@ -3517,10 +3585,8 @@ function updateGC() {
   ly = Math.min(ly, H - 100);   // clear of the clock bar's band
   const rects = ['top', 'info', 'legend', 'controls', 'time'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()).filter(r => r.width);
   rects.push(...hostRects());   // the joined page's Scale list, camera and note
-  for (const r of rects) if (lx + bw > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + bw / 2 < W / 2) ? r.right + 10 : r.left - bw - 10; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
-  if (SUN.el.classList.contains('edge') && SUN.el.style.display !== 'none') {   // don't sit on top of the Sun's pointer
-    const r = SUN.el.getBoundingClientRect(); if (lx + bw > r.left && lx < r.right && Math.abs(ly - (r.top + r.bottom) / 2) < 26) ly += ly < H / 2 ? 30 : -30;
-  }
+  if (SUN.el.classList.contains('edge') && SUN.el.style.display !== 'none') rects.push(SUN.el.getBoundingClientRect());   // don't sit on top of the Sun's pointer
+  [lx, ly] = UAS_FOLD.pin(lx, ly, bw, rects, W, H);
   gcEl.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) translateY(-50%)`;
 }
 // The nearest stars, named once you're far enough out to see them as places (same measured positions as the galaxy map, so the
@@ -3759,10 +3825,7 @@ function updateLabels() {
       { const hh = `<span class="arr" style="transform:rotate(${ang.toFixed(0)}deg)"><svg class="arrsvg" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 3.9h7.4V1.2L13.2 5 8.4 8.8V6.1H1z" fill="currentColor"/></svg></span>Sun`; if (o.el._h !== hh) { o.el._h = hh; o.el.innerHTML = hh; } }
       o.el.classList.add('edge'); o.el.style.display = 'block'; o.el._d = 'block';
       let lx = Math.min(W - 90, Math.max(8, ex - 30)), ly = Math.min(ey, H - 100);   // clear of the clock bar's band
-      for (const r of [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()]) {   // + the joined page's Scale list and tools
-        if (!r.width && !(r.right > r.left)) continue;
-        if (lx + 80 > r.left && lx < r.right && ly + 14 > r.top && ly - 14 < r.bottom) { if (Math.abs(dy) > Math.abs(dx) * 0.95) lx = (lx + 40 < W / 2) ? r.right + 10 : r.left - 90; else ly = (ly < H / 2) ? r.bottom + 18 : r.top - 18; }
-      }
+      [lx, ly] = UAS_FOLD.pin(lx, ly, 82, [...['top', 'info', 'legend', 'controls', 'time', 'zodwheel', 'skypanel'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect()), ...hostRects()], W, H);   // clear of every panel, the joined page's Scale list and tools too
       o.el.style.transform = `translate(${lx}px, ${ly}px) translateY(-50%)`; o.onScreen = false; continue;
     }
     if (o.isSun && o.el.classList.contains('edge')) { o.el.classList.remove('edge'); o.el.textContent = 'Sun'; o.el._h = o.el._t = ''; }   // (only when it changes: rewriting it every frame cost a layout)
@@ -3904,7 +3967,7 @@ speedIn.oninput = () => { logTarget = +speedIn.value / 1000 * MAXLOG; };
 // pick a date (a birthday, say): the planets, moons and probes jump to where they were, and time pauses there
 { const dEl = document.getElementById('date'), box = document.getElementById('datepick'), di = document.getElementById('dp-d'), ti = document.getElementById('dp-t');
   const pad = n => String(n).padStart(2, '0');
-  const open = () => { const d = new Date(simMs); di.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ti.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; const pp = document.getElementById('dp-p'); pp.value = SKY.place ? `${SKY.place.lat.toFixed(2)}, ${SKY.place.lon.toFixed(2)}` : ''; box.hidden = false; di.focus(); };
+  const open = () => { const d = new Date(simMs); di.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ti.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; const pp = document.getElementById('dp-p'); pp.value = SKY.place ? `${SKY.place.lat.toFixed(2)}, ${SKY.place.lon.toFixed(2)}` : ''; box.hidden = false; if (UAS_FOLD.phone.matches) { if (topFold) topFold.set(true); UAS_FOLD.opened('top'); } di.focus(); };   // phones: the tall date picker reaches the top menus, so they fold away
   dEl.onclick = () => box.hidden ? open() : (box.hidden = true); dEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dEl.onclick(); } };
   const go = () => { if (!di.value) return; const ms = new Date(`${di.value}T${ti.value || '12:00'}`).getTime(); if (!isFinite(ms)) return;
     CK.set(Math.min(TMAX, Math.max(TMIN, ms))); simMs = CK.now(); playing = false; CK.setPlaying(false); playBtn.textContent = '▶\ufe0e';
@@ -4712,6 +4775,7 @@ if (UAS_FOLD.phone.matches && (innerWidth <= 760 || matchMedia('(pointer: coarse
 if (!document.body.classList.contains('nozoom')) { const h = document.getElementById('p-home'); if (h && UAS_FOLD.HOUSE) { h.innerHTML = UAS_FOLD.HOUSE; h.classList.remove('txt'); h.classList.add('icon'); } }   // desktop: Home is the same house icon as on phones, in the zoom panel
 
 document.querySelector('#legend .tg[data-k="helix"]').addEventListener('click', e => { if (e.isTrusted && opts.helix) { UAS_FOLD.foldAll(); UAS_FOLD.opened('top'); } });   // phones: switching Galactic motion on puts the open menus away (Layers, Clock, Search, Scale, Tools), so the motion shows; the tour's own clicks leave them be
+UAS_FOLD.oneAtATime([topFold, infoFold].filter(Boolean));
 if (UAS_FOLD.phone.matches) {   // phones: one bottom panel at a time — opening the clock, the layers or a card puts the others away (they overlapped)
   const P = [[document.getElementById('info'), () => infoFold], [document.getElementById('time'), () => timeFold], [document.getElementById('legend'), () => legFold]].filter(p => p[0]), was = new Map();
   const isOpen = el => !el.classList.contains('uas-folded') && getComputedStyle(el).display !== 'none';
@@ -4960,7 +5024,7 @@ function frame(t) {
   bandRoot.quaternion.copy(skyRoot.quaternion); bandCam.quaternion.copy(camera.quaternion); bandCam.aspect = camera.aspect; bandCam.updateProjectionMatrix();
   starMat.uniforms.uMix.value = sstep(ls, Math.log(1.2), Math.log(5)); milky.userData.glow.material.opacity = 0.38 * (1 - 0.55 * deep.p); milky.userData.pts.material.opacity = 0.9 * (1 - 0.55 * deep.p);
   spf('r-pre'); updateMWV(); spf('mwv');
-  { const a = opts.milky && !MWV.ready && !SKYPHOTO.mesh.visible ? 0.09 * Math.max(deep.p, 0.6 * deep.t) : 0; haze.visible = a > 0.002;
+  { const a = opts.milky && opts.bgstars && !MWV.ready && !SKYPHOTO.mesh.visible ? 0.09 * Math.max(deep.p, 0.6 * deep.t) : 0; haze.visible = a > 0.002;
     if (haze.visible) {   // brighter toward the galactic centre: its direction on screen (device pixels, y up)
       skyCam.updateMatrixWorld(); const g = GC_DIR.clone().multiplyScalar(GC_LY).applyQuaternion(skyRoot.quaternion).project(skyCam);
       let dx = g.x * innerWidth, dy = g.y * innerHeight; if (g.z > 1) { dx = -dx; dy = -dy; } const L = Math.hypot(dx, dy) || 1;
@@ -5157,7 +5221,7 @@ function init() {
 setTimeout(init, 30);
 })();
 </script>
-<script src="../music/music.js?v=d9ad3388" data-place="info" defer></script>
+<script src="../music/music.js?v=0dd69276" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>

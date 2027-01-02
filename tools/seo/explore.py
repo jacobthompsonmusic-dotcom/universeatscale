@@ -12,7 +12,7 @@ cred = open('credits/index.html').read()
 STYLE = cred[cred.index('<link rel="preconnect"'):cred.index('</style>')]
 STARS = cred[cred.index('<script>\n// a faint sky'):cred.index('</body>')]
 E = lambda s: html.escape(str(s), quote=True)
-TODAY = '2026-11-30'
+TODAY = '2027-01-02'
 
 def fmt_len(m):   # metres → a friendly length
     if m < 0.001: return f'{m * 1000:.2f} mm'
@@ -109,7 +109,7 @@ def head(title, desc, path, graph, og='universe'):
 <div class="wrap">
 '''
 
-FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span>Soundtrack: <a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL">First Time Again</a> · <a href="https://ko-fi.com/universeatscale">Leave a tip ♥</a></span><span><a href="/credits/">Credits &amp; sources</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
+FOOT = '''  <footer><span>Made by Jacob Thompson in Ontario, Canada.</span><span>Soundtrack: <a href="https://open.spotify.com/album/5NK09eF6jO8AHI5NAiuBzL">First Time Again</a> · <a href="https://ko-fi.com/universeatscale">Leave a tip ♥</a></span><span><a href="/explore/">Explore</a> · <a href="/gallery/">Gallery</a> · <a href="/credits/">Credits</a> · <a href="/privacy/">Privacy</a> · <a href="https://iamjacob.ca">iamjacob.ca</a></span></footer>
 </div>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\\.)universeatscale\\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 ''' + STARS + '''</body>
