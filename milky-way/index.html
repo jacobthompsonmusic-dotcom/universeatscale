@@ -214,7 +214,7 @@
   a.homelink { position: fixed !important; top: 16px; left: 16px; z-index: 31; width: 36px; height: 36px; box-sizing: border-box; margin: 0 !important; display: flex !important; align-items: center; justify-content: center; border-radius: 50%; background: rgba(12,13,20,0.72); border: 1px solid rgba(255,255,255,0.1); font: 19px/1 Georgia, serif; color: #f3e7c6; text-decoration: none; }
   #top { left: 60px !important; } @media (max-width: 760px) { #top { width: calc(100% - 76px) !important; } body.embed #top { width: calc(100% - 164px) !important; } }
 </style>
-<script src="../shared/close.js?v=24d08dbd"></script>
+<script src="../shared/close.js?v=6895d206"></script>
 <style id="globe-type">
   /* clean lining figures for read-outs (distances, dates, coordinates): digits come from a plain system face, letters stay in Fell */
   @font-face { font-family:"UAS Num"; src:local("Helvetica Neue"), local("HelveticaNeue"), local("Helvetica"), local("Arial"), local("Roboto");
@@ -235,12 +235,12 @@
 <canvas id="bh"></canvas>
 <canvas id="tw" aria-hidden="true"></canvas>
 <div id="bhnote"><b>Sagittarius A*</b> · 4.3 million Suns · every pixel's light traced back through curved spacetime (non-spinning hole) · the gas is hot, thin and puffy, brighter on the side swinging toward us · false colour, after the Event Horizon Telescope · time ×120: the bright flare circles in about 50 minutes</div>
-<script src="../shared/commons.js?v=24d08dbd"></script>
-<script src="../shared/frame.js?v=24d08dbd"></script>
-<script src="../shared/clock.js?v=24d08dbd"></script>
-<script src="../shared/fold.js?v=24d08dbd"></script>
-<script src="../shared/perf.js?v=24d08dbd"></script>
-<script src="../shared/galaxy-volume.js?v=24d08dbd"></script>
+<script src="../shared/commons.js?v=6895d206"></script>
+<script src="../shared/frame.js?v=6895d206"></script>
+<script src="../shared/clock.js?v=6895d206"></script>
+<script src="../shared/fold.js?v=6895d206"></script>
+<script src="../shared/perf.js?v=6895d206"></script>
+<script src="../shared/galaxy-volume.js?v=6895d206"></script>
 <script type="x-shader/x-fragment" id="bh-fs">precision highp float;
 uniform vec2 uRes, uC; uniform float uPx;        // screen centre of the hole (device px, y up) and pixels per Schwarzschild radius
 uniform vec3 uR, uU, uF;                          // screen right, screen up and toward-the-viewer, in the disc's frame (disc normal = +z)
@@ -516,7 +516,7 @@ const OBJ = [
   ['Rigel', 'star', 860, 209.2, 4, 'Orion', 'The blue supergiant at Orion\'s foot.'],
   ['Polaris', 'star', 433, 123.3, 4, 'Ursa Minor', 'The North Star. It is actually a triple-star system led by a yellow supergiant — and the closest Cepheid variable, which makes its distance a rung on the cosmic distance ladder.'],
   ['Hyades', 'cluster', 153, 180.1, 4, 'Taurus', 'The nearest open cluster, forming the V-shaped face of Taurus the bull.'],
-  ['Vega', 'star', 25, 67.4, 4, 'Lyra', 'The fifth-brightest star in the night sky. It was the pole star around 12,000 BC and will be again.'],
+  ['Vega', 'star', 25, 67.4, 4, 'Lyra', 'The fifth-brightest star in the night sky, and the first star after the Sun to be photographed, at Harvard in 1850. It was the pole star around 12,000 BC and will be again.'],
   ['Sirius', 'star', 8.6, 227.2, 4, 'Canis Major', 'The brightest star in the night sky, with a faint white-dwarf companion.'],
   ['Alpha Centauri', 'star', 4.37, 315.7, 4, 'Centaurus', 'The nearest star system: two Sun-like stars, A and B, that circle each other every 80 years, and the small red dwarf Proxima, which orbits them both from about 13,000 AU away and has two known planets. Zoom in to enter the system.'],
   ['Barnard\'s Star', 'star', 5.96, 31.0, 5, 'Ophiuchus', 'The fastest-moving star across our sky, and the closest single star to the Sun.'],
@@ -531,7 +531,7 @@ const OBJ = [
   ["Teegarden's Star", 'planets', 12.5, 160.3, 6, 'Aries', 'A tiny, faint red dwarf with three Earth-mass planets, two of them in its habitable zone. Found only in 2003, despite being one of our closest neighbours.'],
   ['Epsilon Indi', 'planets', 11.9, 336.2, 6, 'Indus', 'An orange dwarf with a giant planet and a pair of brown dwarfs in orbit around it.'],
   ['Altair', 'star', 16.7, 47.7, 5, 'Aquila', 'Spins so fast — once every nine hours — that it bulges at its equator. One corner of the Summer Triangle.'],
-  ['Fomalhaut', 'star', 25.1, 20.5, 5, 'Piscis Austrinus', 'A bright southern star ringed by a huge disc of icy debris, imaged by Hubble and Webb.'],
+  ['Fomalhaut', 'star', 25.1, 20.5, 5, 'Piscis Austrinus', 'A bright southern star ringed by icy debris. In 2008 astronomers announced a planet here, and then it vanished. It now appears to have been a dust cloud from two colliding bodies. Hubble has since caught a second crash, though theory expected one every 100,000 years or more.'],
   ['Pollux', 'planets', 33.8, 192.2, 5, 'Gemini', 'The nearest giant star to the Sun, with a planet heavier than Jupiter. The brighter of the Gemini twins.'],
   ['Denebola', 'star', 36, 250.6, 6, 'Leo', 'The tail of Leo the lion. A young star surrounded by a disc of dust.'],
   ['Arcturus', 'star', 36.7, 15.1, 5, 'Boötes', 'The brightest star in the northern sky — an orange giant. Follow the arc of the Big Dipper\'s handle to find it.'],
@@ -554,7 +554,7 @@ const OBJ = [
   ['Algol', 'star', 90, 149.0, 5, 'Perseus', 'The "Demon Star": it dims every three days when its companion passes in front.'],
   ['Alpheratz', 'star', 97, 111.7, 6, 'Andromeda', 'Shared corner of the Great Square of Pegasus; points the way to the Andromeda Galaxy.'],
   ['Achernar', 'star', 139, 290.8, 5, 'Eridanus', 'Spins so fast it is the flattest star known — about 50% wider at the equator than pole to pole.'],
-  ['Eltanin', 'star', 154, 79.1, 6, 'Draco', 'The dragon\'s eye — the brightest star in Draco.'],
+  ['Eltanin', 'star', 154, 79.1, 6, 'Draco', 'The dragon\'s eye, the brightest star in Draco. In 1725 James Bradley saw it shift in a way he couldn\'t explain. The cause was Earth\'s own motion, the first observational proof that we orbit the Sun.'],
   ['Alphard', 'star', 177, 241.4, 6, 'Hydra', '"The Solitary One" — a bright orange giant sitting alone in a dim stretch of sky.'],
   ['Peacock', 'star', 179, 340.9, 6, 'Pavo', 'The brightest star in Pavo. It got its name from the Royal Air Force, which needed names for navigation stars in the 1930s.'],
   ['Mirach', 'star', 197, 127.0, 6, 'Andromeda', 'A red giant and the classic jumping-off point for finding the Andromeda Galaxy.'],
@@ -4845,7 +4845,7 @@ view.s = fitScale(); view.x = 0; view.y = 4000; view.z = 0; view.tilt = 48 * DEG
 draw();
 })();
 </script>
-<script src="../music/music.js?v=24d08dbd" data-place="info" defer></script>
+<script src="../music/music.js?v=6895d206" data-place="info" defer></script>
 <script>/* keep the site's files on the device for fast repeat visits (sw.js) */ if ('serviceWorker' in navigator && /(^|\.)universeatscale\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script>(function(){var a=document.querySelector('a.homelink');if(a)document.body.appendChild(a);})();</script>
 </body>
