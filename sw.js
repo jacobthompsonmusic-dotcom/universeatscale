@@ -28,7 +28,10 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url); if (skip(u) || !/^https?:$/.test(u.protocol)) return;
   const page = r.mode === 'navigate' || r.destination === 'document' || r.destination === 'iframe';
   if (page) {   // fresh first
-    e.respondWith(fetch(r).then(res => { e.waitUntil(put(r, res.clone())); return res; }).catch(async () => (await caches.match(r)) || Response.error()));
+    // a dropped connection gets one more try, then the kept copy, even if the link carries extras (?fbclid=, ?utm_…) the kept one didn't
+    const get = () => fetch(r).then(res => { e.waitUntil(put(r, res.clone())); return res; });
+    e.respondWith(get().catch(() => new Promise(ok => setTimeout(ok, 400)).then(get))
+      .catch(async () => (await caches.match(r)) || (await caches.match(r, { ignoreSearch: true })) || Response.error()));
   } else if (fixed(u)) {   // never changes: reuse
     e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { e.waitUntil(put(r, res.clone())); return res; })));
   } else if (u.origin === self.location.origin || u.hostname === 'fonts.googleapis.com') {   // reuse, refresh in the background
